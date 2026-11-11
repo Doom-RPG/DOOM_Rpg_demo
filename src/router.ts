@@ -1,6 +1,7 @@
 import { h, type Component } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import Dual from '@/components/Dual.vue'
+import { store } from '@/store'
 
 // telas do design (artboards convertidos): desktop + celular
 import Cronica from '@/artboards/Cronica.vue'
@@ -32,7 +33,13 @@ export const router = createRouter({
     { path: '/recrutamento/origens', component: () => import('@/pages/Origens.vue') },
     { path: '/recrutamento/classes', redirect: '/recrutamento/classes/fuzileiro' },
     { path: '/recrutamento/classes/:id', component: () => import('@/pages/Classe.vue') },
-    { path: '/recrutamento/jornada', component: () => import('@/pages/Jornada.vue'), meta: { bare: true } },
+    {
+      path: '/recrutamento/jornada',
+      component: () => import('@/pages/Jornada.vue'),
+      meta: { bare: true },
+      // sem rascunho não há Jornada: volta ao Dossiê
+      beforeEnter: () => (store.rascunho ? true : '/recrutamento'),
+    },
     { path: '/combatentes', component: () => import('@/pages/Combatentes.vue') },
     { path: '/combatentes/:id', component: () => import('@/pages/Ficha.vue') },
     { path: '/combatentes/:id/interludio', component: () => import('@/pages/Interludio.vue') },

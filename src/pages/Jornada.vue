@@ -17,7 +17,6 @@ import Termo from '@/components/Termo.vue'
 
 const router = useRouter()
 const isMobile = useIsMobile()
-if (!store.rascunho) router.replace('/recrutamento')
 const p = computed(() => store.rascunho!)
 const fluxo = computed(() => passosDe(p.value))
 const passos = computed(() => fluxo.value.passos)
