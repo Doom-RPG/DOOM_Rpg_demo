@@ -4,9 +4,10 @@ name: CI
 # workflow reutilizável da organização: Doom-RPG/.github/.github/workflows/ci-node.yml
 on:
   push:
-    branches: [main, Grolla]
+    branches: [main, DEV, Grolla]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
