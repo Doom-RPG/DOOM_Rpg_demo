@@ -4,6 +4,34 @@ import { describe, expect, it } from 'vitest'
 
 const ler = (nome: string) => readFileSync(fileURLToPath(new URL(`../.github/workflows/${nome}`, import.meta.url)), 'utf8')
 
+// Os workflows do demo só disparam; a lógica mora nos reutilizáveis da organização
+// (repositório Doom-RPG/.github), para todos os repositórios seguirem o mesmo CI.
+const ORG = 'Doom-RPG/.github/.github/workflows'
+
+describe('workflow CI', () => {
+  const yml = ler('ci.yml')
+
+  it('roda a cada push em main ou Grolla e a cada PR para main', () => {
+    expect(yml).toMatch(/push:\s+branches: \[main, Grolla\]/)
+    expect(yml).toMatch(/pull_request:\s+branches: \[main\]/)
+  })
+
+  it('chama o CI reutilizável da organização', () => {
+    expect(yml).toContain(`uses: ${ORG}/ci-node.yml@main`)
+  })
+
+  it('mantém Node 22, testes com cobertura e build', () => {
+    expect(yml).toMatch(/node-version: "22"/)
+    expect(yml).toMatch(/test-script: "test:coverage"/)
+    expect(yml).toMatch(/build-script: "build"/)
+  })
+
+  it('só lê o repositório e cancela execuções antigas da mesma ref', () => {
+    expect(yml).toMatch(/permissions:\s+contents: read/)
+    expect(yml).toMatch(/cancel-in-progress: true/)
+  })
+})
+
 describe('workflow auto-assign', () => {
   const yml = ler('auto-assign.yml')
 
@@ -14,15 +42,14 @@ describe('workflow auto-assign', () => {
     expect(yml).toMatch(/pull-requests: write/)
   })
 
-  it('usa uma versão da ação que entende PRs, fixada por commit', () => {
-    // a tag antiga "v1" só lê payload.issue e falha em PR com "Couldn't find issue info"
-    const uso = yml.match(/uses: pozil\/auto-assign-issue@([0-9a-f]{40}) # v(\d+)\.\d+\.\d+/)
-    expect(uso).not.toBeNull()
-    expect(Number(uso![2])).toBeGreaterThanOrEqual(4)
+  it('chama o auto-assign reutilizável da organização', () => {
+    // a versão da ação (fixada por commit, v4+, que entende PRs) fica no reutilizável
+    expect(yml).toContain(`uses: ${ORG}/auto-assign.yml@main`)
+    expect(yml).not.toMatch(/pozil\/auto-assign-issue/)
   })
 
   it('mantém o responsável definido pela organização', () => {
-    expect(yml).toMatch(/assignees: victoraugustotlb/)
-    expect(yml).toMatch(/numOfAssignee: 1/)
+    expect(yml).toMatch(/assignees: "victoraugustotlb"/)
+    expect(yml).toMatch(/num-of-assignees: 1/)
   })
 })

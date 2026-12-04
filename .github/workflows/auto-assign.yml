@@ -1,19 +1,21 @@
 name: Auto Assign
+
+# A ação de atribuição (fixada por commit, v4+) fica no workflow
+# reutilizável da organização: Doom-RPG/.github/.github/workflows/auto-assign.yml
 on:
   issues:
     types: [opened]
   pull_request:
     types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
 jobs:
-  run:
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-      pull-requests: write
-    steps:
-    - name: 'Auto-assign issue'
-      uses: pozil/auto-assign-issue@d6e511896e5f1d2408e74db74416647d8ff80c8c # v4.1.0
-      with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          assignees: victoraugustotlb
-          numOfAssignee: 1
+  assign:
+    name: Atribuir responsável
+    uses: Doom-RPG/.github/.github/workflows/auto-assign.yml@main
+    with:
+      assignees: "victoraugustotlb"
+      num-of-assignees: 1
