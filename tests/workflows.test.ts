@@ -11,9 +11,14 @@ const ORG = 'Doom-RPG/.github/.github/workflows'
 describe('workflow CI', () => {
   const yml = ler('ci.yml')
 
-  it('roda a cada push em main ou Grolla e a cada PR para main', () => {
-    expect(yml).toMatch(/push:\s+branches: \[main, Grolla\]/)
+  it('roda a cada push em main, DEV ou Grolla e a cada PR para main', () => {
+    expect(yml).toMatch(/push:\s+branches: \[main, DEV, Grolla\]/)
     expect(yml).toMatch(/pull_request:\s+branches: \[main\]/)
+  })
+
+  it('pode ser disparado à mão pela aba Actions', () => {
+    // execução que falha na largada não aceita "Re-run": o disparo manual cobre esse caso
+    expect(yml).toMatch(/^\s+workflow_dispatch:/m)
   })
 
   it('chama o CI reutilizável da organização', () => {
