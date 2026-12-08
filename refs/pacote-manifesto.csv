@@ -1,0 +1,74 @@
+id,item,arquivo,origem no catálogo,uso,observação
+A01,Pistola UAC,a01-pistola-uac.jpg,a01-pistola-uac,usar,
+A02,Escopeta de Combate,a02-escopeta-de-combate.jpg,a02-escopeta-de-combate,usar,
+A03,Super Escopeta,a03-super-escopeta.jpg,a03-super-escopeta,usar,
+A04,Rifle Pesado,a04-rifle-pesado.jpg,a04-rifle-pesado,usar,
+A05,Rifle de Plasma,a05-rifle-de-plasma.jpg,a05-rifle-de-plasma,usar,REVISAR resolvido: células azuis e marca UAC batem com o Guia; V07 descartada.
+A06,Chaingun,a06-chaingun.jpg,a06-chaingun,usar,
+A07,Lança-Foguetes,a07-lanca-foguetes.jpg,a07-lanca-foguetes,usar,
+A08,Canhão Gauss,a08-canhao-gauss.jpg,a08-canhao-gauss,usar,
+A09,Balista,a09-balista.jpg,a09-balista,usar,
+A10,Retalhador,a10-retalhador.jpg,a10-retalhador,usar,REVISAR resolvido: tambor de estacas farpadas = metralhadora de estacas do Guia.
+A11,Empalador,a11-empalador.jpg,V05 (v05-empalador-candidato-alternativo),usar,"REVISAR resolvido: trocado pela V05 (rifle longo com mira), que corresponde a 'rifle pesado de estacas, de longo alcance'."
+A12,Acelerador,a12-acelerador.jpg,a12-acelerador,usar,REVISAR resolvido: bobinas de plasma; V06 descartada.
+A13,Ciclador,a13-ciclador.jpg,a13-ciclador,usar,REVISAR resolvido: garfo com descarga elétrica = choque do Ciclador.
+A14,Pulverizador,a14-pulverizador.jpg,a14-pulverizador,usar,REVISAR resolvido com ressalva: é a opção mais fraca do lote (pouco 'esmaga-crânios'); V08 é UAC e não da Era Sombria.
+A15,Devastador,a15-devastador.jpg,a15-devastador,usar,REVISAR resolvido: rolos de trituração e caveira = esmaga-crânios.
+A16,Chainshot,a16-chainshot.jpg,a16-chainshot,usar,REVISAR resolvido: cabeça esférica com lâminas na boca do cano.
+A17,Lançador de Granadas de Cerco,a17-lancador-de-granadas-de-cerco.jpg,a17-lancador-de-granadas-de-cerco,usar,REVISAR resolvido: canos múltiplos e tambor = lançador de granadas.
+A18,Escudo-Serra,a18-escudo-serra.jpg,a18-escudo-serra,usar,
+A19,Manopla de Poder,a19-manopla-de-poder.jpg,a19-manopla-de-poder,usar,
+A20,Mangual,a20-mangual.jpg,a20-mangual,usar,
+A21,Maça do Pavor,a21-maca-do-pavor.jpg,a21-maca-do-pavor,usar,
+A22,Lâmina Oculta,a22-lamina-oculta.jpg,a22-lamina-oculta,usar,
+A23,Crisol,a23-crisol.jpg,a23-crisol,usar,"Arte épica no Guia; no site, V01 serve de miniatura de inventário."
+A24,Martelo do Sentinela,a24-martelo-do-sentinela.jpg,a24-martelo-do-sentinela,usar,
+A25,Machado do Marauder,a25-machado-do-marauder.jpg,a25-machado-do-marauder,usar,REVISAR resolvido: mantida azul; o texto do Guia não fixa cor e o escudo de energia aparece na arte.
+A26,BFG 9000,a26-bfg-9000.jpg,a26-bfg-9000,usar,
+A27,Unmaykr,a27-unmaykr.jpg,a27-unmaykr,usar,
+A28,BFC,a28-bfc.jpg,a28-bfc,usar,
+E01,Motosserra,e01-motosserra.jpg,e01-motosserra,usar,
+E02,Lança-Chamas,e02-lanca-chamas.jpg,e02-lanca-chamas,usar,
+E03,Granada de Fragmentação,e03-granada-de-fragmentacao.jpg,e03-granada-de-fragmentacao,usar,
+E04,Bomba de Gelo,e04-bomba-de-gelo.jpg,e04-bomba-de-gelo,usar,
+E05,Soco de Sangue,e05-soco-de-sangue.jpg,e05-soco-de-sangue,usar,
+C01,Fragmento de Armadura,c01-fragmento-de-armadura.jpg,c01-fragmento-de-armadura,usar,
+C02,Placa de Armadura,c02-placa-de-armadura.jpg,c02-placa-de-armadura,usar,
+C03,Megarmadura,c03-megarmadura.jpg,c03-megarmadura,usar,
+C04,Estimulante,c04-estimulante.jpg,c04-estimulante,usar,
+C05,Kit Médico,c05-kit-medico.jpg,c05-kit-medico,usar,
+C06,Megassaúde,c06-megassaude.jpg,c06-megassaude,usar,
+C07,Pacote de Munição P,c07-pacote-de-municao-p.jpg,c07-pacote-de-municao-p,usar,
+C08,Pacote de Munição M,c08-pacote-de-municao-m.jpg,c08-pacote-de-municao-m,usar,
+C09,Pacote de Munição G,c09-pacote-de-municao-g.jpg,c09-pacote-de-municao-g,usar,
+C10,Galão de Combustível,c10-galao-de-combustivel.jpg,c10-galao-de-combustivel,usar,
+C11,Bateria Argent,c11-bateria-argent.jpg,c11-bateria-argent,usar,
+P01,Fúria (Berserk),p01-furia-berserk.jpg,p01-furia-berserk,usar,
+P02,Dano Quádruplo,p02-dano-quadruplo.jpg,p02-dano-quadruplo,usar,
+P03,Invulnerabilidade,p03-invulnerabilidade.jpg,p03-invulnerabilidade,usar,
+M01,Cristal Sentinela,m01-cristal-sentinela.jpg,m01-cristal-sentinela,usar,
+M02,Bandoleira I,m02-bandoleira-i.jpg,m02-bandoleira-i,usar,
+M03,Bandoleira II,m03-bandoleira-ii.jpg,m03-bandoleira-ii,usar,
+M04,Ficha Praetor,m04-ficha-praetor.jpg,m04-ficha-praetor,usar,
+M05,Drone de Campo,m05-drone-de-campo.jpg,m05-drone-de-campo,usar,Versão segurando a caixa.
+G01,"Serrat, o Dragão de Guerra",g01-serrat-o-dragao-de-guerra.jpg,g01-serrat-o-dragao-de-guerra,usar,
+G02,ARC Mech,g02-arc-mech.jpg,g02-arc-mech,usar,Versão final (silhueta Atlan).
+R02,Sentinela da Noite,r02-sentinela-da-noite.jpg,r02-sentinela-da-noite,usar,
+R03,Maykr,r03-maykr.jpg,r03-maykr,usar,
+R04,Demônio Insurgente,r04-demonio-insurgente.jpg,r04-demonio-insurgente,usar,
+R05,Ciborgue,r05-ciborgue.jpg,r05-ciborgue,usar,
+K01,Berserker,k01-berserker.jpg,k01-berserker,usar,
+K02,Guitarrador Metalist,k02-guitarrador-metalist.jpg,k02-guitarrador-metalist,usar,
+K03,Herege do Pacto,k03-herege-do-pacto.jpg,k03-herege-do-pacto,usar,
+K04,Médico de Campo Bio-Tech,k04-medico-de-campo-bio-tech.jpg,k04-medico-de-campo-bio-tech,usar,
+K05,Biomante Argent,k05-biomante-argent.jpg,k05-biomante-argent,usar,
+K06,Condutor Argent,k06-condutor-argent.jpg,k06-condutor-argent,usar,
+K07,Fuzileiro UAC,k07-fuzileiro-uac.jpg,k07-fuzileiro-uac,usar,
+K08,Infiltrador,k08-infiltrador.jpg,k08-infiltrador,usar,
+K09,Engenheiro Operacional UAC,k09-engenheiro-operacional-uac.jpg,k09-engenheiro-operacional-uac,usar,Rótulo corrigido na imagem: ENGENHEIRO DE COMBATE → ENGENHEIRO OPERACIONAL UAC.
+K10,Punho de Argent,k10-punho-de-argent.jpg,k10-punho-de-argent,usar,
+K11,Guardião Praetor,k11-guardiao-praetor.jpg,k11-guardiao-praetor,usar,
+K12,Bravio Ruin Slayer,k12-bravio-ruin-slayer.jpg,k12-bravio-ruin-slayer,usar,Anatomia conferida: K12 mantida; V11 tem pernas confusas.
+V01,Crisol (miniatura),v01-crisol-isolado.jpg,v01-crisol-isolado,miniatura,Só miniatura de inventário do Crisol.
+S01,Estação de Recarga Argent,s01-estacao-de-recarga-argent.jpg,s01-estacao-de-recarga-argent,cenário,CENÁRIO: não usar como ícone de inventário.
+S02,Santuário Sentinela,s02-santuario-sentinela.jpg,s02-santuario-sentinela,cenário,CENÁRIO: não usar como ícone de inventário.

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ARMAS, CLASSE, CLASSES, NOME_ATR, PERICIA, type ClasseId } from '@/rules/dados'
 import { aplicarClasse, rascunhoAtual } from '@/lib/jornada'
+import Arte from '@/components/Arte.vue'
 import Gaveta from '@/components/Gaveta.vue'
 import NaoEncontrado from './NaoEncontrado.vue'
 
@@ -44,8 +45,8 @@ function escolher() {
         </aside>
 
         <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-          <section class="pn metal e-sangue" style="--cut: 24px; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end" aria-label="Apresentação">
-            <img src="/img/rifle-pesado.png" alt="" aria-hidden="true" style="position: absolute; right: -6%; top: 50%; width: 62%; transform: translateY(-50%) rotate(-10deg); opacity: .5" />
+          <section class="pn e-sangue" style="--cut: 24px; min-height: 300px; aspect-ratio: 850 / 380; max-height: 460px; display: flex; flex-direction: column; justify-content: flex-end" aria-label="Apresentação">
+            <span style="position: absolute; inset: 0"><Arte :key="c.id" :src="c.imgArte" :alt="`Arte da classe ${c.nome}`" pos="60% 30%" eager /></span>
             <div class="fade-l"></div>
             <div style="position: relative; padding: clamp(20px, 4vw, 36px) clamp(18px, 4vw, 40px); display: flex; flex-direction: column; gap: 14px; max-width: 640px">
               <span class="eb c-ouro">{{ c.papel }} · {{ i + 1 }} / {{ CLASSES.length }}</span>

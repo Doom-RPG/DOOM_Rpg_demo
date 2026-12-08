@@ -1,13 +1,10 @@
 name: CI
 
-# A lógica (npm ci, testes com cobertura, build, artifact de cobertura) fica no
-# workflow reutilizável da organização: Doom-RPG/.github/.github/workflows/ci-node.yml
 on:
   push:
-    branches: [main, DEV, Grolla]
+    branches: [main, Grolla]
   pull_request:
     branches: [main]
-  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,8 +16,32 @@ permissions:
 jobs:
   testes:
     name: Testes e build
-    uses: Doom-RPG/.github/.github/workflows/ci-node.yml@main
-    with:
-      node-version: "22"
-      test-script: "test:coverage"
-      build-script: "build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Rodar a suíte de testes com cobertura
+        run: npm run test:coverage
+
+      - name: Compilar o site
+        run: npm run build
+
+      - name: Guardar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7

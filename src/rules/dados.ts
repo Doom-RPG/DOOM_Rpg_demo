@@ -147,7 +147,10 @@ export interface Raca {
   combina: string[]
   comoJoga: string
   pergunta: string
+  /** arte completa do pacote (com a faixa de legenda embaixo, quando houver) */
   img: string
+  /** mesma arte sem a faixa de legenda: use onde o site põe o próprio título */
+  imgArte: string
   imgPos: string
   /** cor de acento: classe de chip/borda e variável CSS */
   acento: { chip: string; borda: string; cor: string; rgb: string }
@@ -199,6 +202,7 @@ export const RACAS: Raca[] = [
     comoJoga: 'Você é o padrão de fogo do grupo: qualquer arma UAC funciona na sua mão. Escolha a classe pelo papel que falta na mesa e mantenha distância dos grandes demônios.',
     pergunta: 'Onde você estava quando o céu se abriu?',
     img: '/img/humanos.jpg',
+    imgArte: '/img/humanos.jpg',
     imgPos: '50% 30%',
     acento: AC.aco,
     icone: 'M12 2 20 6.5v11L12 22l-8-4.5v-11ZM8 12h8M12 8v8',
@@ -239,8 +243,9 @@ export const RACAS: Raca[] = [
     combina: ['Berserker', 'Guardião Praetor', 'Punho de Argent', 'Bravio Ruin Slayer'],
     comoJoga: 'Feche a distância. Suas relíquias e a Lâmina Oculta transformam o corpo a corpo em recuperação de escudo; deixe as armas de fogo para quem as respeita.',
     pergunta: 'Estava lá quando as muralhas caíram?',
-    img: '/img/sentinelas.jpg',
-    imgPos: '50% 30%',
+    img: '/img/pacote/r02-sentinela-da-noite.jpg',
+    imgArte: '/img/pacote/sem-faixa/r02-sentinela-da-noite.jpg',
+    imgPos: '50% 25%',
     acento: AC.ouro,
     icone: 'M12 2v15M8 17h8M12 17v5M9.5 6 12 2l2.5 4',
   },
@@ -280,8 +285,9 @@ export const RACAS: Raca[] = [
     combina: ['Condutor Argent', 'Guitarrador Metalist', 'Engenheiro Operacional', 'Médico de Campo'],
     comoJoga: 'Fique atrás da linha de frente, cure em cone quando o grupo estiver cercado e lembre que você nunca se esconde: escolha onde vai ser visto.',
     pergunta: 'Por que você se desgarrou do coro?',
-    img: '/img/maykr.jpg',
-    imgPos: '55% 25%',
+    img: '/img/pacote/r03-maykr.jpg',
+    imgArte: '/img/pacote/sem-faixa/r03-maykr.jpg',
+    imgPos: '50% 20%',
     acento: AC.urdak,
     icone: 'M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10ZM12 3v19M8 22h8',
   },
@@ -322,8 +328,9 @@ export const RACAS: Raca[] = [
     combina: ['Herege do Pacto', 'Bravio Ruin Slayer', 'Berserker', 'Infiltrador'],
     comoJoga: 'Imp: bata e suma, do alto das paredes. Cavaleiro: abra o combate caindo no meio da horda. Nos dois casos, fique longe de quem empunha Argent.',
     pergunta: 'De qual fornalha você escapou?',
-    img: '/img/demonios.jpg',
-    imgPos: '50% 30%',
+    img: '/img/pacote/r04-demonio-insurgente.jpg',
+    imgArte: '/img/pacote/sem-faixa/r04-demonio-insurgente.jpg',
+    imgPos: '45% 25%',
     acento: AC.brasa,
     icone: 'M5 3c0 5 3 8 7 8s7-3 7-8M8 11v4l4 6 4-6v-4',
   },
@@ -363,7 +370,8 @@ export const RACAS: Raca[] = [
     combina: ['Fuzileiro UAC', 'Guardião Praetor', 'Engenheiro Operacional', 'Berserker'],
     comoJoga: 'Você é a parede que anda. Segure a linha, gaste a Bateria de Emergência sem medo e mantenha distância de qualquer coisa que dispare plasma.',
     pergunta: 'O que você lembra de antes da reconstrução?',
-    img: '/img/ciborgue.jpg',
+    img: '/img/pacote/r05-ciborgue.jpg',
+    imgArte: '/img/pacote/sem-faixa/r05-ciborgue.jpg',
     imgPos: '50% 20%',
     acento: AC.praetor,
     icone: 'M4 4h16v16H4ZM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM12 4v5M12 15v5M4 12h5',
@@ -411,14 +419,14 @@ export const ARMADURAS: Record<string, Armadura> = {
   cota_de_malha: { id: 'cota_de_malha', nome: 'Armadura de Combate UAC', tipo: 'pesada', base: 16, desMax: 0, forMin: 13 },
 }
 
-// ───────────────────────────── arsenal (cap. 6 do Manual, resumido)
-export type CatArma = 'simples' | 'marcial' | 'uac_leve' | 'uac_tatica' | 'uac_pesada' | 'cerco' | 'reliquia' | 'racial'
+// ───────────────────────────── arsenal (cap. 6 do Manual, resumido; armas novas pelo Guia, cap. 5)
+export type CatArma = 'simples' | 'marcial' | 'uac_leve' | 'uac_tatica' | 'uac_pesada' | 'cerco' | 'reliquia' | 'racial' | 'suprema'
 export type TipoMun = 'cartuchos' | 'balas' | 'celulas' | 'foguetes' | 'estacas' | 'nucleos' | 'argent'
 export interface Arma {
   id: string
   nome: string
   cat: CatArma
-  nivel: 'Inicial' | 'Médio' | 'Alto' | 'Relíquia'
+  nivel: 'Inicial' | 'Médio' | 'Alto' | 'Relíquia' | 'Lendário'
   dano: string // "2d6"
   tipoDano: string
   /** distância usa DES; corpo a corpo usa FOR; acuidade usa o maior */
@@ -426,33 +434,120 @@ export interface Arma {
   alcance: string
   mun?: { tipo: TipoMun; gasto: number }
   nota?: string
+  /** arte do pacote (fundo liso #1F2024) */
   img?: string
+  /** miniatura de inventário, quando a arte da ficha é outra (Crisol: V01) */
+  imgMini?: string
   semMod?: boolean
+  /** arma de área: o alvo faz TR deste atributo contra 8 + prof + DES, em vez de jogada de ataque */
+  tr?: Atr
 }
+const ARTE = (codigo: string) => `/img/pacote/${codigo}.jpg`
 export const ARMAS: Record<string, Arma> = {
-  pistola_uac: { id: 'pistola_uac', nome: 'Pistola UAC', cat: 'uac_leve', nivel: 'Inicial', dano: '1d8', tipoDano: 'plasma', uso: 'distancia', alcance: '18/54 m', nota: 'munição infinita · carregável (+1d8 se não se mover)' },
-  escopeta_combate: { id: 'escopeta_combate', nome: 'Escopeta de Combate', cat: 'uac_tatica', nivel: 'Inicial', dano: '2d6', tipoDano: 'balístico', uso: 'distancia', alcance: '9/27 m', mun: { tipo: 'cartuchos', gasto: 1 }, nota: '4d6 a até 1,5 m · cartuchos', img: '/img/escopeta.png' },
-  super_escopeta: { id: 'super_escopeta', nome: 'Super Escopeta', cat: 'uac_tatica', nivel: 'Médio', dano: '3d8', tipoDano: 'balístico', uso: 'distancia', alcance: '6/12 m', mun: { tipo: 'cartuchos', gasto: 2 }, nota: '+2d8 a até 1,5 m · recarga · 2 cartuchos' },
-  rifle_pesado: { id: 'rifle_pesado', nome: 'Rifle Pesado', cat: 'uac_tatica', nivel: 'Médio', dano: '2d6', tipoDano: 'balístico', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'balas', gasto: 3 }, nota: 'rajada · 3 balas', img: '/img/rifle-pesado.png' },
-  rifle_plasma: { id: 'rifle_plasma', nome: 'Rifle de Plasma', cat: 'uac_tatica', nivel: 'Inicial', dano: '1d8', tipoDano: 'plasma', uso: 'distancia', alcance: '27/81 m', mun: { tipo: 'celulas', gasto: 1 }, nota: 'automática · Calor 4 · células' },
-  chaingun: { id: 'chaingun', nome: 'Chaingun', cat: 'uac_pesada', nivel: 'Alto', dano: '3d6', tipoDano: 'balístico', uso: 'distancia', alcance: '18/54 m', mun: { tipo: 'balas', gasto: 3 }, nota: 'pesada (For 13) · Calor 3 · deslocamento −1,5 m' },
-  lanca_foguetes: { id: 'lanca_foguetes', nome: 'Lança-Foguetes', cat: 'uac_pesada', nivel: 'Alto', dano: '2d10', tipoDano: 'explosivo', uso: 'distancia', alcance: '36/108 m', mun: { tipo: 'foguetes', gasto: 1 }, nota: 'pesada (For 11) · explosão 2d6 (TR Des)' },
-  retalhador: { id: 'retalhador', nome: 'Retalhador', cat: 'cerco', nivel: 'Inicial', dano: '1d8', tipoDano: 'balístico', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'estacas', gasto: 1 }, nota: 'automática · combate cerrado · estacas' },
-  empalador: { id: 'empalador', nome: 'Empalador', cat: 'cerco', nivel: 'Médio', dano: '2d10', tipoDano: 'balístico', uso: 'distancia', alcance: '45/135 m', mun: { tipo: 'estacas', gasto: 3 }, nota: 'recarga · precisão · 3 estacas' },
-  mangual: { id: 'mangual', nome: 'Mangual', cat: 'marcial', nivel: 'Médio', dano: '1d10', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo (3 m)', nota: 'alcance · 3 cargas de golpe' },
-  manopla: { id: 'manopla', nome: 'Manopla de Poder', cat: 'marcial', nivel: 'Inicial', dano: '1d8', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo', nota: 'leve · arma de monge · 3 cargas de golpe' },
-  escudo_serra: { id: 'escudo_serra', nome: 'Escudo-Serra', cat: 'marcial', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo · 9/18 m', nota: 'escudo (+2 CA) · arremesso 2d6' },
+  pistola_uac: { id: 'pistola_uac', nome: 'Pistola UAC', cat: 'uac_leve', nivel: 'Inicial', dano: '1d8', tipoDano: 'plasma', uso: 'distancia', alcance: '18/54 m', nota: 'munição infinita · carregável (+1d8 se não se mover)', img: ARTE('a01-pistola-uac') },
+  escopeta_combate: { id: 'escopeta_combate', nome: 'Escopeta de Combate', cat: 'uac_tatica', nivel: 'Inicial', dano: '2d6', tipoDano: 'balístico', uso: 'distancia', alcance: '9/27 m', mun: { tipo: 'cartuchos', gasto: 1 }, nota: '4d6 a até 1,5 m · cartuchos', img: ARTE('a02-escopeta-de-combate') },
+  super_escopeta: { id: 'super_escopeta', nome: 'Super Escopeta', cat: 'uac_tatica', nivel: 'Médio', dano: '3d8', tipoDano: 'balístico', uso: 'distancia', alcance: '6/12 m', mun: { tipo: 'cartuchos', gasto: 2 }, nota: '+2d8 a até 1,5 m · recarga · 2 cartuchos', img: ARTE('a03-super-escopeta') },
+  rifle_pesado: { id: 'rifle_pesado', nome: 'Rifle Pesado', cat: 'uac_tatica', nivel: 'Médio', dano: '2d6', tipoDano: 'balístico', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'balas', gasto: 3 }, nota: 'rajada · 3 balas', img: ARTE('a04-rifle-pesado') },
+  rifle_plasma: { id: 'rifle_plasma', nome: 'Rifle de Plasma', cat: 'uac_tatica', nivel: 'Inicial', dano: '1d8', tipoDano: 'plasma', uso: 'distancia', alcance: '27/81 m', mun: { tipo: 'celulas', gasto: 1 }, nota: 'automática · Calor 4 · células', img: ARTE('a05-rifle-de-plasma') },
+  chaingun: { id: 'chaingun', nome: 'Chaingun', cat: 'uac_pesada', nivel: 'Alto', dano: '3d6', tipoDano: 'balístico', uso: 'distancia', alcance: '18/54 m', mun: { tipo: 'balas', gasto: 3 }, nota: 'pesada (For 13) · Calor 3 · deslocamento −1,5 m', img: ARTE('a06-chaingun') },
+  lanca_foguetes: { id: 'lanca_foguetes', nome: 'Lança-Foguetes', cat: 'uac_pesada', nivel: 'Alto', dano: '2d10', tipoDano: 'explosivo', uso: 'distancia', alcance: '36/108 m', mun: { tipo: 'foguetes', gasto: 1 }, nota: 'pesada (For 11) · explosão 2d6 (TR Des)', img: ARTE('a07-lanca-foguetes') },
+  canhao_gauss: { id: 'canhao_gauss', nome: 'Canhão Gauss', cat: 'uac_pesada', nivel: 'Alto', dano: '3d10', tipoDano: 'balístico', uso: 'distancia', alcance: '45/135 m', mun: { tipo: 'celulas', gasto: 6 }, nota: 'pesada (For 13) · recarga · penetra até 3 criaturas em linha', img: ARTE('a08-canhao-gauss') },
+  balista: { id: 'balista', nome: 'Balista', cat: 'uac_pesada', nivel: 'Alto', dano: '3d8', tipoDano: 'balístico', uso: 'distancia', alcance: '36/108 m', mun: { tipo: 'celulas', gasto: 3 }, nota: 'pesada (For 11) · recarga · penetra até 2 criaturas', img: ARTE('a09-balista') },
+  retalhador: { id: 'retalhador', nome: 'Retalhador', cat: 'cerco', nivel: 'Inicial', dano: '1d8', tipoDano: 'balístico', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'estacas', gasto: 1 }, nota: 'automática · combate cerrado · estacas', img: ARTE('a10-retalhador') },
+  empalador: { id: 'empalador', nome: 'Empalador', cat: 'cerco', nivel: 'Médio', dano: '2d10', tipoDano: 'balístico', uso: 'distancia', alcance: '45/135 m', mun: { tipo: 'estacas', gasto: 3 }, nota: 'recarga · precisão · 3 estacas', img: ARTE('a11-empalador') },
+  acelerador: { id: 'acelerador', nome: 'Acelerador', cat: 'cerco', nivel: 'Inicial', dano: '1d6', tipoDano: 'plasma', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'celulas', gasto: 1 }, nota: 'automática · Calor 4 · cargas: +1d6 com 4 · dano dobrado contra escudos', img: ARTE('a12-acelerador') },
+  ciclador: { id: 'ciclador', nome: 'Ciclador', cat: 'cerco', nivel: 'Médio', dano: '2d6', tipoDano: 'plasma', uso: 'distancia', alcance: '24/72 m', mun: { tipo: 'celulas', gasto: 2 }, nota: 'choque: TR Con ou perde a reação e metade do deslocamento (Alto ou inferior)', img: ARTE('a13-ciclador') },
+  pulverizador: { id: 'pulverizador', nome: 'Pulverizador', cat: 'cerco', nivel: 'Médio', dano: '3d6', tipoDano: 'balístico', uso: 'distancia', alcance: 'cone de 4,5 m', mun: { tipo: 'estacas', gasto: 3 }, nota: 'esmaga-crânios · combate cerrado · metade no TR', img: ARTE('a14-pulverizador'), tr: 'DES' },
+  devastador: { id: 'devastador', nome: 'Devastador', cat: 'cerco', nivel: 'Alto', dano: '1d8', tipoDano: 'balístico', uso: 'distancia', alcance: '18/54 m', mun: { tipo: 'estacas', gasto: 2 }, nota: 'automática · Calor 4 · +1d8 por turno seguido (máx. +2d8)', img: ARTE('a15-devastador') },
+  chainshot: { id: 'chainshot', nome: 'Chainshot', cat: 'cerco', nivel: 'Médio', dano: '2d10', tipoDano: 'cinético', uso: 'distancia', alcance: '18/54 m', mun: { tipo: 'nucleos', gasto: 1 }, nota: 'carregável: 4d10 e empurra 3 m', img: ARTE('a16-chainshot') },
+  lancador_granadas_cerco: { id: 'lancador_granadas_cerco', nome: 'Lançador de Granadas de Cerco', cat: 'cerco', nivel: 'Médio', dano: '3d8', tipoDano: 'explosivo', uso: 'distancia', alcance: 'ponto a até 27 m · explosão de 3 m', mun: { tipo: 'foguetes', gasto: 1 }, nota: 'quica atrás de cobertura · metade no TR', img: ARTE('a17-lancador-de-granadas-de-cerco'), tr: 'DES' },
+  mangual: { id: 'mangual', nome: 'Mangual', cat: 'marcial', nivel: 'Médio', dano: '1d10', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo (3 m)', nota: 'alcance · 3 cargas de golpe', img: ARTE('a20-mangual') },
+  manopla: { id: 'manopla', nome: 'Manopla de Poder', cat: 'marcial', nivel: 'Inicial', dano: '1d8', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo', nota: 'leve · arma de monge · 3 cargas de golpe', img: ARTE('a19-manopla-de-poder') },
+  escudo_serra: { id: 'escudo_serra', nome: 'Escudo-Serra', cat: 'marcial', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo · 9/18 m', nota: 'escudo (+2 CA) · arremesso 2d6', img: ARTE('a18-escudo-serra') },
+  maca_pavor: { id: 'maca_pavor', nome: 'Maça do Pavor', cat: 'marcial', nivel: 'Alto', dano: '2d8', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo', nota: 'pesada, duas mãos · carga: +2d8 por nível (máx. 3)', img: ARTE('a21-maca-do-pavor') },
   guitarra: { id: 'guitarra', nome: 'Guitarra de Batalha', cat: 'simples', nivel: 'Inicial', dano: '1d8', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo', nota: 'versátil 1d10' },
   adaga: { id: 'adaga', nome: 'Adaga ritual', cat: 'simples', nivel: 'Inicial', dano: '1d4', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo · 6/18 m', nota: 'leve · acuidade · arremesso' },
   faca: { id: 'faca', nome: 'Faca de combate', cat: 'simples', nivel: 'Inicial', dano: '1d4', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo · 6/18 m', nota: 'leve · acuidade' },
   lanca: { id: 'lanca', nome: 'Lança', cat: 'simples', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo · 6/18 m', nota: 'versátil 1d8 · arremesso' },
-  lamina_oculta: { id: 'lamina_oculta', nome: 'Lâmina Oculta', cat: 'racial', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo', nota: 'leve · acuidade · Vacilante a 25%' },
+  lamina_oculta: { id: 'lamina_oculta', nome: 'Lâmina Oculta', cat: 'racial', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo', nota: 'leve · acuidade · Vacilante a 25%', img: ARTE('a22-lamina-oculta') },
   garras: { id: 'garras', nome: 'Garras e Chifres', cat: 'racial', nivel: 'Inicial', dano: '1d6', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo', nota: 'ataque desarmado' },
   bola_fogo: { id: 'bola_fogo', nome: 'Bola de Fogo Infernal', cat: 'racial', nivel: 'Inicial', dano: '1d10', tipoDano: 'fogo', uso: 'distancia', alcance: '18/54 m', nota: 'linhagem Imp · escala com o nível', semMod: true },
-  crisol: { id: 'crisol', nome: 'Crisol', cat: 'reliquia', nivel: 'Relíquia', dano: '2d6', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo', nota: '+1d6 Argent contra demônios · 3 cargas · +3 iniciativa' },
-  martelo: { id: 'martelo', nome: 'Martelo do Sentinela', cat: 'reliquia', nivel: 'Relíquia', dano: '2d6', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo · lançamento 9 m', nota: 'pesada · 5 cargas' },
-  machado: { id: 'machado', nome: 'Machado do Marauder', cat: 'reliquia', nivel: 'Relíquia', dano: '1d8', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo · 6/18 m', nota: 'versátil 1d10 · arremesso · 2 cargas' },
+  crisol: { id: 'crisol', nome: 'Crisol', cat: 'reliquia', nivel: 'Relíquia', dano: '2d6', tipoDano: 'lâmina', uso: 'acuidade', alcance: 'corpo a corpo', nota: '+1d6 Argent contra demônios · 3 cargas · +3 iniciativa', img: ARTE('a23-crisol'), imgMini: ARTE('v01-crisol-isolado') },
+  martelo: { id: 'martelo', nome: 'Martelo do Sentinela', cat: 'reliquia', nivel: 'Relíquia', dano: '2d6', tipoDano: 'impacto', uso: 'corpo', alcance: 'corpo a corpo · lançamento 9 m', nota: 'pesada · 5 cargas', img: ARTE('a24-martelo-do-sentinela') },
+  machado: { id: 'machado', nome: 'Machado do Marauder', cat: 'reliquia', nivel: 'Relíquia', dano: '1d8', tipoDano: 'lâmina', uso: 'corpo', alcance: 'corpo a corpo · 6/18 m', nota: 'versátil 1d10 · arremesso · 2 cargas', img: ARTE('a25-machado-do-marauder') },
+  bfg: { id: 'bfg', nome: 'BFG 9000', cat: 'suprema', nivel: 'Lendário', dano: '10d10', tipoDano: 'Argent', uso: 'distancia', alcance: 'projétil até 36 m · explosão de 6 m', mun: { tipo: 'argent', gasto: 1 }, nota: 'sintonização · destrói Alto ou inferior; Capitão: TR Con CD 18, 10d10; Comandante e General: 6d20', img: ARTE('a26-bfg-9000'), semMod: true },
+  unmaykr: { id: 'unmaykr', nome: 'Unmaykr', cat: 'suprema', nivel: 'Lendário', dano: '2d8', tipoDano: 'Argent', uso: 'distancia', alcance: '45/135 m', mun: { tipo: 'argent', gasto: 1 }, nota: 'sintonização (Maykrs ou 6 Chaves Empíreas) · 1 carga ativa por 3 turnos: 3 raios por Ataque', img: ARTE('a27-unmaykr') },
+  bfc: { id: 'bfc', nome: 'BFC', cat: 'suprema', nivel: 'Lendário', dano: '8d10', tipoDano: 'cinético', uso: 'distancia', alcance: 'linha de 36 m × 1,5 m', mun: { tipo: 'argent', gasto: 1 }, nota: 'sintonização · ignora resistências e PEP · destrói Alto ou inferior que falhar', img: ARTE('a28-bfc'), semMod: true, tr: 'DES' },
 }
+
+// ───────────────────────────── equipamentos e itens (Guia, cap. 6) · arte do pacote
+export interface Item {
+  id: string
+  nome: string
+  grupo: 'equipamento' | 'coletavel' | 'powerup' | 'melhoria'
+  img: string
+  texto: string
+}
+export const ITENS: Item[] = [
+  { id: 'motosserra', nome: 'Motosserra', grupo: 'equipamento', img: ARTE('e01-motosserra'), texto: 'Mata uma criatura de grau Alto ou inferior e faz chover munição em você e nos aliados a até 3 m. Tanque de 3 galões.' },
+  { id: 'lanca_chamas', nome: 'Lança-Chamas', grupo: 'equipamento', img: ARTE('e02-lanca-chamas'), texto: 'Ombro · cone de 4,5 m: 1d4 de fogo e em chamas. Acertar quem queima devolve PEP. Ciclo 5–6.' },
+  { id: 'granada_frag', nome: 'Granada de Fragmentação', grupo: 'equipamento', img: ARTE('e03-granada-de-fragmentacao'), texto: 'Ombro · esfera de 3 m a até 18 m: 3d6 explosivo, metade no TR de Destreza. Ciclo 5–6.' },
+  { id: 'bomba_gelo', nome: 'Bomba de Gelo', grupo: 'equipamento', img: ARTE('e04-bomba-de-gelo'), texto: 'Ombro · esfera de 3 m: TR de Constituição ou fica congelado. Acertar quem está congelado cura. Ciclo 5–6.' },
+  { id: 'soco_sangue', nome: 'Soco de Sangue', grupo: 'equipamento', img: ARTE('e05-soco-de-sangue'), texto: 'Melhoria do traje: cada Execução enche a manopla. 3d8 de impacto no alvo e 2d8 a até 1,5 m.' },
+  { id: 'fragmento_armadura', nome: 'Fragmento de Armadura', grupo: 'coletavel', img: ARTE('c01-fragmento-de-armadura'), texto: '+1d4 PEP. Cai de inimigos atingidos pela Fissura no Solo ou mortos pelo Mangual.' },
+  { id: 'placa_armadura', nome: 'Placa de Armadura', grupo: 'coletavel', img: ARTE('c02-placa-de-armadura'), texto: '+50% do PEP máximo.' },
+  { id: 'megarmadura', nome: 'Megarmadura', grupo: 'coletavel', img: ARTE('c03-megarmadura'), texto: 'PEP ao máximo e +25% acima dele até o fim do combate.' },
+  { id: 'estimulante', nome: 'Estimulante', grupo: 'coletavel', img: ARTE('c04-estimulante'), texto: '+10% dos PV máximos.' },
+  { id: 'kit_medico', nome: 'Kit Médico', grupo: 'coletavel', img: ARTE('c05-kit-medico'), texto: '+25% dos PV máximos.' },
+  { id: 'megassaude', nome: 'Megassaúde', grupo: 'coletavel', img: ARTE('c06-megassaude'), texto: '+100% dos PV máximos; o excedente vira PV temporários (até 25% do máximo).' },
+  { id: 'municao_p', nome: 'Pacote de Munição P', grupo: 'coletavel', img: ARTE('c07-pacote-de-municao-p'), texto: 'Munição conforme a tabela do capítulo 2. Cai de inimigos de grau baixo.' },
+  { id: 'municao_m', nome: 'Pacote de Munição M', grupo: 'coletavel', img: ARTE('c08-pacote-de-municao-m'), texto: 'Munição conforme a tabela do capítulo 2. Cai de inimigos de grau médio.' },
+  { id: 'municao_g', nome: 'Pacote de Munição G', grupo: 'coletavel', img: ARTE('c09-pacote-de-municao-g'), texto: 'Munição conforme a tabela do capítulo 2. Cai de inimigos de grau alto.' },
+  { id: 'galao', nome: 'Galão de Combustível', grupo: 'coletavel', img: ARTE('c10-galao-de-combustivel'), texto: '+1 galão na motosserra.' },
+  { id: 'bateria_argent', nome: 'Bateria Argent', grupo: 'coletavel', img: ARTE('c11-bateria-argent'), texto: '+1 carga de relíquia ou uma CCA de nível 1 a 3.' },
+  { id: 'furia', nome: 'Fúria (Berserk)', grupo: 'powerup', img: ARTE('p01-furia-berserk'), texto: '3 rodadas: deslocamento +3 m; desarmado e Manopla causam 4d10 + For; cada abate devolve 1d6 PV.' },
+  { id: 'dano_quadruplo', nome: 'Dano Quádruplo', grupo: 'powerup', img: ARTE('p02-dano-quadruplo'), texto: '1 rodada: todo o dano das suas armas é multiplicado por 4.' },
+  { id: 'invulnerabilidade', nome: 'Invulnerabilidade', grupo: 'powerup', img: ARTE('p03-invulnerabilidade'), texto: '2 rodadas: você não sofre dano de nenhuma fonte.' },
+  { id: 'cristal_sentinela', nome: 'Cristal Sentinela', grupo: 'melhoria', img: ARTE('m01-cristal-sentinela'), texto: '+5 PV máximos, +5 PEP máximo ou +1 nível de Bandoleira (exceto Argent).' },
+  { id: 'bandoleira_1', nome: 'Bandoleira I', grupo: 'melhoria', img: ARTE('m02-bandoleira-i'), texto: 'Reserva de um tipo de munição sobe para o primeiro nível de Bandoleira.' },
+  { id: 'bandoleira_2', nome: 'Bandoleira II', grupo: 'melhoria', img: ARTE('m03-bandoleira-ii'), texto: 'Reserva de um tipo de munição sobe para o segundo nível de Bandoleira (máximo).' },
+  { id: 'ficha_praetor', nome: 'Ficha Praetor', grupo: 'melhoria', img: ARTE('m04-ficha-praetor'), texto: 'Aprimora o traje Praetor. Recebida no Interlúdio dos níveis 4, 8, 12, 16 e 20.' },
+  { id: 'drone_campo', nome: 'Drone de Campo', grupo: 'melhoria', img: ARTE('m05-drone-de-campo'), texto: 'Instala um mod numa arma UAC. Recebido no Interlúdio dos níveis 3, 6, 9, 12, 15 e 18.' },
+]
+export const ITEM = Object.fromEntries(ITENS.map((i) => [i.id, i])) as Record<string, Item>
+
+// ───────────────────────────── colossos de guerra (Guia, cap. 6: sem números para os jogadores)
+export interface Colosso {
+  id: 'serrat' | 'arc'
+  nome: string
+  epiteto: string
+  img: string
+  lore: [string, string]
+  taticas: [string, string]
+  pontos: { nome: string; x: string; y: string; cor: string; texto: string }[]
+}
+export const COLOSSOS: Colosso[] = [
+  {
+    id: 'serrat', nome: 'Serrat', epiteto: 'O dragão de guerra dos Sentinelas da Noite.', img: ARTE('g01-serrat-o-dragao-de-guerra'),
+    lore: ['Um antigo dragão de guerra, moldado para servir de montaria e companheiro dos Sentinelas da Noite. Serrat não é conquistado por dominação, mas por respeito e honra compartilhada em batalha.', 'Ninguém sabe quantas guerras ele atravessou, nem o que restou da sua lealdade depois da queda de Argent D’Nur.'],
+    taticas: ['Leva o cavaleiro aos céus e enfrenta naves de guerra infernais. O arreio carrega canhões que o cavaleiro dispara em voo.', 'Só Sentinelas e Humanos montam. Ele não é invocado: aparece quando a história precisa dele. Dizem que só se curva a quem tem honra.'],
+    pontos: [
+      { nome: 'Arreio de canhões', x: '50%', y: '38%', cor: '#C9962A', texto: 'O cavaleiro dispara durante o voo.' },
+      { nome: 'Asas', x: '18%', y: '28%', cor: '#C9962A', texto: 'Cruza distâncias impossíveis para quem luta a pé.' },
+      { nome: 'Garras blindadas', x: '45%', y: '80%', cor: '#C9962A', texto: 'Moldado para a guerra: placas de liga sobre as escamas.' },
+    ],
+  },
+  {
+    id: 'arc', nome: 'ARC Mech', epiteto: 'Alta como uma catedral. Os registros de projeto foram apagados.', img: ARTE('g02-arc-mech'),
+    lore: ['Uma armadura de combate colossal cujos registros foram apagados dos arquivos da UAC. As placas do casco têm o brasão da Coalizão de Resistência Armada, mas há pedaços de liga que nenhum engenheiro humano identifica.', 'Alguns pilotos juram ouvir algo respirando dentro do reator.'],
+    taticas: ['Coloca o piloto na mesma escala dos maiores horrores do Inferno: titãs, demônios do tamanho de prédios, fortalezas inteiras.', 'Quem pode pilotar: todos. O ARC aceita qualquer piloto que sobreviva à conexão.'],
+    pontos: [
+      { nome: 'Reator', x: '55%', y: '42%', cor: '#FF6A5C', texto: 'Algo respira aqui dentro. Ponto fraco ainda não descoberto.' },
+      { nome: 'Punho blindado', x: '78%', y: '58%', cor: '#C9962A', texto: 'Golpes de escala colossal contra titãs e muralhas.' },
+      { nome: 'Armamento pesado', x: '26%', y: '55%', cor: '#7FD6FF', texto: 'Acoplado ao chassi. As regras da fase colossal ficam com o Mestre.' },
+    ],
+  },
+]
 export const RELIQUIAS = ['crisol', 'martelo', 'machado']
 
 /** R-7.1 · reserva por nível de Bandoleira (0, I, II) */
@@ -517,9 +612,15 @@ export interface Classe {
   gancho: { nome: string; texto: string }
   niveis: Record<number, string>
   icone: string
+  /** arte K01–K12 do pacote (com a faixa de legenda) */
+  img: string
+  /** mesma arte sem a faixa de legenda */
+  imgArte: string
 }
 
 const IVH = [4, 8, 12, 16, 19]
+/** R-8.3 · protocolos conhecidos do terço-conjurador (Soldado Tecnológico e Hacker), por nível */
+export const TERCO_CONHECIDOS = [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13]
 const seq = (pares: [number, number][]) => {
   // [[nível inicial, valor], …] → tabela de 20 níveis
   const out: number[] = []
@@ -527,7 +628,7 @@ const seq = (pares: [number, number][]) => {
   return out
 }
 
-export const CLASSES: Classe[] = [
+const CLASSES_BASE: Omit<Classe, 'img' | 'imgArte'>[] = [
   {
     id: 'berserker', nome: 'Berserker', genero: ['Berserker', 'Berserker'],
     frase: 'Fúria corpo a corpo que transforma Execuções em cura.', papel: 'Linha de frente · dano',
@@ -618,7 +719,7 @@ export const CLASSES: Classe[] = [
     nPericias: 2, pericias: ['acrobacia', 'adestrar', 'atletismo', 'historia', 'intimidacao', 'intuicao', 'percepcao', 'sobrevivencia', 'tecnologia'],
     armasTxt: 'Todas, exceto Relíquias Argent', profArmas: ['simples', 'marcial', 'uac_leve', 'uac_tatica', 'uac_pesada', 'cerco'], profExtras: [],
     armadura: 'cota_de_malha', escudo: false, kit: ['escopeta_combate', 'rifle_pesado'], kitTxt: 'Escopeta de Combate, Rifle Pesado, Armadura de Combate UAC (CA 16; For 13).',
-    conj: { tipo: 'terco', atr: 'INT', desde: 3, modo: 'só Soldado Tecnológico', subclasse: 'Soldado Tecnológico' },
+    conj: { tipo: 'terco', atr: 'INT', desde: 3, modo: 'só Soldado Tecnológico', subclasse: 'Soldado Tecnológico', truques: seq([[3, 2], [10, 3]]), conhecidas: TERCO_CONHECIDOS },
     subclasses: { nivel: 3, rotulo: 'Arquétipo Marcial', opcoes: ['Veterano', 'Tático', 'Soldado Tecnológico'] },
     estilo: 1, ivh: [4, 6, 8, 12, 14, 16, 19],
     gancho: { nome: 'Logística de Guerra', texto: 'Troca Rápida 2×/turno; no 7º nível, +1 nível de Bandoleira em todos os tipos (exceto Argent).' },
@@ -632,7 +733,7 @@ export const CLASSES: Classe[] = [
     nPericias: 4, pericias: ['acrobacia', 'atletismo', 'atuacao', 'enganacao', 'furtividade', 'intimidacao', 'intuicao', 'investigacao', 'percepcao', 'persuasao', 'prestidigitacao', 'tecnologia'],
     armasTxt: 'Simples, espadas curtas, rapieiras, UAC Leves, Escopeta de Combate, Rifle Pesado', profArmas: ['simples', 'uac_leve'], profExtras: ['escopeta_combate', 'rifle_pesado'],
     armadura: 'couro_batido', escudo: false, kit: ['escopeta_combate', 'faca'], kitTxt: 'Escopeta de Combate, faca de combate, kit de invasão. Traje Tático Reforçado (12 + Des).',
-    conj: { tipo: 'terco', atr: 'INT', desde: 3, modo: 'só Hacker', subclasse: 'Hacker' },
+    conj: { tipo: 'terco', atr: 'INT', desde: 3, modo: 'só Hacker', subclasse: 'Hacker', truques: seq([[3, 3], [10, 4]]), conhecidas: TERCO_CONHECIDOS },
     subclasses: { nivel: 3, rotulo: 'Arquétipo', opcoes: ['Saqueador', 'Executor', 'Hacker'] },
     especializacao: [1, 6], ivh: [4, 8, 10, 12, 16, 19],
     gancho: { nome: 'Olho para Fraquezas', texto: 'Sem desvantagem em Pontos Fracos; Golpe de Precisão vale neles mesmo sem vantagem.' },
@@ -695,6 +796,12 @@ export const CLASSES: Classe[] = [
     icone: 'M4 20 20 4M14 4h6v6M4 14l6 6',
   },
 ]
+const ARTE_CLASSE: Record<ClasseId, string> = {
+  berserker: 'k01-berserker', guitarrador: 'k02-guitarrador-metalist', herege: 'k03-herege-do-pacto', medico: 'k04-medico-de-campo-bio-tech',
+  biomante: 'k05-biomante-argent', condutor: 'k06-condutor-argent', fuzileiro: 'k07-fuzileiro-uac', infiltrador: 'k08-infiltrador',
+  engenheiro: 'k09-engenheiro-operacional-uac', punho: 'k10-punho-de-argent', guardiao: 'k11-guardiao-praetor', bravio: 'k12-bravio-ruin-slayer',
+}
+export const CLASSES: Classe[] = CLASSES_BASE.map((c) => ({ ...c, img: ARTE(ARTE_CLASSE[c.id]), imgArte: ARTE('sem-faixa/' + ARTE_CLASSE[c.id]) }))
 export const CLASSE = Object.fromEntries(CLASSES.map((c) => [c.id, c])) as Record<ClasseId, Classe>
 
 // ───────────────────────────── honra (R-7.7)
@@ -717,6 +824,26 @@ export const PACOTE_ENTRADA: { nivel: number; cristais: number; armas: 'Inicial'
   { nivel: 17, cristais: 8, armas: 'Alto', prata: 85 },
   { nivel: 20, cristais: 10, armas: 'Alto', prata: 100 },
 ]
+
+// ───────────────────────────── evolução por capítulo (Manual R-9.1 e R-9.2)
+export type FontePM = 'arena_facil' | 'arena_media' | 'arena_dificil' | 'arena_mortal' | 'chefe' | 'fase_colossal' | 'objetivo_principal' | 'objetivo_secundario' | 'segredo_maior'
+/** R-9.1 · fontes de Pontos de Marco (máx. = quantas contam por capítulo) */
+export const FONTES_PM: Record<FontePM, { nome: string; pm: number; max?: number }> = {
+  arena_facil: { nome: 'Arena Fácil', pm: 1 },
+  arena_media: { nome: 'Arena Média', pm: 2 },
+  arena_dificil: { nome: 'Arena Difícil', pm: 3 },
+  arena_mortal: { nome: 'Arena Mortal', pm: 4 },
+  chefe: { nome: 'Chefe derrotado', pm: 3 },
+  fase_colossal: { nome: 'Fase colossal', pm: 3 },
+  objetivo_principal: { nome: 'Objetivo principal', pm: 3 },
+  objetivo_secundario: { nome: 'Objetivo secundário', pm: 1, max: 3 },
+  segredo_maior: { nome: 'Segredo maior', pm: 1, max: 2 },
+}
+/** 25 PM ou mais no capítulo: sobe 2 níveis em vez de 1 */
+export const PM_DOIS_NIVEIS = 25
+export type Ato = 'I' | 'II' | 'III' | 'IV'
+/** R-9.2 · teto de nível por ato */
+export const TETO_ATO: Record<Ato, number> = { I: 5, II: 10, III: 15, IV: 20 }
 
 // ───────────────────────────── cartões de regra (mesmo texto em todo o site)
 export const REGRAS: Record<string, { titulo: string; texto: string; fonte: string }> = {

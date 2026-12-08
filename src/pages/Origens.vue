@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ORIGENS, RACA, type RacaId } from '@/rules/dados'
+import Arte from '@/components/Arte.vue'
 </script>
 
 <template>
@@ -12,7 +13,7 @@ import { ORIGENS, RACA, type RacaId } from '@/rules/dados'
         <p class="lore" style="font-size: 20px; font-style: italic">Onde tudo começou. A raça decide; aqui você só lê o mundo.</p>
       </div>
       <section v-for="o in ORIGENS" :key="o.id" class="pn" style="--cut: 22px; min-height: 340px; display: flex; flex-direction: column; justify-content: flex-end" :aria-label="o.nome">
-        <img class="img" :src="o.img" :alt="o.nome" loading="lazy" style="position: absolute; inset: 0" />
+        <span style="position: absolute; inset: 0"><Arte :src="o.img" :alt="o.nome" :w="1600" :h="900" /></span>
         <div class="fade-l"></div>
         <div style="position: relative; padding: clamp(20px, 4vw, 34px); display: flex; flex-direction: column; gap: 12px; max-width: 720px">
           <span class="eb">{{ o.frase }}</span>

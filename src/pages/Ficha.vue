@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ANTECEDENTE, ARMAS, ARMADURAS, ATRS, CLASSE, ESTILOS, MUNICAO, ORIGEM, RACA, type TipoMun } from '@/rules/dados'
-import { d as dado, derivar, rolar, sinal, type Ataque } from '@/rules/motor'
+import { ANTECEDENTE, ARMAS, ARMADURAS, ATRS, CLASSE, ESTILOS, ITENS, MUNICAO, ORIGEM, RACA, type TipoMun } from '@/rules/dados'
+import { PROTOCOLO, type Protocolo } from '@/rules/protocolos'
+import { d as dado, derivar, nivelBandoleira, pendencia, rolar, sinal, type Ataque } from '@/rules/motor'
 import { combatente, niveisPendentes, removerCombatente, store, avisar } from '@/store'
+import Arte from '@/components/Arte.vue'
+import DetalheProtocolo from '@/components/DetalheProtocolo.vue'
+import ImprimirDossie from '@/components/ImprimirDossie.vue'
 import Retrato from '@/components/Retrato.vue'
+import RoladorDados from '@/components/RoladorDados.vue'
+import SeletorProtocolos from '@/components/SeletorProtocolos.vue'
 import Termo from '@/components/Termo.vue'
 import NaoEncontrado from './NaoEncontrado.vue'
 
@@ -84,7 +90,32 @@ function excluir() {
   router.push('/combatentes')
 }
 const quando = (q: string) => (/^\d{4}-/.test(q) ? new Date(q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : q)
-const imprimir = () => window.print()
+/** a ficha está completa (selada ou aprovada): o rolador entra no acompanhamento ao vivo */
+const completa = computed(() => p.value!.status !== 'rascunho' && d.value.completo)
+
+// protocolos escolhidos, com o cartão completo
+const meus = computed(() => p.value!.protocolos.map((id) => PROTOCOLO[id]).filter(Boolean).sort((a, b) => a.nivel - b.nivel || a.nome.localeCompare(b.nome)))
+const foco = ref<Protocolo | null>(null)
+const editandoProt = ref(false)
+const faltaProt = computed(() => pendencia(p.value!, 'protocolos'))
+
+// inventário: coletáveis e power-ups contados; melhorias e equipamento pela ficha
+const inv = (id: string) => p.value!.estado.inventario?.[id] ?? 0
+function mudarInv(id: string, delta: number) {
+  const e = p.value!.estado
+  e.inventario = { ...(e.inventario ?? {}), [id]: Math.max(0, inv(id) + delta) }
+}
+const melhorias = computed(() => {
+  const q = p.value!
+  const band = (Object.keys(MUNICAO) as TipoMun[]).map((t) => nivelBandoleira(q, t))
+  return {
+    cristal_sentinela: q.cristais.length,
+    bandoleira_1: band.filter((n) => n >= 1).length,
+    bandoleira_2: band.filter((n) => n >= 2).length,
+    ficha_praetor: [4, 8, 12, 16, 20].filter((n) => q.nivel >= n).length,
+    drone_campo: [3, 6, 9, 12, 15, 18].filter((n) => q.nivel >= n).length,
+  } as Record<string, number>
+})
 </script>
 
 <template>
@@ -98,7 +129,7 @@ const imprimir = () => window.print()
           <span class="tag" :class="p.status === 'aprovado' ? 'ok' : 'gold'">{{ p.status === 'aprovado' ? 'Aprovado pelo Mestre' : 'Aguardando o Mestre' }}</span>
           <button v-if="mestre && p.status !== 'aprovado'" class="btn btn-p btn-sm" @click="aprovar">Aprovar</button>
           <button class="sw" :class="{ on: sessao }" :aria-pressed="sessao" @click="sessao = !sessao"><i></i>Modo sessão</button>
-          <button class="btn btn-s btn-sm" @click="imprimir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6" /><path d="M6 17H3V9h18v8h-3" /><path d="M6 14h12v7H6Z" /></svg>Imprimir dossiê</button>
+          <ImprimirDossie :p="p" classe="btn btn-s btn-sm" />
         </div>
       </div>
 
@@ -143,13 +174,10 @@ const imprimir = () => window.print()
 
           <div v-if="aba === 'combate'" style="display: flex; flex-direction: column; gap: 14px">
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap"><span class="eb">Ataques · clique para rolar</span><span class="mono mut" style="font-size: 14px">TR {{ ATRS.filter((a) => d.tr[a].prof).map((a) => `${a} ${sinal(d.tr[a].valor)}`).join(' · ') }}</span></div>
-            <button v-for="a in d.ataques" :key="a.id" class="pn metal heat" :title="a.formula" style="display: grid; grid-template-columns: minmax(56px, 120px) 1fr auto auto; align-items: center; gap: clamp(8px, 2vw, 18px); padding: 10px 18px 10px 10px; width: 100%; border: 0; cursor: pointer; text-align: left; color: inherit" @click="atacar(a)">
-              <span style="height: 56px; display: grid; place-items: center; background: #0C0A09">
-                <img v-if="a.img" :src="a.img" alt="" style="max-width: 90%; max-height: 50px" />
-                <svg v-else width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A89D92" stroke-width="2" aria-hidden="true"><path d="M3 9h13l3-2h2v6h-2l-3-2H9v6H6v-6H3Z" /></svg>
-              </span>
+            <button v-for="a in d.ataques" :key="a.id" class="pn metal heat" :title="a.formula" style="display: grid; grid-template-columns: minmax(72px, 140px) 1fr auto auto; align-items: center; gap: clamp(8px, 2vw, 18px); padding: 10px 18px 10px 10px; width: 100%; border: 0; cursor: pointer; text-align: left; color: inherit" @click="atacar(a)">
+              <span style="display: block; height: 56px"><Arte :src="a.img" :alt="a.nome" :w="850" :h="280" poco /></span>
               <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b class="hc" style="font-size: 20px">{{ a.nome }}</b><span class="mut" style="font-size: 15px">{{ a.nota }}{{ a.proficiente ? '' : ' · sem proficiência' }}</span></span>
-              <span class="mono" style="font-size: 22px; font-weight: 700">{{ sinal(a.bonus) }}</span>
+              <span class="mono" style="font-size: 22px; font-weight: 700">{{ a.cd != null ? `CD ${a.cd}` : sinal(a.bonus) }}</span>
               <span class="mono" style="font-size: 17px; min-width: 84px; text-align: right">{{ a.dano }}</span>
             </button>
             <div style="display: flex; flex-wrap: wrap; gap: 14px">
@@ -175,9 +203,10 @@ const imprimir = () => window.print()
               <div class="at" style="align-items: flex-start; padding: 12px; gap: 6px"><span class="k">Condições</span>
                 <span v-if="!p.estado.condicoes.length" class="v" style="font-size: 18px">nenhuma</span>
                 <span style="display: flex; flex-wrap: wrap; gap: 4px"><button v-for="c in p.estado.condicoes" :key="c" class="chip neg" style="cursor: pointer" :aria-label="'Remover ' + c" @click="p.estado.condicoes = p.estado.condicoes.filter((x) => x !== c)">{{ c }} ×</button></span>
-                <select v-if="sessao" v-model="novaCond" class="inp no-print" style="min-height: 40px; font-size: 15px" aria-label="Adicionar condição" @change="addCond"><option value="">+ adicionar</option><option v-for="c in ['Exposto', 'Em chamas', 'Congelado', 'Sobrecarga', 'Caído', 'Amedrontado', 'Envenenado', 'Atordoado', 'Agarrado', 'Impedido']" :key="c">{{ c }}</option></select>
+                <select v-if="sessao" v-model="novaCond" class="inp no-print" style="min-height: 44px; font-size: 15px" aria-label="Adicionar condição" @change="addCond"><option value="">+ adicionar</option><option v-for="c in ['Exposto', 'Em chamas', 'Congelado', 'Sobrecarga', 'Caído', 'Amedrontado', 'Envenenado', 'Atordoado', 'Agarrado', 'Impedido']" :key="c">{{ c }}</option></select>
               </div>
             </div>
+            <RoladorDados v-if="sessao && completa" class="no-print" :p="p" />
           </div>
 
           <template v-else-if="aba === 'pericias'">
@@ -201,7 +230,23 @@ const imprimir = () => window.print()
                 <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Ataque</span><span class="v">{{ sinal(d.ataqueProtocolo!) }}</span><span class="m">{{ d.conj.modo }}</span></div>
                 <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Células Argent</span><span class="v" style="font-size: 20px">{{ d.cca }}</span><span class="m">por nível de célula</span></div>
               </div>
-              <div class="fld"><label for="fprot">Truques e protocolos</label><textarea id="fprot" v-model="p.protocolos" class="inp" style="min-height: 140px"></textarea></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+                <span class="eb">Protocolos escolhidos · {{ meus.length }}</span>
+                <span style="flex: 1"></span>
+                <button class="btn btn-s btn-sm on-carvao no-print" :aria-pressed="editandoProt" @click="editandoProt = !editandoProt">{{ editandoProt ? 'Concluir edição' : 'Editar protocolos' }}</button>
+              </div>
+              <span v-if="faltaProt" class="c-alerta" style="font-size: 15px" role="status">Configuração instável: {{ faltaProt }}.</span>
+              <SeletorProtocolos v-if="editandoProt" :p="p" />
+              <template v-else>
+                <p v-if="!meus.length" class="mut" style="font-size: 16px">Nenhum protocolo escolhido ainda. Use “Editar protocolos”.</p>
+                <DetalheProtocolo v-if="foco" :x="foco" @fechar="foco = null" />
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 6px">
+                  <button v-for="x in meus" :key="x.id" type="button" class="at" style="flex-direction: row; justify-content: space-between; align-items: center; padding: 10px 14px; cursor: pointer; color: inherit; min-height: 44px" :aria-pressed="foco?.id === x.id" @click="foco = x">
+                    <span style="font-size: 16px; text-align: left">{{ x.nome }}<span class="mut" style="font-size: 14px"> · {{ x.tipo }}</span></span><span class="mono c-ouro" style="font-size: 14px">{{ x.nivel ? x.nivel + 'º' : 'truque' }}</span>
+                  </button>
+                </div>
+              </template>
+              <div v-if="p.anotacoes" class="pn poco" style="padding: 12px 14px"><span class="eb">Anotações</span><p style="font-size: 15px; white-space: pre-line">{{ p.anotacoes }}</p></div>
             </template>
           </template>
 
@@ -210,8 +255,35 @@ const imprimir = () => window.print()
             <p style="font-size: 17px">{{ classe.kitTxt }}</p>
             <p v-if="p.estilo" style="font-size: 17px"><b>Estilo de Combate: {{ ESTILOS[p.estilo].nome }}.</b> {{ ESTILOS[p.estilo].texto }}</p>
             <p v-if="classe.armadura" style="font-size: 17px"><b>Armadura:</b> {{ ARMADURAS[classe.armadura].nome }}{{ classe.escudo ? ' e escudo' : '' }}.</p>
-            <p v-if="p.cristais.length" style="font-size: 17px"><b>Cristais Sentinela:</b> {{ p.cristais.map((c) => (c.escolha === 'pv' ? '+5 PV' : c.escolha === 'pep' ? '+5 PEP' : 'Bandoleira')).join(' · ') }}.</p>
             <p style="font-size: 17px"><b>{{ classe.gancho.nome }}.</b> {{ classe.gancho.texto }}</p>
+
+            <span class="eb">Equipamento</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px">
+              <div v-for="i in ITENS.filter((x) => x.grupo === 'equipamento')" :key="i.id" class="pn metal" style="display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; padding: 8px 10px 8px 8px">
+                <span style="display: block; height: 60px"><Arte :src="i.img" :alt="i.nome" :w="680" :h="570" poco /></span>
+                <span><b style="font-size: 16px">{{ i.nome }}</b><span class="mut" style="display: block; font-size: 14px">{{ i.texto }}</span></span>
+              </div>
+            </div>
+            <span class="eb">Melhorias</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px">
+              <div v-for="i in ITENS.filter((x) => x.grupo === 'melhoria')" :key="i.id" class="pn metal" style="display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px 8px 8px">
+                <span style="display: block; height: 60px"><Arte :src="i.img" :alt="i.nome" :w="680" :h="570" poco /></span>
+                <span><b style="font-size: 16px">{{ i.nome }}</b><span class="mut" style="display: block; font-size: 14px">{{ i.texto }}</span></span>
+                <span class="mono c-ouro" style="font-size: 18px" :aria-label="`${melhorias[i.id]} ${i.nome}`">×{{ melhorias[i.id] }}</span>
+              </div>
+            </div>
+            <p v-if="p.cristais.length" style="font-size: 16px"><b>Cristais Sentinela:</b> {{ p.cristais.map((c) => (c.escolha === 'pv' ? '+5 PV' : c.escolha === 'pep' ? '+5 PEP' : 'Bandoleira')).join(' · ') }}.</p>
+            <span class="eb">Inventário · coletáveis e power-ups</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px">
+              <div v-for="i in ITENS.filter((x) => x.grupo === 'coletavel' || x.grupo === 'powerup')" :key="i.id" class="pn metal" style="display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 8px 10px 8px 8px">
+                <span style="display: block; height: 56px"><Arte :src="i.img" :alt="i.nome" :w="680" :h="570" poco /></span>
+                <span style="display: flex; flex-direction: column; gap: 4px">
+                  <b style="font-size: 16px">{{ i.nome }}<span v-if="i.grupo === 'powerup'" class="chip urdak" style="margin-left: 6px; min-height: 22px">power-up</span></b>
+                  <span class="mut" style="font-size: 14px">{{ i.texto }}</span>
+                  <span class="ctr no-print" style="align-self: flex-start"><button :aria-label="'Usar ' + i.nome" @click="mudarInv(i.id, -1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12h14" /></svg></button><span class="n" style="min-width: 48px; font-size: 16px">{{ inv(i.id) }}</span><button :aria-label="'Guardar ' + i.nome" @click="mudarInv(i.id, 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></span>
+                </span>
+              </div>
+            </div>
           </template>
 
           <template v-else-if="aba === 'honra'">

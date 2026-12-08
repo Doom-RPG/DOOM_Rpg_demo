@@ -3,16 +3,20 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ANTECEDENTES, ARMAS, ATRS, CLASSE, CLASSES, CONJUNTO_PADRAO, CUSTO_COMPRA, ESTILOS, MUNICAO, NOME_ATR, ORIGEM,
-  PERICIA, PERICIAS, RACA, RACAS, RELIQUIAS, TIPOS_MUN, type Atr, type TipoMun,
+  PERICIA, RACA, RACAS, RELIQUIAS, TIPOS_MUN, type Atr, type TipoMun,
 } from '@/rules/dados'
 import {
-  ajustesRaciais, atributoCriacao, custoCompra, derivar, mod, municaoInicial, pacoteEntrada, pendencia, proficiente,
-  requisitosNivel, resumoPericias, rolagemBalanceada, selar, sinal, type EscolhaCristal, type Ivh,
+  ajustesRaciais, atributoCriacao, custoCompra, derivar, GENEROS, METODOS, mod, municaoInicial, opcoesPericias, pacoteEntrada,
+  pendencia, podeRolar, proficiente, resumoPericias, rolagemBalanceada, rolarAtributos, selar, sinal, sobreposicaoRacaAntecedente,
+  type Metodo,
 } from '@/rules/motor'
 import { store, avisar, salvarCombatente } from '@/store'
-import { aplicarClasse, aplicarRaca, passosDe } from '@/lib/jornada'
+import { aplicarAntecedente, aplicarClasse, aplicarRaca, passosDe } from '@/lib/jornada'
 import { useIsMobile } from '@/lib/viewport'
+import Arte from '@/components/Arte.vue'
 import HudCombatente from '@/components/HudCombatente.vue'
+import ImprimirDossie from '@/components/ImprimirDossie.vue'
+import SeletorProtocolos from '@/components/SeletorProtocolos.vue'
 import Termo from '@/components/Termo.vue'
 
 const router = useRouter()
@@ -36,14 +40,10 @@ watch(idx, (v) => {
   window.scrollTo({ top: 0 })
 })
 
-const depoisDoTreino = computed(() => passos.value.findIndex((s) => s.id === 'treino') <= idx.value || p.value.nivel === 1)
-const nivelHud = computed(() => (depoisDoTreino.value ? p.value.nivel : 1))
-const notaHud = computed(() => (p.value.nivel > 1 && !depoisDoTreino.value ? `NÍVEL 1 · SOBE A ${p.value.nivel} NO TREINO` : `NÍVEL ${nivelHud.value}`))
-
 const falta = computed(() => {
   const id = atual.value.id
   if (id === 'juramento') return p.value.nome.trim() ? null : 'até os condenados têm nome'
-  if (id === 'arsenal' || id === 'protocolos') return null
+  if (id === 'arsenal') return null
   return pendencia(p.value, id)
 })
 const TITULOS: Record<string, [string, string]> = {
@@ -52,10 +52,9 @@ const TITULOS: Record<string, [string, string]> = {
   classe: ['Escolha sua classe', 'O que você faz na linha de frente.'],
   atributos: ['Distribua seus atributos', 'Toque num valor e depois no atributo. Toque num atributo preenchido para devolver o valor.'],
   antecedente: ['Escolha um antecedente', 'Quem você era antes da guerra. Cada um dá duas perícias.'],
-  pericias: ['Marque suas perícias', 'Nenhuma perícia em dobro: as repetidas viram trocas livres.'],
-  treino: ['Treino na Base Tycho', 'Um nível por vez, do 2º ao nível do grupo.'],
-  arsenal: ['Confira o arsenal', 'Kit da classe, armadura, munição e as armas liberadas pelo seu nível.'],
-  protocolos: ['Carregue os protocolos', 'Quantidades da tabela da classe. Anote os nomes escolhidos.'],
+  pericias: ['Marque suas perícias', 'O que você já tem pela raça e pelo antecedente aparece desligado, com “Já tem”.'],
+  arsenal: ['Confira o arsenal', 'Kit da classe, armadura, munição e as armas iniciais liberadas.'],
+  protocolos: ['Carregue os protocolos', 'Só o que a classe aprende no 1º nível, nas quantidades da tabela. “Ver” abre o cartão completo.'],
   juramento: ['Juramento', 'Revise a ficha inteira e sele o combatente.'],
 }
 
@@ -89,8 +88,11 @@ function setVersatil(i: 0 | 1, a: Atr) {
 }
 
 // ── passo 4 · atributos
+const travado = computed(() => store.campanha.metodoTravado)
+const METODOS_JOGADOR: Metodo[] = ['padrao', 'compra27', 'rolagem']
+const rolado = computed(() => p.value.metodo === 'rolagem' || p.value.metodo === 'rolagem_balanceada')
 const picked = ref<number | null>(null)
-const valores = computed(() => (p.value.metodo === 'rolagem_balanceada' ? p.value.valoresRolados ?? [] : CONJUNTO_PADRAO))
+const valores = computed(() => (rolado.value ? p.value.valoresRolados ?? [] : CONJUNTO_PADRAO))
 const usados = computed(() => {
   const cont: Record<number, number> = {}
   for (const a of ATRS) {
@@ -133,15 +135,32 @@ function limpar() {
   for (const a of ATRS) p.value.atributosBase[a] = p.value.metodo === 'compra27' ? 8 : null
   picked.value = null
 }
-function rolarAtributos() {
+function escolherMetodo(m: Metodo) {
+  if (travado.value || p.value.metodo === m) return
+  p.value.metodo = m
+  p.value.valoresRolados = m === 'rolagem' ? p.value.valoresRolados : null
+  limpar()
+}
+// rolar dados (4d6, descarta o menor) e rerolagens com o limite do Mestre
+const limite = computed(() => store.campanha.limiteRerolagens)
+const rolagensAtr = computed(() => p.value.rolagensLog.filter((r) => r.tipo === 'atributos'))
+const restantes = computed(() => (limite.value == null ? null : Math.max(0, limite.value - Math.max(0, rolagensAtr.value.length - 1))))
+const ultimaRolagem = computed(() => rolagensAtr.value.at(-1) ?? null)
+function rolarLivre() {
+  if (!rolarAtributos(p.value, limite.value)) return avisar('Limite de rerolagens do Mestre alcançado.', true)
+  picked.value = null
+}
+// rolagem balanceada (R-2.3), só quando o Mestre trava a mesa nela
+const logRolagem = ref<string[]>([])
+function rolarBalanceada() {
   const r = rolagemBalanceada()
   p.value.rolagens = r.conjuntos.flatMap((c) => c.rolagens)
   p.value.valoresRolados = r.valores
+  p.value.rolagensLog = [...p.value.rolagensLog, { quando: new Date().toISOString(), tipo: 'atributos', dados: r.conjuntos.flatMap((c) => c.rolagens.map((x) => x.dados)), valores: r.valores }]
   for (const a of ATRS) p.value.atributosBase[a] = null
   logRolagem.value = r.conjuntos.map((c, i) => `Conjunto ${i + 1}: ${c.valores.join(', ')} · mods ${sinal(c.soma)} · ${c.valido ? 'válido' : 'inválido'}`)
   if (r.usouPadrao) logRolagem.value.push('Três conjuntos inválidos: vale o conjunto padrão.')
 }
-const logRolagem = ref<string[]>([])
 const pontos = computed(() => 27 - custoCompra(p.value.atributosBase))
 function compra(a: Atr, delta: number) {
   const v = (p.value.atributosBase[a] ?? 8) + delta
@@ -150,66 +169,49 @@ function compra(a: Atr, delta: number) {
   if (custoCompra(novo) <= 27) p.value.atributosBase[a] = v
 }
 watch(() => atual.value.id, (id) => {
+  if (id === 'atributos' && travado.value && p.value.metodo !== store.campanha.metodo) {
+    p.value.metodo = store.campanha.metodo
+    p.value.valoresRolados = null
+  }
   if (id === 'atributos' && p.value.metodo === 'compra27' && ATRS.some((a) => p.value.atributosBase[a] == null)) limpar()
 }, { immediate: true })
-const METODO = { padrao: 'CONJUNTO PADRÃO', compra27: 'COMPRA DE 27 PONTOS', rolagem_balanceada: 'ROLAGEM BALANCEADA' }
+const METODO_MAI = computed(() => METODOS[p.value.metodo].toUpperCase())
 
-// ── passo 6 · perícias
+// ── passo 5 · antecedente
 const rp = computed(() => resumoPericias(p.value))
 const classe = computed(() => (p.value.classe ? CLASSE[p.value.classe] : null))
-const fixas = computed(() => new Set([...rp.value.raca.filter((s) => !p.value.pericias.raca.includes(s)), ...rp.value.antecedente]))
+const repetidas = computed(() => sobreposicaoRacaAntecedente(p.value))
 function alternar(lista: string[], id: string, max: number) {
   const i = lista.indexOf(id)
   if (i >= 0) lista.splice(i, 1)
   else if (lista.length < max) lista.push(id)
   else if (max === 1) lista.splice(0, 1, id)
 }
-const livres = computed(() => PERICIAS.filter((s) => !rp.value.raca.includes(s.id) && !rp.value.antecedente.includes(s.id) && !p.value.pericias.classe.includes(s.id)))
 
-// ── passo 7 · treino
-const niveis = computed(() => (p.value.classe ? Array.from({ length: p.value.nivel - 1 }, (_, i) => requisitosNivel(p.value, i + 2, false)) : []))
-const pacote = computed(() => pacoteEntrada(p.value.nivel))
-const ivhDe = (n: number) => p.value.ivh.find((i) => i.nivel === n)
-function setIvh(n: number, modo: string) {
-  p.value.ivh = p.value.ivh.filter((i) => i.nivel !== n)
-  const novo: Ivh | null = modo === 'mais2' ? { nivel: n, tipo: 'atributo', valores: { [classe.value!.principal[0]]: 2 } } : modo === 'mais1' ? { nivel: n, tipo: 'atributo', valores: { [classe.value!.principal[0]]: 1, CON: 1 } } : modo === 'talento' ? { nivel: n, tipo: 'talento', talento: '' } : null
-  if (novo) p.value.ivh.push(novo)
-}
-const modoIvh = (n: number) => {
-  const i = ivhDe(n)
-  if (!i) return ''
-  if (i.tipo === 'talento') return 'talento'
-  return Object.keys(i.valores ?? {}).length === 1 ? 'mais2' : 'mais1'
-}
-function setIvhAtr(n: number, pos: number, a: Atr) {
-  const i = ivhDe(n)!
-  const chaves = Object.keys(i.valores ?? {}) as Atr[]
-  chaves[pos] = a
-  if (chaves.length === 2 && chaves[0] === chaves[1]) return
-  i.valores = Object.fromEntries(chaves.map((k) => [k, chaves.length === 1 ? 2 : 1]))
-}
-const OPC_CRISTAL: { v: EscolhaCristal; t: string }[] = [
-  { v: 'pv', t: '+5 PV máximos' },
-  { v: 'pep', t: '+5 PEP máximo' },
-  ...TIPOS_MUN.filter((t) => t !== 'argent').map((t) => ({ v: `bandoleira:${t}` as EscolhaCristal, t: `Bandoleira · ${MUNICAO[t].nome}` })),
-]
-function setCristal(i: number, v: string) {
-  const lista = [...p.value.cristais]
-  if (v) lista[i] = { nivel: 1, escolha: v as EscolhaCristal }
-  else lista.splice(i, 1)
-  p.value.cristais = lista.filter(Boolean)
+// ── passo 6 · perícias
+const opClasse = computed(() => opcoesPericias(p.value, 'classe'))
+const opHabil = computed(() => opcoesPericias(p.value, 'habilidoso'))
+const opTroca = computed(() => opcoesPericias(p.value, 'troca'))
+function clicarPericia(lista: string[], o: { id: string; jaTem: boolean }, max: number) {
+  if (o.jaTem) return
+  alternar(lista, o.id, max)
 }
 
-// ── passo 8 · arsenal
+// ── passo 7 · arsenal (todo combatente começa no 1º nível: armas Iniciais)
 const NIVEL_ARMA = ['Inicial', 'Médio', 'Alto']
+const pacote = computed(() => pacoteEntrada(1))
 const extrasPossiveis = computed(() => {
   const teto = NIVEL_ARMA.indexOf(pacote.value.armas)
   const kit = new Set([...(classe.value?.kit ?? []), 'pistola_uac'])
-  return Object.values(ARMAS).filter((a) => a.cat !== 'racial' && a.cat !== 'reliquia' && !kit.has(a.id) && NIVEL_ARMA.indexOf(a.nivel) <= teto && NIVEL_ARMA.indexOf(a.nivel) >= 0)
+  return Object.values(ARMAS).filter((a) => !['racial', 'reliquia', 'suprema'].includes(a.cat) && !kit.has(a.id) && NIVEL_ARMA.indexOf(a.nivel) <= teto && NIVEL_ARMA.indexOf(a.nivel) >= 0)
 })
 const mun = computed(() => municaoInicial(p.value))
+const descArma = (id: string) => {
+  const a = ARMAS[id]
+  return `${a.dano} de ${a.tipoDano} · alcance ${a.alcance}${a.mun ? ` · ${MUNICAO[a.mun.tipo].nome.toLowerCase()} (${a.mun.gasto} por disparo)` : ''}. ${a.nota ?? ''}`
+}
 
-// ── passo 10 · juramento
+// ── passo 9 · juramento
 function gravar() {
   if (falta.value) return
   const pronto = selar(p.value)
@@ -223,7 +225,6 @@ function gravar() {
     router.push('/combatentes/' + pronto.id).then(() => (store.rascunho = null))
   }, 1700)
 }
-const imprimir = () => window.print()
 </script>
 
 <template>
@@ -249,7 +250,7 @@ const imprimir = () => window.print()
             <span class="lb"><b>{{ i + 1 }}</b><template v-if="!isMobile || i === idx">{{ isMobile ? s.curto : s.nome }}</template></span>
           </div>
         </div>
-        <span class="mut" style="font-size: 14px">{{ fluxo.nota }}</span>
+        <span v-if="fluxo.nota" class="mut" style="font-size: 14px">{{ fluxo.nota }}</span>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start">
@@ -265,7 +266,7 @@ const imprimir = () => window.print()
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 18px; padding: 8px">
               <div v-for="r in RACAS" :key="r.id" :class="p.raca === r.id ? 'mira m-brasa m-out' : ''">
                 <button class="pn sel-card" :class="p.raca === r.id ? 'e-brasa w2' : 'heat'" :aria-pressed="p.raca === r.id" style="height: 330px; display: flex; flex-direction: column" @click="aplicarRaca(p, r.id)">
-                  <span style="position: relative; height: 170px; overflow: hidden; display: block; flex: none"><img class="img" :src="r.img" alt="" :style="{ objectPosition: r.imgPos }" loading="lazy" /></span>
+                  <span style="position: relative; height: 170px; overflow: hidden; display: block; flex: none"><Arte :src="r.imgArte" :pos="r.imgPos" alt="" /></span>
                   <span style="padding: 14px; display: flex; flex-direction: column; gap: 6px">
                     <b class="hc" :class="{ glitch: p.raca === r.id }" style="font-size: 22px">{{ r.curto }}</b>
                     <span class="mut" style="font-size: 15px">{{ r.epiteto.split(' · ').slice(1).join(' · ') }}</span>
@@ -318,7 +319,7 @@ const imprimir = () => window.print()
           <!-- 2 · ORIGEM -->
           <template v-else-if="atual.id === 'origem' && raca">
             <div class="pn" style="--cut: 20px; min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end">
-              <img class="img" :src="ORIGEM[raca.origem].img" :alt="ORIGEM[raca.origem].nome" style="position: absolute; inset: 0" />
+              <span style="position: absolute; inset: 0"><Arte :src="ORIGEM[raca.origem].img" :alt="ORIGEM[raca.origem].nome" :w="1600" :h="900" /></span>
               <div class="fade-l"></div>
               <div style="position: relative; padding: 24px; display: flex; flex-direction: column; gap: 8px; max-width: 620px">
                 <span class="eb">Origem automática · {{ raca.nome }}</span>
@@ -336,10 +337,13 @@ const imprimir = () => window.print()
           <!-- 3 · CLASSE -->
           <template v-else-if="atual.id === 'classe'">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px">
-              <button v-for="c in CLASSES" :key="c.id" class="pn metal sel-card" :class="p.classe === c.id ? 'e-brasa w2' : 'heat'" :aria-pressed="p.classe === c.id" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 132px" @click="aplicarClasse(p, c.id)">
-                <span style="display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" :stroke="p.classe === c.id ? '#E25822' : 'currentColor'" stroke-width="2" aria-hidden="true" style="flex: none"><path :d="c.icone" /></svg><b class="hc" style="font-size: 19px">{{ c.nome }}</b></span>
-                <span class="mut" style="font-size: 15px">{{ c.frase }}</span>
-                <span style="display: flex; flex-wrap: wrap; gap: 4px"><span class="chip">d{{ c.dv }}</span><span class="chip">{{ c.principal.join('/') }}</span><span v-if="c.conj && !c.conj.subclasse" class="chip urdak">conjura</span></span>
+              <button v-for="c in CLASSES" :key="c.id" class="pn metal sel-card" :class="p.classe === c.id ? 'e-brasa w2' : 'heat'" :aria-pressed="p.classe === c.id" style="display: flex; flex-direction: column; min-height: 132px" @click="aplicarClasse(p, c.id)">
+                <span style="position: relative; display: block; aspect-ratio: 850 / 380; overflow: hidden; flex: none"><Arte :src="c.imgArte" alt="" /></span>
+                <span style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+                  <span style="display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" :stroke="p.classe === c.id ? '#E25822' : 'currentColor'" stroke-width="2" aria-hidden="true" style="flex: none"><path :d="c.icone" /></svg><b class="hc" style="font-size: 19px">{{ c.nome }}</b></span>
+                  <span class="mut" style="font-size: 15px">{{ c.frase }}</span>
+                  <span style="display: flex; flex-wrap: wrap; gap: 4px"><span class="chip">d{{ c.dv }}</span><span class="chip">{{ c.principal.join('/') }}</span><span v-if="c.conj && !c.conj.subclasse" class="chip urdak">conjura</span></span>
+                </span>
               </button>
             </div>
             <div v-if="classe" class="pn poco" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
@@ -358,8 +362,13 @@ const imprimir = () => window.print()
           <!-- 4 · ATRIBUTOS -->
           <template v-else-if="atual.id === 'atributos'">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-              <span class="chip ouro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 11h12v10H6Z" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>MÉTODO DA MESA · {{ METODO[p.metodo] }}</span>
-              <span class="mut" style="font-size: 15px">definido pelo Mestre</span>
+              <template v-if="travado">
+                <span class="chip ouro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 11h12v10H6Z" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>MÉTODO DA MESA · {{ METODO_MAI }}</span>
+                <span class="mut" style="font-size: 15px">travado pelo Mestre</span>
+              </template>
+              <div v-else role="radiogroup" aria-label="Método de atributos" style="display: flex; flex-wrap: wrap; gap: 4px">
+                <button v-for="m in METODOS_JOGADOR" :key="m" type="button" role="radio" :aria-checked="p.metodo === m" :style="{ minHeight: '44px', padding: '0 14px', border: `1px solid ${p.metodo === m ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: p.metodo === m ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', cursor: 'pointer' }" @click="escolherMetodo(m)">{{ METODOS[m] }}</button>
+              </div>
               <span style="flex: 1"></span>
               <button v-if="p.metodo !== 'compra27' && valores.length && classe" class="btn btn-g btn-sm" @click="sugerir">Sugestão da classe</button>
               <button class="btn btn-g btn-sm" @click="limpar">Limpar</button>
@@ -381,9 +390,28 @@ const imprimir = () => window.print()
             </template>
 
             <template v-else>
+              <div v-if="p.metodo === 'rolagem'" class="pn metal e-sangue" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+                  <button v-if="!p.valoresRolados" class="btn btn-p" @click="rolarLivre">Rolar 4d6 × 6</button>
+                  <button v-else class="btn btn-s" :disabled="!podeRolar(p, 'atributos', limite)" @click="rolarLivre">Rolar novamente</button>
+                  <span class="lore" style="font-size: 16px; font-style: italic; color: #D9CDB8">4d6 por atributo; o menor dado sai.</span>
+                  <span class="mono mut" style="font-size: 14px">{{ restantes == null ? 'rerolagens sem limite' : `${restantes} rerolagens restantes` }}</span>
+                </div>
+                <ol v-if="ultimaRolagem" aria-label="Rolagens de atributos" style="display: flex; flex-direction: column; gap: 6px">
+                  <li v-for="(dados, i) in ultimaRolagem.dados" :key="i" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+                    <span class="mono mut" style="font-size: 14px; min-width: 24px">{{ i + 1 }}.</span>
+                    <template v-for="(v, k) in dados" :key="k">
+                      <s v-if="k === dados.indexOf(Math.min(...dados))" class="dado descartado" :aria-label="`${v} descartado`">{{ v }}</s>
+                      <span v-else class="dado">{{ v }}</span>
+                    </template>
+                    <span class="mono" style="font-size: 18px; font-weight: 700">= {{ ultimaRolagem.valores[i] }}</span>
+                  </li>
+                </ol>
+                <span v-if="rolagensAtr.length > 1" class="mono mut" style="font-size: 14px">{{ rolagensAtr.length }} rolagens registradas para o Mestre.</span>
+              </div>
               <div v-if="p.metodo === 'rolagem_balanceada'" class="pn metal e-sangue" style="padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
-                <button class="btn btn-p" :disabled="!!p.valoresRolados" @click="rolarAtributos">Rolar 4d6 × 6</button>
-                <span class="lore" style="font-size: 16px; font-style: italic; color: #D9CDB8">Seis rolagens. Seis chances de sobreviver.</span>
+                <button class="btn btn-p" :disabled="!!p.valoresRolados" @click="rolarBalanceada">Rolar 4d6 × 6</button>
+                <span class="lore" style="font-size: 16px; font-style: italic; color: #D9CDB8">Rolagem balanceada: até três conjuntos.</span>
                 <div style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px">
                   <span v-for="l in logRolagem" :key="l" class="mono mut" style="font-size: 14px">{{ l }}</span>
                   <span v-if="p.valoresRolados && !logRolagem.length" class="mono mut" style="font-size: 14px">Conjunto registrado: {{ p.valoresRolados.join(', ') }}. A rolagem fica guardada para auditoria.</span>
@@ -406,19 +434,35 @@ const imprimir = () => window.print()
               </div>
             </template>
             <p v-if="raca" class="mut" style="font-size: 15px">Ajustes da raça {{ raca.curto }} ({{ ATRS.filter((a) => adj[a]).map((a) => `${a} ${adj[a]! > 0 ? '+' : '−'}${Math.abs(adj[a]!)}`).join(' · ') }}) entram na hora. Nenhum valor final passa de 17.</p>
+
+            <div class="pn poco" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+              <span class="eb">Pontos de Vida</span>
+              <div role="radiogroup" aria-label="Pontos de Vida" style="display: flex; flex-wrap: wrap; gap: 4px">
+                <button v-for="[m, t] in ([['media', 'Média fixa'], ['rolar', 'Rolar Dado de Vida']] as const)" :key="m" type="button" role="radio" :aria-checked="p.pvMetodo === m" :style="{ minHeight: '44px', padding: '0 14px', border: `1px solid ${p.pvMetodo === m ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: p.pvMetodo === m ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', cursor: 'pointer' }" @click="p.pvMetodo = m">{{ t }}</button>
+              </div>
+              <span style="font-size: 15px">No 1º nível, o máximo do dado{{ classe ? ` (d${classe.dv})` : '' }} + CON, nos dois métodos. {{ p.pvMetodo === 'rolar' ? 'A cada nível ganho no Interlúdio, role o Dado de Vida + CON (mínimo 1), com rerolagem pelo limite do Mestre.' : 'A cada nível ganho no Interlúdio: média do dado + CON.' }}</span>
+            </div>
           </template>
 
           <!-- 5 · ANTECEDENTE -->
           <template v-else-if="atual.id === 'antecedente'">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px">
-              <button v-for="a in ANTECEDENTES" :key="a.id" class="pn metal sel-card" :class="p.antecedente === a.id ? 'e-brasa w2' : 'heat'" :aria-pressed="p.antecedente === a.id" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px" @click="p.antecedente = a.id; p.pericias.trocas = []">
+              <button v-for="a in ANTECEDENTES" :key="a.id" class="pn metal sel-card" :class="p.antecedente === a.id ? 'e-brasa w2' : 'heat'" :aria-pressed="p.antecedente === a.id" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px" @click="aplicarAntecedente(p, a.id)">
                 <b class="hc" style="font-size: 18px">{{ a.nome }}</b>
                 <span style="display: flex; flex-wrap: wrap; gap: 4px">
-                  <span v-for="s in a.pericias" :key="s" class="chip" :class="rp.raca.includes(s) || p.pericias.classe.includes(s) ? 'neg' : ''">{{ PERICIA[s].nome }}{{ rp.raca.includes(s) || p.pericias.classe.includes(s) ? ' · repetida' : '' }}</span>
+                  <span v-for="s in a.pericias" :key="s" class="chip" :class="rp.raca.includes(s) ? 'neg' : ''">{{ PERICIA[s].nome }}{{ rp.raca.includes(s) ? ' · repetida' : '' }}</span>
                 </span>
               </button>
             </div>
-            <span class="mut" style="font-size: 15px">Perícia repetida não soma em dobro: vira uma troca livre no próximo passo.</span>
+            <div v-if="repetidas.length" class="pn poco e-brasa" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+              <span class="eb c-brasa">Perícia repetida · {{ repetidas.map((s) => PERICIA[s].nome).join(' e ') }} · escolha outra no lugar ({{ p.pericias.trocas.length }}/{{ repetidas.length }})</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <template v-for="o in opTroca" :key="o.id">
+                  <button v-if="!o.jaTem" class="chip" style="min-height: 44px; cursor: pointer" :class="p.pericias.trocas.includes(o.id) ? 'ouro' : ''" :aria-pressed="p.pericias.trocas.includes(o.id)" @click="clicarPericia(p.pericias.trocas, o, repetidas.length)">{{ o.nome }}</button>
+                </template>
+              </div>
+            </div>
+            <span class="mut" style="font-size: 15px">Perícia que a raça já dá não soma em dobro: escolha qualquer outra no lugar, aqui mesmo.</span>
           </template>
 
           <!-- 6 · PERÍCIAS -->
@@ -426,25 +470,19 @@ const imprimir = () => window.print()
             <div v-if="p.raca === 'humano'" class="pn poco" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
               <span class="eb">Habilidoso (Humano) · {{ p.pericias.raca.length }}/1</span>
               <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                <button v-for="s in PERICIAS.filter((x) => x.id !== 'tecnologia')" :key="s.id" class="chip" style="min-height: 40px; cursor: pointer" :class="p.pericias.raca.includes(s.id) ? 'ouro' : ''" :aria-pressed="p.pericias.raca.includes(s.id)" @click="alternar(p.pericias.raca, s.id, 1)">{{ s.nome }}</button>
+                <button v-for="o in opHabil" :key="o.id" class="chip" style="min-height: 44px; cursor: pointer" :class="p.pericias.raca.includes(o.id) ? 'ouro' : ''" :aria-pressed="p.pericias.raca.includes(o.id)" :disabled="o.jaTem" :aria-disabled="o.jaTem" @click="clicarPericia(p.pericias.raca, o, 1)">{{ o.nome }}<template v-if="o.jaTem"> · Já tem</template></button>
               </div>
             </div>
             <div class="pn poco" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
               <span class="eb">Perícias de {{ classe.nome }} · {{ p.pericias.classe.length }}/{{ classe.nPericias }}</span>
               <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                <button v-for="s in classe.pericias" :key="s" class="chip" style="min-height: 40px; cursor: pointer" :class="p.pericias.classe.includes(s) ? 'ouro' : ''" :aria-pressed="p.pericias.classe.includes(s)" @click="alternar(p.pericias.classe, s, classe.nPericias)">{{ PERICIA[s].nome }}<template v-if="fixas.has(s)"> · já tem</template></button>
-              </div>
-            </div>
-            <div v-if="rp.repetidas" class="pn poco e-brasa" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-              <span class="eb c-brasa">Trocas por repetição · {{ rp.trocas.length }}/{{ rp.repetidas }}</span>
-              <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                <button v-for="s in livres" :key="s.id" class="chip" style="min-height: 40px; cursor: pointer" :class="p.pericias.trocas.includes(s.id) ? 'ouro' : ''" :aria-pressed="p.pericias.trocas.includes(s.id)" @click="alternar(p.pericias.trocas, s.id, rp.repetidas)">{{ s.nome }}</button>
+                <button v-for="o in opClasse" :key="o.id" class="chip" style="min-height: 44px; cursor: pointer" :class="p.pericias.classe.includes(o.id) ? 'ouro' : ''" :aria-pressed="p.pericias.classe.includes(o.id)" :disabled="o.jaTem" :aria-disabled="o.jaTem" @click="clicarPericia(p.pericias.classe, o, classe.nPericias)">{{ o.nome }}<template v-if="o.jaTem"> · Já tem</template></button>
               </div>
             </div>
             <div v-if="classe.especializacao?.includes(1)" class="pn poco" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
               <span class="eb">Especialização · {{ p.especializacoes.length }}/2 · dobra a proficiência</span>
               <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                <button v-for="s in [...rp.todas]" :key="s" class="chip" style="min-height: 40px; cursor: pointer" :class="p.especializacoes.includes(s) ? 'ouro' : ''" :aria-pressed="p.especializacoes.includes(s)" @click="alternar(p.especializacoes, s, 2)">{{ PERICIA[s].nome }}</button>
+                <button v-for="s in [...rp.todas]" :key="s" class="chip" style="min-height: 44px; cursor: pointer" :class="p.especializacoes.includes(s) ? 'ouro' : ''" :aria-pressed="p.especializacoes.includes(s)" @click="alternar(p.especializacoes, s, 2)">{{ PERICIA[s].nome }}</button>
               </div>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px">
@@ -452,71 +490,47 @@ const imprimir = () => window.print()
             </div>
           </template>
 
-          <!-- 7 · TREINO -->
-          <template v-else-if="atual.id === 'treino' && classe">
-            <div v-for="n in niveis" :key="n.nivel" class="pn metal" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-              <div style="display: flex; align-items: center; gap: 12px"><i style="width: 18px; height: 18px; transform: rotate(45deg); background: #3A2A0C; border: 2px solid var(--ouro); flex: none"></i><b class="hc" style="font-size: 20px">Nível {{ n.nivel }}</b><span class="mono mut" style="font-size: 14px">PV {{ derivar(p, n.nivel - 1).pvMax }} → {{ derivar(p, n.nivel).pvMax }}</span></div>
-              <p style="font-size: 16px">{{ n.caracteristicas }}</p>
-              <div v-if="n.subclasse" class="fld"><label :for="'sb' + n.nivel">{{ classe.subclasses.rotulo }}</label><select :id="'sb' + n.nivel" v-model="p.subclasse" class="inp"><option :value="null" disabled>Escolha</option><option v-for="s in classe.subclasses.opcoes" :key="s" :value="s">{{ s }}</option></select></div>
-              <div v-if="n.estilo" class="fld"><label :for="'es' + n.nivel">Estilo de Combate</label><select :id="'es' + n.nivel" v-model="p.estilo" class="inp"><option :value="null" disabled>Escolha</option><option v-for="(e, k) in ESTILOS" :key="k" :value="k">{{ e.nome }} · {{ e.texto }}</option></select></div>
-              <div v-if="n.ivh" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px">
-                <div class="fld"><label :for="'iv' + n.nivel"><Termo id="ivh">IVH ou talento</Termo></label><select :id="'iv' + n.nivel" class="inp" :value="modoIvh(n.nivel)" @change="setIvh(n.nivel, ($event.target as HTMLSelectElement).value)"><option value="" disabled>Escolha</option><option value="mais2">+2 num atributo</option><option value="mais1">+1 em dois atributos</option><option value="talento">Talento</option></select></div>
-                <template v-if="ivhDe(n.nivel)?.tipo === 'atributo'">
-                  <div v-for="(a, k) in Object.keys(ivhDe(n.nivel)!.valores ?? {})" :key="k" class="fld"><label :for="'ia' + n.nivel + k">Atributo</label><select :id="'ia' + n.nivel + k" class="inp" :value="a" @change="setIvhAtr(n.nivel, k, ($event.target as HTMLSelectElement).value as Atr)"><option v-for="x in ATRS" :key="x" :value="x">{{ NOME_ATR[x] }}</option></select></div>
-                </template>
-                <div v-else-if="ivhDe(n.nivel)?.tipo === 'talento'" class="fld"><label :for="'it' + n.nivel">Talento</label><input :id="'it' + n.nivel" v-model="ivhDe(n.nivel)!.talento" class="inp" placeholder="Nome do talento" /></div>
-              </div>
-            </div>
-            <div class="pn poco e-ouro" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-              <span class="eb c-ouro">Pacote de entrada · nível {{ p.nivel }}</span>
-              <p style="font-size: 16px">{{ pacote.cristais }} <Termo id="cristal">Cristal(is) Sentinela</Termo> · armas até {{ pacote.armas }} · {{ pacote.prata }} prata.</p>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
-                <div v-for="k in pacote.cristais" :key="k" class="fld"><label :for="'cr' + k">Cristal {{ k }}</label><select :id="'cr' + k" class="inp" :value="p.cristais[k - 1]?.escolha ?? ''" @change="setCristal(k - 1, ($event.target as HTMLSelectElement).value)"><option value="">Escolha</option><option v-for="o in OPC_CRISTAL" :key="o.v" :value="o.v">{{ o.t }}</option></select></div>
-              </div>
-            </div>
-          </template>
-
-          <!-- 8 · ARSENAL -->
+          <!-- 7 · ARSENAL -->
           <template v-else-if="atual.id === 'arsenal' && classe">
-            <p style="font-size: 16px">{{ classe.kitTxt }} Equipamento padrão: Pistola UAC, motosserra (1 galão), Granada de Fragmentação e Lança-Chamas.</p>
-            <div v-for="a in d.ataques" :key="a.id" class="pn metal" style="display: grid; grid-template-columns: minmax(64px, 120px) 1fr auto; align-items: center; gap: 14px; padding: 10px 16px 10px 10px">
-              <span style="height: 56px; display: grid; place-items: center; background: #0C0A09"><img v-if="a.img" :src="a.img" alt="" style="max-width: 100%; max-height: 50px" /><svg v-else width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A89D92" stroke-width="2" aria-hidden="true"><path d="M3 9h13l3-2h2v6h-2l-3-2H9v6H6v-6H3Z" /></svg></span>
-              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b class="hc" style="font-size: 19px">{{ a.nome }}</b><span class="mut" style="font-size: 15px">{{ a.nota }}{{ a.proficiente ? '' : ' · sem proficiência' }}</span></span>
-              <span class="mono" style="font-size: 17px; text-align: right"><b style="font-size: 22px">{{ sinal(a.bonus) }}</b><br />{{ a.dano }}</span>
+            <p style="font-size: 16px">{{ classe.kitTxt }} Equipamento padrão: Pistola UAC, <Termo id="motosserra">motosserra</Termo> (1 galão), Granada de Fragmentação e Lança-Chamas.</p>
+            <div v-for="a in d.ataques" :key="a.id" class="pn metal" style="display: grid; grid-template-columns: minmax(80px, 140px) 1fr auto; align-items: center; gap: 14px; padding: 10px 16px 10px 10px">
+              <span style="display: block; aspect-ratio: 850 / 280; min-height: 48px"><Arte :src="a.img" :alt="a.nome" :w="850" :h="280" poco /></span>
+              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b class="hc" style="font-size: 19px"><Termo :titulo="a.nome" :texto="descArma(a.id)" fonte="Guia do Combatente, cap. 5">{{ a.nome }}</Termo></b><span class="mut" style="font-size: 15px">{{ a.nota }}{{ a.proficiente ? '' : ' · sem proficiência' }}</span></span>
+              <span class="mono" style="font-size: 17px; text-align: right"><b style="font-size: 22px">{{ a.cd != null ? `CD ${a.cd}` : sinal(a.bonus) }}</b><br />{{ a.dano }}</span>
             </div>
             <div class="pn poco" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-              <span class="eb">Armas liberadas pelo nível (até {{ pacote.armas }}) · {{ p.armasExtras.length }}/2</span>
-              <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                <button v-for="a in extrasPossiveis" :key="a.id" class="chip" style="min-height: 40px; cursor: pointer" :class="p.armasExtras.includes(a.id) ? 'ouro' : proficiente(p, a) ? '' : 'neg'" :aria-pressed="p.armasExtras.includes(a.id)" @click="alternar(p.armasExtras, a.id, 2)">{{ a.nome }} · {{ a.dano }}{{ proficiente(p, a) ? '' : ' · sem prof.' }}</button>
+              <span class="eb">Armas liberadas no 1º nível (até {{ pacote.armas }}) · {{ p.armasExtras.length }}/2</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px">
+                <button v-for="a in extrasPossiveis" :key="a.id" class="pn sel-card" :class="p.armasExtras.includes(a.id) ? 'e-brasa w2' : 'heat'" :aria-pressed="p.armasExtras.includes(a.id)" style="display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; min-height: 64px" @click="alternar(p.armasExtras, a.id, 2)">
+                  <span style="display: block; height: 48px"><Arte :src="a.img" :alt="a.nome" :w="850" :h="280" poco /></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 16px">{{ a.nome }} · {{ a.dano }}</b><span class="mut" style="font-size: 14px">{{ proficiente(p, a) ? a.nota : 'sem proficiência' }}</span></span>
+                </button>
               </div>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px">
-              <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">CA</span><span class="v">{{ d.ca }}</span><span class="m">{{ d.caFormula }}</span></div>
+              <div class="at" style="align-items: flex-start; padding: 12px"><span class="k"><Termo id="ca">CA</Termo></span><span class="v">{{ d.ca }}</span><span class="m">{{ d.caFormula }}</span></div>
               <div v-for="(q, t) in mun" :key="t" class="at" style="align-items: flex-start; padding: 12px"><span class="k">{{ MUNICAO[t as TipoMun].nome }}</span><span class="v">{{ q }}/{{ d.municaoMax[t as TipoMun] }}</span><span class="m">metade da reserva</span></div>
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Galões</span><span class="v">1/3</span><span class="m"><Termo id="motosserra">motosserra</Termo></span></div>
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">CD Granada</span><span class="v">{{ d.cdArma }}</span><span class="m">8 + prof + DES</span></div>
             </div>
           </template>
 
-          <!-- 9 · PROTOCOLOS -->
+          <!-- 8 · PROTOCOLOS -->
           <template v-else-if="atual.id === 'protocolos' && d.conj">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px">
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Atributo</span><span class="v">{{ d.conj.atr }}</span><span class="m">{{ d.conj.modo }}</span></div>
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">CD de protocolo</span><span class="v">{{ d.cdProtocolo }}</span><span class="m">8 + prof + {{ d.conj.atr }}</span></div>
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Ataque</span><span class="v">{{ sinal(d.ataqueProtocolo!) }}</span><span class="m">prof + {{ d.conj.atr }}</span></div>
               <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">Células Argent</span><span class="v" style="font-size: 20px">{{ d.cca }}</span><span class="m">por nível de célula</span></div>
-              <div v-if="d.conj.truques" class="at" style="align-items: flex-start; padding: 12px"><span class="k">Truques</span><span class="v">{{ d.conj.truques }}</span><span class="m">à vontade</span></div>
-              <div class="at" style="align-items: flex-start; padding: 12px"><span class="k">{{ d.conj.conhecidas ? 'Conhecidos' : 'Preparados' }}</span><span class="v">{{ d.conj.conhecidas ?? Math.max(1, d.mod[d.conj.atr] + (p.classe === 'guardiao' ? Math.floor(p.nivel / 2) : p.nivel)) }}</span><span class="m">protocolos</span></div>
             </div>
-            <div class="fld"><label for="prot">Truques e protocolos escolhidos</label><textarea id="prot" v-model="p.protocolos" class="inp" style="min-height: 160px" placeholder="Um por linha, com o nível da célula"></textarea></div>
-            <span class="mut" style="font-size: 15px">As listas de protocolos estão no Guia do Combatente. O site confere as quantidades; a escolha é sua.</span>
+            <SeletorProtocolos :p="p" />
           </template>
 
-          <!-- 10 · JURAMENTO -->
+          <!-- 9 · JURAMENTO -->
           <template v-else-if="atual.id === 'juramento' && classe && raca">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px" class="no-print">
               <div class="fld"><label for="jn">Nome do combatente</label><input id="jn" v-model="p.nome" class="inp" maxlength="40" placeholder="Como o Inferno vai chamar você" :style="p.nome.trim() ? '' : 'border-color: var(--alerta)'" /></div>
-              <div class="fld"><label for="jt">Tratamento</label><select id="jt" v-model.number="p.tratamento" class="inp"><option :value="0">{{ raca.genero[0] }} · {{ classe.genero[0] }}</option><option :value="1">{{ raca.genero[1] }} · {{ classe.genero[1] }}</option></select></div>
+              <div class="fld"><label for="jt">Gênero</label><select id="jt" v-model="p.genero" class="inp"><option v-for="(t, g) in GENEROS" :key="g" :value="g">{{ t }}</option></select></div>
             </div>
             <div class="pn metal e-ouro" style="--cut: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative">
               <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
@@ -529,13 +543,14 @@ const imprimir = () => window.print()
               </div>
               <p style="font-size: 16px"><b class="eb">Testes de resistência </b>{{ ATRS.filter((a) => d.tr[a].prof).map((a) => `${a} ${sinal(d.tr[a].valor)}`).join(' · ') }}</p>
               <p style="font-size: 16px"><b class="eb">Perícias </b>{{ d.pericias.filter((s) => s.prof).map((s) => `${s.nome} ${sinal(s.valor)}`).join(' · ') }} · Percepção passiva {{ d.percepcaoPassiva }}</p>
-              <p style="font-size: 16px"><b class="eb">Ataques </b>{{ d.ataques.map((a) => `${a.nome} ${sinal(a.bonus)}, ${a.dano}`).join(' · ') }}</p>
+              <p style="font-size: 16px"><b class="eb">Ataques </b>{{ d.ataques.map((a) => `${a.nome} ${a.cd != null ? 'CD ' + a.cd : sinal(a.bonus)}, ${a.dano}`).join(' · ') }}</p>
               <p style="font-size: 16px"><b class="eb">Recursos </b>CD de granada e Lança-Chamas {{ d.cdArma }} · Execução {{ d.execucao }} · {{ Object.entries(mun).map(([t, q]) => `${MUNICAO[t as TipoMun].nome.toLowerCase()} ${q}`).join(', ') }} · 1 galão<template v-if="d.cca"> · Células {{ d.cca }} · CD {{ d.cdProtocolo }}</template></p>
+              <p style="font-size: 16px"><b class="eb">Pontos de Vida </b>{{ p.pvMetodo === 'rolar' ? 'Dado de Vida rolado a cada nível' : 'média fixa a cada nível' }}</p>
               <p v-if="p.historia.jurou" class="lore" style="font-size: 16px; font-style: italic">“{{ p.historia.jurou }}”</p>
             </div>
             <div v-if="d.avisos.length" style="display: flex; flex-direction: column; gap: 6px"><span class="eb">Avisos</span><span v-for="a in d.avisos" :key="a" style="font-size: 15px">{{ a }}</span></div>
             <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 12px">
-              <button class="btn btn-s" @click="imprimir">Imprimir dossiê</button>
+              <ImprimirDossie :p="p" />
             </div>
           </template>
 
@@ -550,19 +565,19 @@ const imprimir = () => window.print()
           </div>
         </section>
 
-        <HudCombatente v-if="!isMobile" class="no-print" :p="p" :nivel="nivelHud" :nota="notaHud" style="flex: 1 1 340px; max-width: 420px; position: sticky; top: 84px" />
+        <HudCombatente v-if="!isMobile" class="no-print" :p="p" :nivel="p.nivel" :nota="`NÍVEL ${p.nivel}`" style="flex: 1 1 340px; max-width: 420px; position: sticky; top: 84px" />
       </div>
     </main>
 
     <!-- celular: HUD como barra recolhível no rodapé -->
     <template v-if="isMobile">
       <div v-if="hudAberto" class="gv-veu" @click="hudAberto = false"></div>
-      <div v-if="hudAberto" style="position: fixed; left: 0; right: 0; bottom: 60px; z-index: 41; max-height: 80vh; overflow: auto"><HudCombatente :p="p" :nivel="nivelHud" :nota="notaHud" /></div>
+      <div v-if="hudAberto" style="position: fixed; left: 0; right: 0; bottom: 60px; z-index: 41; max-height: 80vh; overflow: auto"><HudCombatente :p="p" :nivel="p.nivel" :nota="`NÍVEL ${p.nivel}`" /></div>
       <button class="no-print" :aria-expanded="hudAberto" aria-label="HUD do combatente" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; background: #110F0E; border: 0; border-top: 1px solid var(--sangue); color: var(--osso); cursor: pointer; width: 100%" @click="hudAberto = !hudAberto">
         <b class="eb" style="color: var(--osso)">HUD</b>
         <span style="display: flex; flex-direction: column; gap: 4px; flex: 1"><span class="trk" style="height: 9px"><b style="width: 100%"></b></span><span class="trk pep" style="height: 9px"><b style="width: 100%"></b></span></span>
-        <span class="mono" style="font-size: 14px">PV {{ p.classe && d.atr.CON != null ? derivar(p, nivelHud).pvMax : '—' }} · PEP {{ d.atr.CON != null ? derivar(p, nivelHud).pepMax : '—' }}</span>
-        <span class="shield" style="width: 42px; height: 48px"><b style="font-size: 16px">{{ derivar(p, nivelHud).ca }}</b></span>
+        <span class="mono" style="font-size: 14px">PV {{ p.classe && d.atr.CON != null ? d.pvMax : '—' }} · PEP {{ d.atr.CON != null ? d.pepMax : '—' }}</span>
+        <span class="shield" style="width: 42px; height: 48px"><b style="font-size: 16px">{{ d.ca }}</b></span>
       </button>
     </template>
   </div>

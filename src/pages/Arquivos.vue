@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ANTECEDENTES, ARMAS, CLASSES, FAIXAS_HONRA, MUNICAO, ORIGENS, PERICIA, RACAS, REGRAS } from '@/rules/dados'
+import { ANTECEDENTES, ARMAS, CLASSES, FAIXAS_HONRA, ITENS, MUNICAO, ORIGENS, PERICIA, RACAS, REGRAS } from '@/rules/dados'
+import { NOME_LISTA, PROTOCOLOS } from '@/rules/protocolos'
+import Arte from '@/components/Arte.vue'
 
 /** Arquivos: glossário com cartões de regra e a busca global ("Vasculhar os arquivos…"). */
 const route = useRoute()
 const q = ref(String(route.query.q ?? ''))
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-interface Item { grupo: string; titulo: string; texto: string; href?: string }
+interface Item { grupo: string; titulo: string; texto: string; href?: string; img?: string }
 const TUDO: Item[] = [
+  ...ITENS.map((i) => ({ grupo: 'Equipamentos e itens', titulo: i.nome, texto: i.texto, img: i.img })),
+  ...PROTOCOLOS.map((x) => ({ grupo: 'Protocolos', titulo: x.nome, texto: `${x.nivel ? x.nivel + 'º nível' : 'Truque'} · ${x.tipo} · ${x.ativacao} · ${x.alcance}. ${x.efeito} (${x.classes.map((c) => NOME_LISTA[c]).join(', ')})` })),
   ...Object.values(REGRAS).map((r) => ({ grupo: 'Regras', titulo: r.titulo, texto: r.texto + ' · ' + r.fonte })),
   ...RACAS.map((r) => ({ grupo: 'Raças', titulo: r.nome, texto: r.frase, href: '/recrutamento/racas/' + r.id })),
   ...RACAS.flatMap((r) => [...r.fortes, ...r.fracos].map((t) => ({ grupo: 'Traços de raça', titulo: `${t.nome} (${r.curto})`, texto: t.texto, href: '/recrutamento/racas/' + r.id }))),
   ...ORIGENS.map((o) => ({ grupo: 'Origens', titulo: o.nome, texto: o.frase, href: '/recrutamento/origens' })),
   ...CLASSES.map((c) => ({ grupo: 'Classes', titulo: c.nome, texto: `${c.frase} Gancho DOOM: ${c.gancho.nome}. ${c.gancho.texto}`, href: '/recrutamento/classes/' + c.id })),
-  ...Object.values(ARMAS).map((a) => ({ grupo: 'Armas', titulo: a.nome, texto: `${a.dano} de ${a.tipoDano} · ${a.alcance} · ${a.nota ?? ''}` })),
+  ...Object.values(ARMAS).map((a) => ({ grupo: 'Armas', titulo: a.nome, texto: `${a.nivel} · ${a.dano} de ${a.tipoDano} · ${a.alcance}${a.mun ? ` · ${MUNICAO[a.mun.tipo].nome.toLowerCase()} ${a.mun.gasto}` : ''} · ${a.nota ?? ''}`, img: a.img })),
   ...ANTECEDENTES.map((a) => ({ grupo: 'Antecedentes', titulo: a.nome, texto: a.pericias.map((s) => PERICIA[s].nome).join(' e ') })),
   ...FAIXAS_HONRA.map((f) => ({ grupo: 'Honra', titulo: `${f.nome} (${f.min} a ${f.max})`, texto: f.efeito })),
   ...Object.values(MUNICAO).map((m) => ({ grupo: 'Munição', titulo: m.nome, texto: `Reserva ${m.reserva[0]} · Bandoleira I ${m.reserva[1]} · Bandoleira II ${m.reserva[2]}` })),
@@ -50,7 +54,8 @@ const total = computed(() => Object.values(grupos.value).reduce((s, g) => s + g.
       <section v-for="(itens, g) in grupos" :key="g" style="display: flex; flex-direction: column; gap: 12px" :aria-label="String(g)">
         <div style="display: flex; align-items: center; gap: 14px"><h2 class="hc" style="font-size: 22px">{{ g }}</h2><div class="orn" style="flex: 1"><i></i></div><span class="mono mut" style="font-size: 14px">{{ itens.length }}</span></div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px">
-          <component :is="i.href ? 'a' : 'div'" v-for="i in itens" :key="i.titulo" :href="i.href" class="rc" :class="{ heat: i.href }" style="max-width: none; box-shadow: none; display: block">
+          <component :is="i.href ? 'a' : 'div'" v-for="i in itens" :key="i.grupo + i.titulo" :href="i.href" class="rc" :class="{ heat: i.href }" style="max-width: none; box-shadow: none; display: block">
+            <span v-if="i.img" style="display: block; height: 96px; margin: -2px 0 10px"><Arte :src="i.img" :alt="i.titulo" :w="850" :h="280" poco /></span>
             <h5>{{ i.titulo }}</h5>
             <p>{{ i.texto }}</p>
           </component>

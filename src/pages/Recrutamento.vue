@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { store, avisar } from '@/store'
 import { novoPersonagem, rotulo } from '@/rules/motor'
 import { lerFoto } from '@/lib/foto'
+import Arte from '@/components/Arte.vue'
 
 const router = useRouter()
 const nome = ref(store.rascunho?.nome ?? '')
@@ -35,7 +36,8 @@ const soltar = (e: DragEvent) => carregar(e.dataTransfer?.files?.[0])
 function comecar() {
   if (!temNome.value) return
   if (!store.rascunho) {
-    const p = novoPersonagem(nome.value.trim(), store.campanha.nivelGrupo, store.campanha.metodo)
+    // todo combatente começa no 1º nível; quem entra depois alcança o grupo pelo Interlúdio
+    const p = novoPersonagem(nome.value.trim(), 1, store.campanha.metodo)
     p.foto = foto.value
     store.rascunho = p
   }
@@ -72,7 +74,7 @@ function descartar() {
         <div style="display: flex; flex-wrap: wrap; gap: 18px">
           <a class="heat" href="/recrutamento/racas/humano" style="flex: 1 1 220px; display: block">
             <div class="pn" style="--cut: 20px; height: clamp(320px, 62vh, 580px); display: flex; flex-direction: column; justify-content: flex-end">
-              <img class="img" src="/img/sentinelas.jpg" alt="Sentinelas da Noite em formação" style="position: absolute; inset: 0; object-position: 50% 30%">
+              <span style="position: absolute; inset: 0"><Arte src="/img/pacote/sem-faixa/r02-sentinela-da-noite.jpg" alt="Sentinelas da Noite em formação" pos="50% 20%" /></span>
               <div class="fade-b" style="background: linear-gradient(180deg, rgba(14,12,11,0) 25%, rgba(14,12,11,.97) 72%)"></div>
               <div style="position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px">
                 <span class="mono mut" style="font-size: 14px">R-01 · 5 OPÇÕES</span>
@@ -85,7 +87,7 @@ function descartar() {
           </a>
           <a class="heat" href="/recrutamento/origens" style="flex: 1 1 220px; display: block">
             <div class="pn" style="--cut: 20px; height: clamp(320px, 62vh, 580px); display: flex; flex-direction: column; justify-content: flex-end">
-              <img class="img" src="/img/urdak.jpg" alt="Torres de Urdak sobre um mar de luz turquesa" style="position: absolute; inset: 0; object-position: 40% 50%">
+              <span style="position: absolute; inset: 0"><Arte src="/img/urdak.jpg" alt="Torres de Urdak sobre um mar de luz turquesa" pos="40% 50%" :w="1600" :h="900" /></span>
               <div class="fade-b" style="background: linear-gradient(180deg, rgba(14,12,11,0) 25%, rgba(14,12,11,.97) 72%)"></div>
               <div style="position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px">
                 <span class="mono mut" style="font-size: 14px">O-02 · 4 MUNDOS</span>
@@ -97,10 +99,9 @@ function descartar() {
             </div>
           </a>
           <a class="heat" href="/recrutamento/classes/fuzileiro" style="flex: 1 1 220px; display: block">
-            <div class="pn metal" style="--cut: 20px; height: clamp(320px, 62vh, 580px); display: flex; flex-direction: column; justify-content: flex-end">
-              <img src="/img/rifle-pesado.png" alt="" aria-hidden="true" style="position: absolute; left: 52%; top: 24%; width: 118%; transform: translate(-50%,-50%) rotate(-24deg)">
-              <img src="/img/escopeta.png" alt="" aria-hidden="true" style="position: absolute; left: 46%; top: 44%; width: 104%; transform: translate(-50%,-50%) rotate(12deg)">
-              <div class="fade-b" style="background: linear-gradient(180deg, rgba(14,12,11,0) 35%, rgba(14,12,11,.97) 72%)"></div>
+            <div class="pn" style="--cut: 20px; height: clamp(320px, 62vh, 580px); display: flex; flex-direction: column; justify-content: flex-end">
+              <span style="position: absolute; inset: 0"><Arte src="/img/pacote/sem-faixa/k07-fuzileiro-uac.jpg" alt="Fuzileiros UAC de armadura em combate" pos="45% 20%" /></span>
+              <div class="fade-b" style="background: linear-gradient(180deg, rgba(14,12,11,0) 25%, rgba(14,12,11,.97) 72%)"></div>
               <div style="position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px">
                 <span class="mono mut" style="font-size: 14px">C-03 · 12 CLASSES</span>
                 <h2 class="dsp" style="font-size: 52px">Classes</h2>
@@ -115,7 +116,7 @@ function descartar() {
           <span class="eb" style="color: var(--osso)">Como funciona</span>
           <span style="font-size: 16px"><b class="mono c-ouro">1</b> Explore e compare</span>
           <span style="font-size: 16px"><b class="mono c-ouro">2</b> Nomeie o combatente no Dossiê</span>
-          <span style="font-size: 16px"><b class="mono c-ouro">3</b> Siga a Jornada: até 10 passos, o HUD calcula tudo</span>
+          <span style="font-size: 16px"><b class="mono c-ouro">3</b> Siga a Jornada: até 9 passos, o HUD calcula tudo</span>
         </div>
       </section>
 
@@ -130,7 +131,7 @@ function descartar() {
           <label class="drop mira" style="height: 300px; width: 100%; cursor: pointer; padding: 0; position: relative; overflow: hidden" @dragover.prevent @drop.prevent="soltar">
             <input type="file" accept="image/*" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Enviar foto do combatente" @change="escolher">
             <template v-if="foto">
-              <img class="img" :src="foto" alt="Retrato enviado" style="position: absolute; inset: 0; filter: sepia(.35) saturate(1.2)">
+              <img class="img" :src="foto" alt="Retrato enviado" width="480" height="480" loading="lazy" style="position: absolute; inset: 0; filter: sepia(.35) saturate(1.2)">
               <div class="scan" style="opacity: .4"></div>
             </template>
             <template v-else>
@@ -150,9 +151,10 @@ function descartar() {
           <span class="lbl">Nível de entrada</span>
           <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; background: #0C0A09; border: 1px solid var(--linha)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A89D92" stroke-width="2" aria-hidden="true"><path d="M6 11h12v10H6Z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <span class="mono" style="font-size: 24px; font-weight: 700">{{ String(store.campanha.nivelGrupo).padStart(2, '0') }}</span>
-            <span class="mut" style="font-size: 15px">Definido pelo Mestre · nível do grupo</span>
+            <span class="mono" style="font-size: 24px; font-weight: 700">01</span>
+            <span class="mut" style="font-size: 15px">Todo combatente começa no 1º nível</span>
           </div>
+          <span v-if="store.campanha.nivelGrupo > 1" class="mut" style="font-size: 14px">O grupo está no {{ store.campanha.nivelGrupo }}º nível: depois de registrado, você alcança o grupo pelo Interlúdio, um nível por vez, com os Cristais do pacote de entrada.</span>
         </div>
         <template v-if="temNome">
           <button class="btn btn-p btn-lg btn-w" @click="comecar">{{ store.rascunho ? 'Continuar a Jornada' : 'Comece a sua Jornada' }}</button>

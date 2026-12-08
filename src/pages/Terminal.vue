@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { store, niveisPendentes } from '@/store'
+import { pmAtual, store, niveisPendentes } from '@/store'
 import { derivar, rotulo, sinal } from '@/rules/motor'
 import { ORIGEM, RACA } from '@/rules/dados'
+import { contagemCodex } from '@/lib/codex'
+import Arte from '@/components/Arte.vue'
+import ImportarCampanha from '@/components/ImportarCampanha.vue'
 import Retrato from '@/components/Retrato.vue'
 
-const c = store.campanha
+const c = computed(() => store.campanha)
 const hoje = new Date().toLocaleDateString('pt-BR').split('/').join('.')
 const fichas = computed(() =>
   store.combatentes.map((p) => ({ p, d: derivar(p), origem: p.raca ? ORIGEM[RACA[p.raca].origem].nome : '', pend: niveisPendentes(p) })),
 )
+const revelados = computed(() => {
+  const k = contagemCodex(store.papel)
+  return k.demonios.revelados + k.maykr.revelados + k.uac.revelados + k.aliados.revelados
+})
 </script>
 
 <template>
@@ -27,17 +34,17 @@ const fichas = computed(() =>
 
     <section style="display: flex; flex-wrap: wrap; gap: 20px" aria-label="Campanha em curso">
       <div class="pn e-sangue" style="--cut: 22px; flex: 3 1 640px; min-height: 430px; display: flex; flex-direction: column; justify-content: flex-end">
-        <img class="img" src="/img/inferno.jpg" alt="Fornalhas do Inferno sob céu de brasa" style="position: absolute; inset: 0; z-index: 0">
+        <span style="position: absolute; inset: 0; z-index: 0"><Arte src="/img/inferno.jpg" alt="Fornalhas do Inferno sob céu de brasa" :w="1600" :h="900" eager /></span>
         <div class="fade-l" style="z-index: 0"></div>
         <div class="scan" style="z-index: 0; opacity: .5"></div>
         <div style="position: relative; padding: clamp(20px, 4vw, 36px) clamp(18px, 4vw, 40px); display: flex; flex-direction: column; gap: 16px; max-width: 640px">
           <div style="display: flex; gap: 10px; align-items: center"><span class="tag">Campanha em curso</span><span class="eb" style="color: var(--osso)">Ato {{ c.ato }} · Capítulo {{ c.capitulo }}</span></div>
-          <h1 class="dsp" style="font-size: clamp(42px, 6vw, 76px); max-width: 8em">{{ c.titulo }}</h1>
-          <p class="lore" style="font-size: 18px; max-width: 520px; color: #D9CDB8">{{ c.resumo }}</p>
+          <h1 class="dsp" style="font-size: clamp(42px, 6vw, 76px); max-width: 8em" :class="{ mut: !c.titulo }">{{ c.titulo || 'A guerra ainda não começou' }}</h1>
+          <p class="lore" style="font-size: 18px; max-width: 520px; color: #D9CDB8">{{ c.resumo || 'O Mestre abre o primeiro capítulo quando a mesa estiver pronta.' }}</p>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 6px">
             <div><div class="eb">Nível do grupo</div><div class="mono" style="font-size: 30px; font-weight: 700">{{ String(c.nivelGrupo).padStart(2, '0') }}</div></div>
             <div style="width: 1px; height: 44px; background: var(--linha2)"></div>
-            <div><div class="eb">Próxima sessão</div><div class="mono" style="font-size: 18px; font-weight: 700">{{ c.proximaSessao }}</div></div>
+            <div><div class="eb">Próxima sessão</div><div class="mono" style="font-size: 18px; font-weight: 700">{{ c.proximaSessao || '—' }}</div></div>
             <a class="btn btn-s" href="/cronica" style="margin-left: 8px">Ver Crônica<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
           </div>
         </div>
@@ -46,34 +53,45 @@ const fichas = computed(() =>
       <aside class="pn metal" style="flex: 1 1 300px; padding: 24px; display: flex; flex-direction: column; gap: 16px" aria-label="Ordens do dia">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
           <h2 class="hc" style="font-size: 22px">Ordens do dia</h2>
-          <span class="mono mut" style="font-size: 14px">MESTRE · ONTEM 22:10</span>
+          <span class="mono mut" style="font-size: 14px">MESTRE</span>
         </div>
         <div class="orn"><i></i></div>
         <div style="display: flex; flex-direction: column; gap: 4px">
           <div class="eb">Próxima sessão</div>
-          <p style="font-size: 18px; font-weight: 600">{{ c.proximaSessaoLonga }}</p>
+          <p style="font-size: 18px; font-weight: 600">{{ c.proximaSessaoLonga || c.proximaSessao || 'Nenhuma sessão marcada.' }}</p>
         </div>
         <div class="hr"></div>
         <div style="display: flex; flex-direction: column; gap: 4px">
           <div class="eb">Desde a última</div>
-          <p style="font-size: 17px">{{ c.desdeAUltima }}</p>
+          <p style="font-size: 17px" :class="{ mut: !c.desdeAUltima }">{{ c.desdeAUltima || 'Nada registrado ainda.' }}</p>
         </div>
         <div class="hr"></div>
         <div style="display: flex; flex-direction: column; gap: 8px">
           <div class="eb">Liberado</div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span v-if="c.interludio" class="chip ouro">Interlúdio · +{{ c.interludio }} {{ c.interludio > 1 ? 'níveis' : 'nível' }}</span><span class="chip">Codex · Cavaleiro Infernal</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <span v-if="c.interludio" class="chip ouro">Interlúdio · +{{ c.interludio }} {{ c.interludio > 1 ? 'níveis' : 'nível' }}</span>
+            <span v-if="revelados" class="chip">Codex · {{ revelados }} {{ revelados > 1 ? 'arquivos revelados' : 'arquivo revelado' }}</span>
+            <span v-if="c.marcos.visivel" class="chip">Pontos de Marco · {{ pmAtual() }} PM</span>
+            <span v-if="!c.interludio && !revelados && !c.marcos.visivel" class="mut" style="font-size: 15px">Nada liberado ainda.</span>
+          </div>
         </div>
-        <div class="hr"></div>
-        <p class="lore" style="font-size: 16px; font-style: italic; color: #D9CDB8">“{{ c.aviso }}”</p>
+        <template v-if="c.aviso">
+          <div class="hr"></div>
+          <p class="lore" style="font-size: 16px; font-style: italic; color: #D9CDB8">“{{ c.aviso }}”</p>
+        </template>
+        <template v-if="store.papel !== 'mestre'">
+          <div class="hr"></div>
+          <ImportarCampanha />
+        </template>
       </aside>
     </section>
 
     <section style="display: flex; flex-wrap: wrap; gap: 18px" aria-label="Portas do site">
-      <a class="heat" href="/recrutamento" style="flex: 2 1 440px; display: block">
+      <a class="heat" href="/recrutamento" style="flex: 2 1 440px; min-width: 0; display: block">
         <div class="pn e-brasa mira m-brasa" style="--cut: 20px; --mi: 14px; height: 300px; display: flex; flex-direction: column; justify-content: flex-end">
-          <img class="img" src="/img/humanos.jpg" alt="Combatentes humanos da UAC" style="position: absolute; inset: 0; object-position: 50% 30%">
+          <span style="position: absolute; inset: 0"><Arte src="/img/humanos.jpg" alt="Combatentes humanos da UAC" pos="50% 30%" :w="1600" :h="900" /></span>
           <div class="fade-b"></div>
-          <div style="position: relative; padding: 26px 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div style="position: relative; padding: clamp(18px, 4vw, 26px) clamp(16px, 4vw, 28px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
             <div style="display: flex; flex-direction: column; gap: 6px">
               <span class="mono c-brasa" style="font-size: 14px">P-01</span>
               <h3 class="dsp" style="font-size: 44px">Recrutamento</h3>
@@ -85,7 +103,7 @@ const fichas = computed(() =>
       </a>
       <a class="heat" href="/livro" style="flex: 1 1 210px; display: block">
         <div class="pn" style="height: 300px; display: flex; flex-direction: column; justify-content: flex-end">
-          <img class="img" src="/img/argent-dnur.jpg" alt="Fortaleza de Argent D'Nur sob tempestade" style="position: absolute; inset: 0; object-position: 30% 50%">
+          <span style="position: absolute; inset: 0"><Arte src="/img/argent-dnur.jpg" alt="Fortaleza de Argent D'Nur sob tempestade" pos="30% 50%" :w="1600" :h="900" /></span>
           <div class="fade-b"></div>
           <template v-if="c.aoVivo"><span class="live" style="position: absolute; top: 18px; left: 18px; padding: 6px 10px; background: rgba(10,9,8,.85)">Ao vivo</span></template>
           <div style="position: relative; padding: 22px; display: flex; flex-direction: column; gap: 6px">
@@ -97,7 +115,7 @@ const fichas = computed(() =>
       </a>
       <a class="heat" href="/codex" style="flex: 1 1 210px; display: block">
         <div class="pn" style="height: 300px; display: flex; flex-direction: column; justify-content: flex-end">
-          <img class="img" src="/img/demonios.jpg" alt="Demônios insurgentes" style="position: absolute; inset: 0; object-position: 50% 30%">
+          <span style="position: absolute; inset: 0"><Arte src="/img/pacote/sem-faixa/r04-demonio-insurgente.jpg" alt="Demônios do Inferno" pos="50% 25%" /></span>
           <div class="fade-b"></div>
           <div style="position: relative; padding: 22px; display: flex; flex-direction: column; gap: 6px">
             <span class="mono mut" style="font-size: 14px">P-03</span>
@@ -108,7 +126,7 @@ const fichas = computed(() =>
       </a>
       <a class="heat" href="/cronica" style="flex: 1 1 210px; display: block">
         <div class="pn" style="height: 300px; display: flex; flex-direction: column; justify-content: flex-end">
-          <img class="img" src="/img/terra.jpg" alt="A Terra vista do espaço, marcada por focos de fogo" style="position: absolute; inset: 0; object-position: 70% 50%">
+          <span style="position: absolute; inset: 0"><Arte src="/img/terra.jpg" alt="A Terra vista do espaço, marcada por focos de fogo" pos="70% 50%" :w="1600" :h="900" /></span>
           <div class="fade-b"></div>
           <div style="position: relative; padding: 22px; display: flex; flex-direction: column; gap: 6px">
             <span class="mono mut" style="font-size: 14px">P-04</span>
@@ -119,7 +137,7 @@ const fichas = computed(() =>
       </a>
       <a class="heat" href="/arquivos" style="flex: 1 1 210px; display: block">
         <div class="pn metal" style="height: 300px; display: flex; flex-direction: column; justify-content: flex-end">
-          <img src="/img/escopeta.png" alt="" aria-hidden="true" style="position: absolute; left: 50%; top: 42%; width: 92%; transform: translate(-50%,-50%) rotate(-8deg); opacity: .85">
+          <span style="position: absolute; left: 6%; right: 6%; top: 18%; height: 34%; transform: rotate(-6deg); opacity: .9" aria-hidden="true"><Arte src="/img/pacote/a02-escopeta-de-combate.jpg" alt="" :w="850" :h="280" poco /></span>
           <div class="fade-b"></div>
           <div style="position: relative; padding: 22px; display: flex; flex-direction: column; gap: 6px">
             <span class="mono mut" style="font-size: 14px">P-05</span>

@@ -12,6 +12,7 @@ export default defineConfig({
     // testes de regras rodam em Node; os de tela pedem happy-dom no topo do arquivo
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'html'],

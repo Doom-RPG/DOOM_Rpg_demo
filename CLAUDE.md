@@ -20,7 +20,7 @@ npx vitest run -t "C-1"                     # testes cujo nome casa com o texto
 
 Não há linter nem typecheck configurados (`vue-tsc` não está instalado); o build do Vite não verifica tipos.
 
-O CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run test:coverage` e `npm run build` a cada push em `main`, `DEV` ou `Grolla`, a cada PR para `main` e por disparo manual (`workflow_dispatch`). Os workflows daqui só disparam: a lógica fica nos workflows reutilizáveis do repositório `Doom-RPG/.github` (`ci-node.yml`, `auto-assign.yml`), chamados com `@main`. `tests/workflows.test.ts` confere essa ligação.
+O CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run test:coverage` e `npm run build` a cada push em `main` ou `Grolla` e a cada PR para `main`.
 
 ## Testes
 

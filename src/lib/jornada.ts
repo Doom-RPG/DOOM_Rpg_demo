@@ -1,10 +1,13 @@
-import { CLASSE, RACA, type ClasseId, type RacaId } from '@/rules/dados'
-import { conjuraNoNivel, novoPersonagem, type Personagem } from '@/rules/motor'
+import { ANTECEDENTE, CLASSE, PERICIA, RACA, type ClasseId, type RacaId } from '@/rules/dados'
+import { conjuraNoNivel, novoPersonagem, periciasFixasRaca, type Personagem } from '@/rules/motor'
 import { store, avisar } from '@/store'
 
-/** Garante um rascunho (explorar pode começar a Jornada sem passar pelo Dossiê). */
+/**
+ * Garante um rascunho. Todo combatente novo começa no 1º nível; quem entra com o grupo mais alto
+ * alcança o grupo pelo Interlúdio (mesmos Cristais do pacote de entrada, R-9.6).
+ */
 export function rascunhoAtual(): Personagem {
-  if (!store.rascunho) store.rascunho = novoPersonagem('', store.campanha.nivelGrupo, store.campanha.metodo)
+  if (!store.rascunho) store.rascunho = novoPersonagem('', 1, store.campanha.metodo)
   return store.rascunho
 }
 
@@ -20,8 +23,29 @@ export function aplicarRaca(p: Personagem, id: RacaId) {
   p.racaOpcoes = { versatil: null, talento: '', linhagem: null, baseCiborgue: null, atributoCiborgue: null, reliquia: null, reservatorio: null }
   p.pericias.raca = []
   p.pericias.trocas = []
+  // perícias de classe que a nova raça já dá saem da lista (ficariam repetidas)
+  const daRaca = new Set(periciasFixasRaca(p))
+  const repetidas = p.pericias.classe.filter((s) => daRaca.has(s))
+  if (repetidas.length) {
+    p.pericias.classe = p.pericias.classe.filter((s) => !daRaca.has(s))
+    desfeito.push(`perícia de classe repetida (${repetidas.map((s) => PERICIA[s].nome).join(', ')})`)
+  }
   p.honra = RACA[id].honra
   if (desfeito.length) avisar(`Raça trocada. Desfeito: ${desfeito.join(', ')}.`)
+}
+
+/** Troca o antecedente: limpa a troca anterior e tira das escolhas o que ficou repetido. */
+export function aplicarAntecedente(p: Personagem, id: string) {
+  if (p.antecedente === id) return
+  p.antecedente = id
+  p.pericias.trocas = []
+  const novas = new Set(ANTECEDENTE[id].pericias)
+  const tirar = [...p.pericias.classe.filter((s) => novas.has(s)), ...p.pericias.raca.filter((s) => novas.has(s))]
+  if (tirar.length) {
+    p.pericias.classe = p.pericias.classe.filter((s) => !novas.has(s))
+    p.pericias.raca = p.pericias.raca.filter((s) => !novas.has(s))
+    avisar(`O antecedente já dá ${tirar.map((s) => PERICIA[s].nome).join(' e ')}: escolha outra no passo Perícias.`)
+  }
 }
 
 export function aplicarClasse(p: Personagem, id: ClasseId) {
@@ -31,16 +55,15 @@ export function aplicarClasse(p: Personagem, id: ClasseId) {
   p.subclasse = null
   p.estilo = null
   p.pericias.classe = []
-  p.pericias.trocas = []
   p.especializacoes = []
   p.armasExtras = []
   p.ivh = []
-  p.protocolos = ''
-  if (tinha) avisar('Classe trocada. Desfeito: perícias, treino e arsenal da classe anterior.')
+  p.protocolos = []
+  if (tinha) avisar('Classe trocada. Desfeito: perícias, protocolos e arsenal da classe anterior.')
 }
 
 export interface Passo {
-  id: 'raca' | 'origem' | 'classe' | 'atributos' | 'antecedente' | 'pericias' | 'treino' | 'arsenal' | 'protocolos' | 'juramento'
+  id: 'raca' | 'origem' | 'classe' | 'atributos' | 'antecedente' | 'pericias' | 'arsenal' | 'protocolos' | 'juramento'
   nome: string
   curto: string
 }
@@ -51,19 +74,15 @@ const TODOS: Passo[] = [
   { id: 'atributos', nome: 'Atributos', curto: 'Atrib.' },
   { id: 'antecedente', nome: 'Antecedente', curto: 'Anteced.' },
   { id: 'pericias', nome: 'Perícias', curto: 'Perícias' },
-  { id: 'treino', nome: 'Treino', curto: 'Treino' },
   { id: 'arsenal', nome: 'Arsenal', curto: 'Arsenal' },
   { id: 'protocolos', nome: 'Protocolos', curto: 'Protoc.' },
   { id: 'juramento', nome: 'Juramento', curto: 'Juram.' },
 ]
 
-/** Ordem fixa e adaptável: Treino e Protocolos somem quando não se aplicam. */
+/** Ordem fixa: Protocolos some quando a classe não conjura no 1º nível. Não há Treino: todos começam no 1º. */
 export function passosDe(p: Personagem): { passos: Passo[]; nota: string } {
-  const treino = p.nivel > 1
   const conjura = !!p.classe && conjuraNoNivel(p)
-  const passos = TODOS.filter((s) => (s.id === 'treino' ? treino : s.id === 'protocolos' ? conjura : true))
-  const notas: string[] = []
-  if (p.classe && !conjura) notas.push(`Protocolos saiu da barra: ${CLASSE[p.classe].nome} não conjura${CLASSE[p.classe].conj ? ' neste nível ou arquétipo' : ''}.`)
-  notas.push(treino ? `Treino entra porque o nível de entrada é ${p.nivel}.` : 'Treino saiu da barra: o nível de entrada é 1.')
-  return { passos, nota: notas.join(' ') }
+  const passos = TODOS.filter((s) => (s.id === 'protocolos' ? conjura : true))
+  const nota = p.classe && !conjura ? `Protocolos saiu da barra: ${CLASSE[p.classe].nome} não conjura${CLASSE[p.classe].conj ? ' neste nível ou arquétipo' : ''}.` : ''
+  return { passos, nota }
 }

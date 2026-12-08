@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ATRS, ORIGEM, PERICIA, RACA, RACAS, type Atr, type RacaId } from '@/rules/dados'
 import { store } from '@/store'
 import { aplicarRaca, rascunhoAtual } from '@/lib/jornada'
+import Arte from '@/components/Arte.vue'
 import Gaveta from '@/components/Gaveta.vue'
 import Termo from '@/components/Termo.vue'
 import NaoEncontrado from './NaoEncontrado.vue'
@@ -77,7 +78,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tecla))
 
         <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
           <section class="pn" :class="r.acento.borda" style="--cut: 24px; min-height: clamp(380px, 52vh, 500px); display: flex; flex-direction: column; justify-content: flex-end" aria-label="Apresentação">
-            <img class="img" :src="r.img" :alt="r.nome" style="position: absolute; inset: 0" :style="{ objectPosition: r.imgPos }" />
+            <span style="position: absolute; inset: 0"><Arte :key="r.id" :src="r.imgArte" :alt="r.nome" :pos="r.imgPos" eager /></span>
             <div class="fade-l"></div>
             <div class="scan" style="opacity: .35"></div>
             <div style="position: relative; padding: clamp(20px, 4vw, 36px) clamp(18px, 4vw, 40px); display: flex; flex-direction: column; gap: 14px; max-width: 600px">
@@ -126,7 +127,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tecla))
 
             <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
               <a href="/recrutamento/origens" class="pn heat" style="display: flex; flex-direction: column; min-height: 220px; justify-content: flex-end">
-                <img class="img" :src="origem.img" :alt="origem.nome" style="position: absolute; inset: 0" />
+                <span style="position: absolute; inset: 0"><Arte :src="origem.img" :alt="origem.nome" :w="1600" :h="900" /></span>
                 <div class="fade-b"></div>
                 <div style="position: relative; padding: 18px; display: flex; flex-direction: column; gap: 4px">
                   <span class="eb">Origem automática</span>

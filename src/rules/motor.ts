@@ -3,12 +3,18 @@
  * Assistente, ficha viva e Interlúdio usam só estas funções; nada derivado é gravado.
  */
 import {
-  ARMADURAS, ARMAS, ATRS, CCA, CLASSE, CONJUNTO_PADRAO, CUSTO_COMPRA, ESTILOS, FAIXAS_HONRA, MUNICAO, NOME_ATR,
-  PACOTE_ENTRADA, PERICIA, PERICIAS, RACA, ANTECEDENTE, TIPOS_MUN,
-  type Arma, type Atr, type ClasseId, type RacaId, type TipoMun,
+  ARMADURAS, ARMAS, ATRS, CCA, CLASSE, CONJUNTO_PADRAO, CUSTO_COMPRA, ESTILOS, FAIXAS_HONRA, FONTES_PM, MUNICAO, NOME_ATR,
+  PACOTE_ENTRADA, PERICIA, PERICIAS, PM_DOIS_NIVEIS, RACA, ANTECEDENTE, TETO_ATO, TIPOS_MUN,
+  type Arma, type Ato, type Atr, type ClasseId, type FontePM, type RacaId, type TipoMun,
 } from './dados'
+import { LISTAS_PROTOCOLOS, PROTOCOLO, type ListaProtocolo } from './protocolos'
+import { GRAUS, TABELA_ND, type Grau, type Inimigo } from './bestiario'
 
-export type Metodo = 'padrao' | 'compra27' | 'rolagem_balanceada'
+/** Métodos de atributos: os três do jogador e a rolagem balanceada (R-2.3), que o Mestre pode travar. */
+export type Metodo = 'padrao' | 'compra27' | 'rolagem' | 'rolagem_balanceada'
+export const METODOS: Record<Metodo, string> = { padrao: 'Conjunto padrão', compra27: 'Compra de 27 pontos', rolagem: 'Rolar dados', rolagem_balanceada: 'Rolagem balanceada' }
+export type Genero = 'masculino' | 'feminino' | 'outros'
+export const GENEROS: Record<Genero, string> = { masculino: 'Masculino', feminino: 'Feminino', outros: 'Outros' }
 export type EscolhaCristal = 'pv' | 'pep' | `bandoleira:${TipoMun}`
 export interface Ivh {
   nivel: number
@@ -21,10 +27,21 @@ export interface Rolagem {
   dados: number[]
   total: number
 }
+/** Auditoria das rolagens da ficha (atributos e Dado de Vida), para o Mestre. */
+export interface RegistroRolagem {
+  quando: string
+  tipo: 'atributos' | 'pv'
+  /** nível a que a rolagem de PV se refere */
+  nivel?: number
+  /** dados de cada rolagem (4 por atributo; 1 para o Dado de Vida) */
+  dados: number[][]
+  valores: number[]
+}
 export interface Personagem {
   id: string
   nome: string
-  tratamento: 0 | 1 // 0 = ele, 1 = ela (só muda os rótulos)
+  /** só muda os rótulos de raça e classe */
+  genero: Genero
   foto: string | null
   raca: RacaId | null
   racaOpcoes: {
@@ -43,16 +60,27 @@ export interface Personagem {
   metodo: Metodo
   rolagens: Rolagem[]
   valoresRolados: number[] | null
+  /** todas as rolagens e rerolagens (atributos e PV), na ordem */
+  rolagensLog: RegistroRolagem[]
   atributosBase: Record<Atr, number | null>
+  /** PV pela média fixa ou pelo Dado de Vida rolado (D&D 5e) */
+  pvMetodo: 'media' | 'rolar'
+  /** rolagem do Dado de Vida de cada nível a partir do 2º (índice 0 = 2º nível) */
+  pvRolagens: number[]
   ivh: Ivh[]
+  /** raça: escolha de Habilidoso; classe: escolhas da classe; trocas: perícia no lugar de uma repetida (raça + antecedente) */
   pericias: { raca: string[]; classe: string[]; trocas: string[] }
   especializacoes: string[]
   estilo: string | null
   armasExtras: string[]
   cristais: { nivel: number; escolha: EscolhaCristal }[]
+  /** Cristais do teto do ato (R-9.2) que ainda esperam a escolha no Interlúdio */
+  cristaisPendentes: number
   honra: number
   historia: { onde: string; perdeu: string; jurou: string }
-  protocolos: string
+  anotacoes: string
+  /** ids do catálogo de protocolos (truques e protocolos) */
+  protocolos: string[]
   status: 'rascunho' | 'aguardando' | 'aprovado'
   passo: number
   estado: {
@@ -63,6 +91,8 @@ export interface Personagem {
     municao: Partial<Record<TipoMun, number>>
     galoes: number
     condicoes: string[]
+    /** coletáveis e power-ups guardados (id do item → quantidade) */
+    inventario?: Record<string, number>
   }
   historico: { quando: string; texto: string }[]
   criadoEm: string
@@ -80,15 +110,16 @@ export function novoPersonagem(nome = '', nivel = 1, metodo: Metodo = 'padrao'):
   const agora = new Date().toISOString()
   return {
     id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    nome, tratamento: 0, foto: null,
+    nome, genero: 'masculino', foto: null,
     raca: null,
     racaOpcoes: { versatil: null, talento: '', linhagem: null, baseCiborgue: null, atributoCiborgue: null, reliquia: null, reservatorio: null },
     antecedente: null, classe: null, subclasse: null, nivel, metodo,
-    rolagens: [], valoresRolados: null,
+    rolagens: [], valoresRolados: null, rolagensLog: [],
     atributosBase: { FOR: null, DES: null, CON: null, INT: null, SAB: null, CAR: null },
+    pvMetodo: 'media', pvRolagens: [],
     ivh: [], pericias: { raca: [], classe: [], trocas: [] }, especializacoes: [], estilo: null,
-    armasExtras: [], cristais: [], honra: 0,
-    historia: { onde: '', perdeu: '', jurou: '' }, protocolos: '',
+    armasExtras: [], cristais: [], cristaisPendentes: 0, honra: 0,
+    historia: { onde: '', perdeu: '', jurou: '' }, anotacoes: '', protocolos: [],
     status: 'rascunho', passo: 1,
     estado: { pv: 0, pvTemp: 0, pep: 0, dv: nivel, municao: {}, galoes: 1, condicoes: [] },
     historico: [], criadoEm: agora, atualizadoEm: agora,
@@ -163,6 +194,45 @@ export function rolagemBalanceada() {
   return { conjuntos, valores: [...CONJUNTO_PADRAO], usouPadrao: true }
 }
 
+/** "Rolar dados" (D&D): 4d6 e descarta o menor. `descartado` é o índice do dado riscado. */
+export function rolar4d6(): { dados: number[]; descartado: number; total: number } {
+  const dados = rolar(4, 6)
+  const descartado = dados.indexOf(Math.min(...dados))
+  return { dados, descartado, total: dados.reduce((s, v) => s + v, 0) - dados[descartado] }
+}
+
+/** Seis rolagens de 4d6, na ordem: o jogador distribui como no conjunto padrão. Sem validar o conjunto. */
+export function rolagemLivre() {
+  const rolagens = Array.from({ length: 6 }, () => rolar4d6())
+  return { rolagens, valores: rolagens.map((r) => r.total) }
+}
+
+/** A primeira rolagem é livre; as seguintes são rerolagens e contam no limite do Mestre (null = sem limite). */
+export function podeRolar(p: Personagem, tipo: 'atributos' | 'pv', limite: number | null, nivel?: number): boolean {
+  if (limite == null) return true
+  const feitas = (p.rolagensLog ?? []).filter((r) => r.tipo === tipo && (tipo === 'atributos' || r.nivel === nivel)).length
+  return feitas === 0 || feitas - 1 < limite
+}
+
+/** Rola os atributos na ficha (método "Rolar dados"): grava no registro e limpa a distribuição. */
+export function rolarAtributos(p: Personagem, limite: number | null): boolean {
+  if (!podeRolar(p, 'atributos', limite)) return false
+  const r = rolagemLivre()
+  p.rolagensLog = [...(p.rolagensLog ?? []), { quando: new Date().toISOString(), tipo: 'atributos', dados: r.rolagens.map((x) => x.dados), valores: r.valores }]
+  p.rolagens = r.rolagens.map((x) => ({ expr: '4d6kh3', dados: x.dados, total: x.total }))
+  p.valoresRolados = r.valores
+  for (const a of ATRS) p.atributosBase[a] = null
+  return true
+}
+
+/** Rola o Dado de Vida da classe para o nível `nivel` (2º em diante) e registra; null se passou do limite. */
+export function rolarDadoDeVida(p: Personagem, nivel: number, limite: number | null): number | null {
+  if (!podeRolar(p, 'pv', limite, nivel)) return null
+  const v = d(p.classe ? CLASSE[p.classe].dv : 8)
+  p.rolagensLog = [...(p.rolagensLog ?? []), { quando: new Date().toISOString(), tipo: 'pv', nivel, dados: [[v]], valores: [v] }]
+  return v
+}
+
 // ───────────────────────────── perícias (cap. 4)
 export function periciasFixasRaca(p: Personagem): string[] {
   if (!p.raca) return []
@@ -181,6 +251,49 @@ export function resumoPericias(p: Personagem) {
   const trocas = p.pericias.trocas.filter((t) => !unicas.has(t)).slice(0, repetidas)
   const todas = new Set([...unicas, ...trocas])
   return { raca, antecedente, classe, repetidas, trocas, todas, faltamTrocas: repetidas - trocas.length }
+}
+
+/** Perícias do antecedente que a raça já dá (o jogador não evita escolhendo): cada uma pede uma troca. */
+export function sobreposicaoRacaAntecedente(p: Personagem): string[] {
+  if (!p.antecedente) return []
+  const raca = new Set(periciasFixasRaca(p))
+  return ANTECEDENTE[p.antecedente].pericias.filter((s) => raca.has(s))
+}
+/** Trocas válidas: perícias novas (fora da raça e do antecedente), sem repetir, até o número de sobreposições. */
+function trocasValidas(p: Personagem): string[] {
+  const usadas = new Set([...periciasFixasRaca(p), ...(p.antecedente ? ANTECEDENTE[p.antecedente].pericias : [])])
+  return [...new Set(p.pericias.trocas)].filter((t) => PERICIA[t] && !usadas.has(t)).slice(0, sobreposicaoRacaAntecedente(p).length)
+}
+
+/** O que o personagem já tem antes das escolhas de classe: raça (com a linhagem), Habilidoso, antecedente e trocas. */
+export function periciasJaTem(p: Personagem): Set<string> {
+  return new Set([
+    ...periciasFixasRaca(p),
+    ...(p.raca === 'humano' ? p.pericias.raca.slice(0, 1) : []),
+    ...(p.antecedente ? ANTECEDENTE[p.antecedente].pericias : []),
+    ...trocasValidas(p),
+  ])
+}
+
+/**
+ * Opções de cada seletor de perícia com o que vem desabilitado ("Já tem").
+ * classe: lista da classe; o que já tem não conta. habilidoso: as 18; o que já tem e o que foi marcado na classe ficam fora.
+ * troca: as 18; o que já tem fica fora.
+ */
+export function opcoesPericias(p: Personagem, seletor: 'classe' | 'habilidoso' | 'troca'): { id: string; nome: string; jaTem: boolean }[] {
+  const ja = periciasJaTem(p)
+  if (seletor === 'classe') {
+    const lista = p.classe ? CLASSE[p.classe].pericias : []
+    return lista.map((id) => ({ id, nome: PERICIA[id].nome, jaTem: ja.has(id) }))
+  }
+  const fora = new Set(ja)
+  if (seletor === 'habilidoso') {
+    for (const s of p.pericias.raca) fora.delete(s) // a própria escolha continua clicável
+    for (const s of p.pericias.classe) fora.add(s)
+  } else {
+    for (const s of p.pericias.trocas) fora.delete(s)
+  }
+  return PERICIAS.map((s) => ({ id: s.id, nome: s.nome, jaTem: fora.has(s.id) }))
 }
 
 // ───────────────────────────── arsenal (caps. 6 e 7)
@@ -205,6 +318,7 @@ export function proficiente(p: Personagem, arma: Arma): boolean {
   const uac = arma.cat.startsWith('uac')
   if (p.raca === 'sentinela' && uac) return false
   if (arma.cat === 'racial') return true
+  if (arma.cat === 'suprema') return true // supremas exigem sintonização, não proficiência
   if (arma.id === 'pistola_uac') return true
   const c = p.classe ? CLASSE[p.classe] : null
   if (c && (c.profArmas.includes(arma.cat) || c.profExtras.includes(arma.id))) return true
@@ -250,6 +364,9 @@ export interface Ataque {
   proficiente: boolean
   formula: string
   mun?: TipoMun
+  /** arma de área: CD do teste de resistência no lugar da jogada de ataque */
+  cd?: number
+  tr?: Atr
 }
 export interface Derivados {
   completo: boolean
@@ -294,10 +411,12 @@ export function faixaHonra(valor: number) {
   return FAIXAS_HONRA.find((f) => valor >= f.min && valor <= f.max) ?? FAIXAS_HONRA[2]
 }
 
+/** Masculino usa a primeira forma; Feminino, a segunda; Outros, o nome como está no Guia. */
 export function rotulo(p: Personagem): string {
+  const forma = (g: [string, string], nome: string) => (p.genero === 'feminino' ? g[1] : p.genero === 'outros' ? nome : g[0])
   const partes: string[] = []
-  if (p.raca) partes.push(RACA[p.raca].genero[p.tratamento])
-  if (p.classe) partes.push(CLASSE[p.classe].genero[p.tratamento] + (p.subclasse ? ` (${p.subclasse})` : ''))
+  if (p.raca) partes.push(forma(RACA[p.raca].genero, RACA[p.raca].nome))
+  if (p.classe) partes.push(forma(CLASSE[p.classe].genero, CLASSE[p.classe].nome) + (p.subclasse ? ` (${p.subclasse})` : ''))
   return partes.join(' · ')
 }
 
@@ -316,15 +435,21 @@ export function derivar(p: Personagem, ateNivel = p.nivel): Derivados {
   const avisos: string[] = []
   const cristais = p.cristais.filter((c) => c.nivel <= N)
 
-  // PV (R-5.1)
+  // PV (R-5.1): no 1º, o máximo do dado + CON; depois, média fixa ou o Dado de Vida rolado (mínimo 1 por nível)
   const dv = classe?.dv ?? 8
   const porNivel = Math.max(1, mediaDV(dv) + m.CON)
   const cristaisPv = cristais.filter((c) => c.escolha === 'pv').length
-  const pvMax = dv + m.CON + (N - 1) * porNivel + 5 * cristaisPv
+  const rolado = p.pvMetodo === 'rolar'
+  const ganhos = Array.from({ length: Math.max(0, N - 1) }, (_, i) => {
+    const r = rolado ? p.pvRolagens?.[i] : undefined
+    return r == null ? porNivel : Math.max(1, r + m.CON)
+  })
+  const pvMax = dv + m.CON + ganhos.reduce((s, v) => s + v, 0) + 5 * cristaisPv
   let pvFormula = `PV ${pvMax} = Dado de Vida ${dv} + CON ${sinal(m.CON)}`
-  if (N > 1) pvFormula += ` + ${N - 1} × (${mediaDV(dv)} ${sinal(m.CON)})`
+  if (N > 1 && !rolado) pvFormula += ` + ${N - 1} × (${mediaDV(dv)} ${sinal(m.CON)})`
+  if (N > 1 && rolado) pvFormula += ` + ${ganhos.join(' + ')} (rolado: d${dv} ${sinal(m.CON)} por nível, mínimo 1)`
   if (cristaisPv) pvFormula += ` + ${5 * cristaisPv} de Cristais`
-  pvFormula += '. A cada nível: média do dado + CON.'
+  pvFormula += rolado ? '. A cada nível: Dado de Vida rolado + CON.' : '. A cada nível: média do dado + CON.'
 
   // PEP (R-5.2)
   const cristaisPep = cristais.filter((c) => c.escolha === 'pep').length
@@ -387,7 +512,7 @@ export function derivar(p: Personagem, ateNivel = p.nivel): Derivados {
     const tem = proficiente(p, a)
     const arquearia = p.estilo === 'arquearia' && a.uso === 'distancia' && a.cat !== 'racial'
     const bonus = m[at] + (tem ? pr : 0) + (arquearia ? 2 : 0)
-    let [n, f] = a.dano.split('d').map(Number)
+    let [n, f] = /^\d+d\d+$/.test(a.dano) ? a.dano.split('d').map(Number) : [0, 0]
     if (id === 'bola_fogo') n = escala(N, [[1, 1], [5, 2], [11, 3], [17, 4]])
     const duelismo = p.estilo === 'duelismo' && a.uso !== 'distancia' && !/pesada|2 mãos/.test(a.nota ?? '')
     const modDano = (a.semMod ? 0 : m[at]) + (duelismo ? 2 : 0)
@@ -395,10 +520,12 @@ export function derivar(p: Personagem, ateNivel = p.nivel): Derivados {
     formula += tem ? ` + proficiência ${pr}` : ' (sem proficiência)'
     if (arquearia) formula += ' + Arquearia 2'
     if (!tem && p.raca === 'sentinela' && a.cat.startsWith('uac')) formula += ' · Desdém pela Pólvora'
+    const cd = a.tr ? 8 + pr + m.DES : undefined
+    if (cd != null) formula = `${a.nome}: TR de ${NOME_ATR[a.tr!]} contra CD ${cd} = 8 + proficiência ${pr} + DES ${sinal(m.DES)}`
     return {
       id, nome: a.nome, bonus, dados: { n, f }, modDano,
       dano: `${n}d${f}` + (modDano ? ` ${modDano > 0 ? '+' : '−'} ${Math.abs(modDano)}` : ''),
-      nota: a.nota ?? '', img: a.img, proficiente: tem, formula, mun: a.mun?.tipo,
+      nota: a.nota ?? '', img: a.img, proficiente: tem, formula, mun: a.mun?.tipo, cd, tr: a.tr,
     }
   })
   const cdArma = 8 + pr + m.DES
@@ -467,6 +594,8 @@ export interface EscolhasNivel {
   subclasse?: string
   estilo?: string
   especializacoes?: string[]
+  /** resultado do Dado de Vida rolado para este nível (fichas com PV rolado) */
+  pvRolagem?: number
 }
 export interface Mudanca {
   rotulo: string
@@ -485,6 +614,10 @@ export function subirNivel(p: Personagem, e: EscolhasNivel): { p: Personagem; mu
   if (e.subclasse) q.subclasse = e.subclasse
   if (e.estilo) q.estilo = e.estilo
   if (e.especializacoes) q.especializacoes.push(...e.especializacoes)
+  if (e.pvRolagem != null) {
+    q.pvRolagens = [...(q.pvRolagens ?? [])]
+    q.pvRolagens[n - 2] = e.pvRolagem
+  }
   const depois = derivar(q)
   q.estado.pv = Math.min(depois.pvMax, p.estado.pv + (depois.pvMax - antes.pvMax))
   q.estado.pep = Math.min(depois.pepMax, p.estado.pep + (depois.pepMax - antes.pepMax))
@@ -547,31 +680,152 @@ export function pendencia(p: Personagem, passo: string): string | null {
       if (p.metodo === 'compra27' && custoCompra(p.atributosBase) !== 27) return `gaste exatamente 27 pontos (${custoCompra(p.atributosBase)} usados)`
       return null
     }
-    case 'antecedente':
-      return p.antecedente ? null : 'escolha um antecedente'
+    case 'antecedente': {
+      if (!p.antecedente) return 'escolha um antecedente'
+      const repetidas = sobreposicaoRacaAntecedente(p)
+      const faltam = repetidas.length - trocasValidas(p).length
+      if (faltam > 0) return `escolha ${faltam} perícia${faltam > 1 ? 's' : ''} no lugar de ${repetidas.map((s) => PERICIA[s].nome).join(' e ')}`
+      return null
+    }
     case 'pericias': {
       if (!c) return 'escolha a classe antes'
       if (p.raca === 'humano' && p.pericias.raca.length < 1) return 'escolha a perícia de Habilidoso'
+      const fora = new Set([...periciasFixasRaca(p), ...(p.antecedente ? ANTECEDENTE[p.antecedente].pericias : []), ...trocasValidas(p)])
+      const repetida = [...p.pericias.raca.filter((s) => fora.has(s)), ...p.pericias.classe.filter((s) => fora.has(s) || p.pericias.raca.includes(s))]
+      if (repetida.length) return `${PERICIA[repetida[0]].nome} já vem de outra fonte: escolha outra`
       if (p.pericias.classe.length !== c.nPericias) return `escolha ${c.nPericias} perícias da classe (${p.pericias.classe.length} marcadas)`
-      const r = resumoPericias(p)
-      if (r.faltamTrocas > 0) return `troque ${r.faltamTrocas} perícia(s) repetida(s)`
       if (c.especializacao?.includes(1) && p.especializacoes.length < 2) return 'marque 2 Especializações'
       return null
     }
-    case 'treino': {
-      if (!c) return 'escolha a classe antes'
-      for (let n = 2; n <= p.nivel; n++) {
-        const r = requisitosNivel(p, n, false)
-        if (r.subclasse && !p.subclasse) return `nível ${n}: escolha ${c.subclasses.rotulo.toLowerCase()}`
-        if (r.estilo && !p.estilo) return `nível ${n}: escolha o Estilo de Combate`
-        if (r.ivh && !p.ivh.some((i) => i.nivel === n)) return `nível ${n}: defina o IVH ou talento`
-      }
-      const faltam = pacoteEntrada(p.nivel).cristais - p.cristais.length
-      if (faltam > 0) return `distribua ${faltam} Cristal(is) Sentinela`
+    case 'protocolos': {
+      const lim = limitesProtocolos(p)
+      if (!lim) return null
+      const disp = new Set(protocolosDisponiveis(p))
+      const invalido = p.protocolos.find((id) => !disp.has(id))
+      if (invalido) return `${PROTOCOLO[invalido]?.nome ?? invalido} não está na lista da classe ou passa do nível`
+      const truques = p.protocolos.filter((id) => PROTOCOLO[id].nivel === 0).length
+      const outros = p.protocolos.length - truques
+      if (truques !== lim.truques) return `escolha ${lim.truques} truques (${truques} marcados)`
+      if (outros !== lim.protocolos) return `escolha ${lim.protocolos} protocolos (${outros} marcados)`
       return null
     }
     default:
       return null
+  }
+}
+
+// ───────────────────────────── protocolos (Guia cap. 8; Manual R-8.2 e R-8.3)
+/** Lista da classe (ou do arquétipo de terço) que vale para a ficha. */
+export function listaProtocolos(p: Personagem): ListaProtocolo | null {
+  if (!p.classe || !CLASSE[p.classe].conj) return null
+  if (p.classe === 'fuzileiro') return p.subclasse === 'Soldado Tecnológico' ? 'soldado_tecnologico' : null
+  if (p.classe === 'infiltrador') return p.subclasse === 'Hacker' ? 'hacker' : null
+  return p.classe as ListaProtocolo
+}
+
+/** Quantos truques e protocolos a ficha escolhe no nível atual, e o nível máximo de protocolo (R-8.3). */
+export function limitesProtocolos(p: Personagem): { truques: number; protocolos: number; nivelMax: number; modo: 'conhecidos' | 'preparados' } | null {
+  if (!listaProtocolos(p) || !conjuraNoNivel(p)) return null
+  const d = derivar(p)
+  if (!d.conj || !d.cca) return null
+  const conj = CLASSE[p.classe!].conj!
+  const nivelMax = conj.tipo === 'pacto' ? Number(d.cca.match(/(\d)º/)?.[1] ?? 1) : d.cca.split('·').length
+  const truques = d.conj.truques ?? 0
+  if (d.conj.conhecidas != null) return { truques, protocolos: d.conj.conhecidas, nivelMax, modo: 'conhecidos' }
+  const metade = p.classe === 'guardiao'
+  return { truques, protocolos: Math.max(1, d.mod[conj.atr] + (metade ? Math.floor(p.nivel / 2) : p.nivel)), nivelMax, modo: 'preparados' }
+}
+
+/** Ids que o seletor oferece: truques e protocolos da lista até o nível máximo acessível. */
+export function protocolosDisponiveis(p: Personagem): string[] {
+  const lista = listaProtocolos(p)
+  const lim = limitesProtocolos(p)
+  if (!lista || !lim) return []
+  const niveis = LISTAS_PROTOCOLOS[lista]
+  const ids: string[] = []
+  for (let n = 0; n <= lim.nivelMax; n++) if (n > 0 || lim.truques > 0) ids.push(...(niveis[n] ?? []))
+  return [...new Set(ids)]
+}
+
+// ───────────────────────────── marcos de capítulo (Manual R-9.1 e R-9.2)
+export interface RegistroPM {
+  id: string
+  fonte: FontePM | 'ajuste'
+  pm: number
+  quando: string
+  nota?: string
+}
+/** Soma o capítulo: secundários contam até 3, segredos maiores até 2; o total nunca fica negativo. */
+export function somaPM(registro: RegistroPM[]): number {
+  const usados: Partial<Record<FontePM, number>> = {}
+  let total = 0
+  for (const r of registro) {
+    if (r.fonte === 'ajuste') { total += r.pm; continue }
+    const max = FONTES_PM[r.fonte].max
+    usados[r.fonte] = (usados[r.fonte] ?? 0) + 1
+    if (max == null || usados[r.fonte]! <= max) total += FONTES_PM[r.fonte].pm
+  }
+  return Math.max(0, total)
+}
+/** 1 nível (2 com 25 PM ou mais); o que passaria do teto do ato ou do 20º vira 1 Cristal Sentinela por personagem. */
+export function encerrarCapitulo({ nivelGrupo, ato, pm }: { nivelGrupo: number; ato: Ato; pm: number }) {
+  const ganho = pm >= PM_DOIS_NIVEIS ? 2 : 1
+  const teto = Math.min(TETO_ATO[ato] ?? 20, 20)
+  const niveis = Math.max(0, Math.min(ganho, teto - nivelGrupo))
+  return { niveis, cristais: ganho - niveis, nivelFinal: nivelGrupo + niveis }
+}
+
+// ───────────────────────────── ameaças (Manual R-10.2, R-10.5, R-11.2 e R-11.3)
+const linhaND = (nd: string) => TABELA_ND.find((l) => l.nd === String(nd).trim()) ?? null
+export const grauDoND = (nd: string): Grau | null => linhaND(nd)?.grau ?? null
+export const xpDoND = (nd: string): number | null => linhaND(nd)?.xp ?? null
+export const profDoND = (nd: string): number | null => linhaND(nd)?.prof ?? null
+/** Vacilante com 15% dos PV (arredondado para cima), só até o grau Capitão. */
+export function limiarVacilante(pv: number, grau: Grau): number | null {
+  return GRAUS.indexOf(grau) <= GRAUS.indexOf('Capitão') ? Math.ceil(pv * 0.15) : null
+}
+/** Galões da motosserra pelo grau (Escala de Ameaça); Capitão ou superior é imune. */
+export function custoMotosserra(grau: Grau): string {
+  const i = GRAUS.indexOf(grau)
+  return i <= 1 ? '1 galão' : i <= 3 ? '2 galões' : i === 4 ? '3 galões' : 'Imune'
+}
+/** Tudo o que sai do ND (e dos PV) de uma ameaça. */
+export function derivarInimigo(i: Pick<Inimigo, 'nd' | 'pv'>) {
+  const grau = grauDoND(i.nd)
+  return {
+    grau, xp: xpDoND(i.nd), prof: profDoND(i.nd),
+    vacilante: grau ? limiarVacilante(i.pv, grau) : null,
+    motosserra: grau ? custoMotosserra(grau) : '—',
+  }
+}
+/** Validação da ficha de ameaça: erros impedem salvar; avisos só lembram o Manual. */
+export function validarInimigo(i: Inimigo): { erros: string[]; avisos: string[] } {
+  const erros: string[] = []
+  const avisos: string[] = []
+  const d = derivarInimigo(i)
+  if (!i.nome.trim()) erros.push('Dê um nome à ameaça.')
+  if (!d.grau) erros.push(`ND ${i.nd} não existe na tabela (0 a 30).`)
+  else if (i.grau !== d.grau) erros.push(`Grau ${i.grau} não corresponde ao ND ${i.nd} (${d.grau}).`)
+  if (!(i.pv > 0)) erros.push('PV precisa ser maior que 0.')
+  if (!(i.ca > 0)) erros.push('CA precisa ser maior que 0.')
+  for (const a of ATRS) {
+    const v = i.atributos[a]
+    if (!(v >= 1 && v <= 30)) erros.push(`${a} ${v} fora de 1–30.`)
+  }
+  if (d.grau && GRAUS.indexOf(d.grau) >= GRAUS.indexOf('Médio') && !i.pontoFraco.alvo && !/Bruto/.test(i.papel)) avisos.push('Do grau Médio para cima, o Manual pede um Ponto Fraco (exceto Brutos simples).')
+  const linha = linhaND(i.nd)
+  if (linha && (i.pv < linha.pv[0] * 0.5 || i.pv > linha.pv[1] * 1.5)) avisos.push(`PV ${i.pv} longe da faixa do ND ${i.nd} (${linha.pv[0]}–${linha.pv[1]}).`)
+  return { erros, avisos }
+}
+/** Ficha nova de ameaça (ND 1/4), com os derivados já certos. */
+export function inimigoVazio(): Inimigo {
+  return {
+    id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: '', original: '', faccao: 'Infernal', tipo: 'Corruptor (demônio)',
+    tamanho: 'Médio', papel: 'Forragem', grau: 'Extra-baixo', nd: '1/4', xp: 50, prof: 2, ca: 13, caFonte: '', pv: 0, pvDados: '',
+    deslocamento: '9 m', vacilante: '', motosserra: '1 galão', sentidos: '', atributos: { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 },
+    tr: '', pericias: '', resistencias: '', imunidades: '', vulnerabilidades: '', imuneCondicoes: '', idiomas: '',
+    tracos: [], acoes: [], reacoes: [], acoesChefe: [], fases: [], pontoFraco: { alvo: '', armaIdeal: '', efeito: '' },
+    espolio: '', nota: '', lore: '', taticas: '', img: null, modelo: null, revelado: { ficha: false, lore: false, taticas: false, pontoFraco: false },
   }
 }
 

@@ -2,9 +2,9 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ATRS, CLASSE, ESTILOS, MUNICAO, NOME_ATR, TIPOS_MUN, type Atr } from '@/rules/dados'
-import { derivar, requisitosNivel, resumoPericias, subirNivel, type EscolhaCristal, type Mudanca } from '@/rules/motor'
+import { derivar, podeRolar, requisitosNivel, resumoPericias, rolarDadoDeVida, sinal, subirNivel, type EscolhaCristal, type Mudanca } from '@/rules/motor'
 import { PERICIA } from '@/rules/dados'
-import { combatente, niveisPendentes, salvarCombatente, avisar } from '@/store'
+import { combatente, niveisPendentes, salvarCombatente, avisar, store } from '@/store'
 import Termo from '@/components/Termo.vue'
 import NaoEncontrado from './NaoEncontrado.vue'
 
@@ -25,8 +25,26 @@ const OPC = [
   ...TIPOS_MUN.filter((t) => t !== 'argent').map((t) => ({ v: `bandoleira:${t}`, t: `Bandoleira · ${MUNICAO[t].nome}` })),
 ]
 const proficientes = computed(() => [...resumoPericias(p.value!).todas].filter((s) => !p.value!.especializacoes.includes(s)))
+// PV rolado (D&D 5e): Dado de Vida + CON a cada nível, com rerolagem até o limite do Mestre
+const rolaPv = computed(() => p.value!.pvMetodo === 'rolar')
+const rolagemPv = computed(() => [...p.value!.rolagensLog].reverse().find((r) => r.tipo === 'pv' && r.nivel === prox.value)?.valores[0] ?? null)
+const podeRolarPv = computed(() => podeRolar(p.value!, 'pv', store.campanha.limiteRerolagens, prox.value))
+function rolarPv() {
+  if (rolarDadoDeVida(p.value!, prox.value, store.campanha.limiteRerolagens) == null) avisar('Limite de rerolagens do Mestre alcançado.', true)
+}
+const ganhoPv = computed(() => (rolaPv.value && rolagemPv.value != null ? Math.max(1, rolagemPv.value + d.value.mod.CON) : Math.max(1, classe.value.dv / 2 + 1 + d.value.mod.CON)))
+// Cristais do teto do ato (R-9.2)
+const cristalPendente = ref('' as EscolhaCristal | '')
+function receberCristal() {
+  if (!cristalPendente.value || !p.value!.cristaisPendentes) return
+  p.value!.cristais.push({ nivel: p.value!.nivel, escolha: cristalPendente.value })
+  p.value!.cristaisPendentes--
+  cristalPendente.value = ''
+  avisar('Cristal Sentinela instalado.')
+}
 const falta = computed(() => {
   const r = req.value
+  if (rolaPv.value && rolagemPv.value == null) return `role o Dado de Vida (d${classe.value.dv})`
   if (r.subclasse && !e.subclasse) return `escolha ${classe.value.subclasses.rotulo.toLowerCase()}`
   if (r.estilo && !e.estilo) return 'escolha o Estilo de Combate'
   if (r.ivh && !e.modo) return 'defina o IVH ou talento'
@@ -50,6 +68,7 @@ function subir() {
     subclasse: r.subclasse ? e.subclasse : undefined,
     estilo: r.estilo ? e.estilo : undefined,
     especializacoes: r.especializacoes ? [...e.esp] : undefined,
+    pvRolagem: rolaPv.value ? rolagemPv.value ?? undefined : undefined,
   })
   salvarCombatente(res.p)
   feito.value.push({ nivel: res.p.nivel, mudancas: res.mudancas })
@@ -84,9 +103,24 @@ function subir() {
         <p v-for="m in f.mudancas" :key="m.rotulo" style="font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px"><span class="eb" style="min-width: 150px">{{ m.rotulo }}</span><span v-if="m.antes" class="mono mut">{{ m.antes }}</span><span v-if="m.antes" class="c-ouro">→</span><span class="mono">{{ m.depois }}</span></p>
       </section>
 
+      <section v-if="p.cristaisPendentes" class="pn poco e-ouro" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px" aria-label="Cristais pendentes">
+        <b class="hc c-ouro" style="font-size: 20px">Teto do ato · {{ p.cristaisPendentes }} Cristal(is) Sentinela a receber</b>
+        <p style="font-size: 16px">O capítulo passou do teto de nível do ato: o nível que sobrou virou um Cristal Sentinela.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+          <div class="fld" style="flex: 1 1 240px"><label for="icp"><Termo id="cristal">Cristal Sentinela</Termo></label><select id="icp" v-model="cristalPendente" class="inp"><option value="" disabled>Escolha</option><option v-for="o in OPC" :key="o.v" :value="o.v">{{ o.t }}</option></select></div>
+          <button class="btn btn-s" :disabled="!cristalPendente" @click="receberCristal">Receber Cristal</button>
+        </div>
+      </section>
+
       <section v-if="pend" class="pn metal e-sangue" style="--cut: 20px; padding: 22px; display: flex; flex-direction: column; gap: 16px" aria-label="Próximo nível">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline"><h2 class="hc" style="font-size: 28px">Subir ao nível {{ prox }}</h2><span class="mono mut" style="font-size: 14px">PV {{ d.pvMax }} → {{ d.pvMax + Math.max(1, classe.dv / 2 + 1 + d.mod.CON) }} · PEP {{ d.pepMax }} → {{ d.pepMax + 2 + (p.classe === 'guardiao' ? 1 : 0) }}</span></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline"><h2 class="hc" style="font-size: 28px">Subir ao nível {{ prox }}</h2><span class="mono mut" style="font-size: 14px">PV {{ d.pvMax }} → {{ d.pvMax + ganhoPv }} · PEP {{ d.pepMax }} → {{ d.pepMax + 2 + (p.classe === 'guardiao' ? 1 : 0) }}</span></div>
         <p style="font-size: 17px"><b class="eb">Características </b>{{ req.caracteristicas }}</p>
+        <div v-if="rolaPv" class="pn poco" style="padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <span class="eb">Dado de Vida</span>
+          <button class="btn btn-s btn-sm" :disabled="!podeRolarPv" @click="rolarPv">{{ rolagemPv == null ? `Rolar d${classe.dv}` : 'Rolar novamente' }}</button>
+          <span v-if="rolagemPv != null" class="mono" style="font-size: 18px; font-weight: 700">{{ rolagemPv }} {{ sinal(d.mod.CON) }} = +{{ ganhoPv }} PV</span>
+          <span class="mut" style="font-size: 14px">{{ store.campanha.limiteRerolagens == null ? 'Rerolagens sem limite.' : `Até ${store.campanha.limiteRerolagens} rerolagem(ns) por nível.` }} Mínimo de 1 PV.</span>
+        </div>
 
         <div v-if="req.subclasse" class="fld"><label for="isub">{{ classe.subclasses.rotulo }}</label><select id="isub" v-model="e.subclasse" class="inp"><option value="" disabled>Escolha</option><option v-for="s in classe.subclasses.opcoes" :key="s">{{ s }}</option></select></div>
         <div v-if="req.estilo" class="fld"><label for="iest">Estilo de Combate</label><select id="iest" v-model="e.estilo" class="inp"><option value="" disabled>Escolha</option><option v-for="(s, k) in ESTILOS" :key="k" :value="k">{{ s.nome }} · {{ s.texto }}</option></select></div>
