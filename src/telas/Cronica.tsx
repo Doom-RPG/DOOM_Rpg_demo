@@ -9,6 +9,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { PM_DOIS_NIVEIS, TETO_ATO } from '@/rules/dados'
 import { derivar, sinal } from '@/rules/motor'
 import { pmAtual, store } from '@/store'
+import BannerAoVivo from '@/components/BannerAoVivo'
 
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
 const STATUS = { selado: 'selado', em_curso: 'atual', concluido: 'concluído' }
@@ -41,22 +42,18 @@ export default function Cronica() {
   return (
     <div className="pa pg">
       <div className="atmo" />
-      {!!c.aoVivo && <div className="z" style={{ background: "linear-gradient(90deg, #2A0A08, #160E0C 60%)", borderBottom: "1px solid var(--uac)" }}>
-        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 24px", minHeight: 64, paddingTop: 10, paddingBottom: 10 }}>
-          <span className="live">Ao vivo · Transmissão ativa</span>
-          <ol aria-label="Transmissão" style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", flex: 1, minWidth: 240 }}>
-            {(c.feed.slice(0, 4)).map((f) => (
-              <li key={f.id} className="mono" style={{ fontSize: 15 }}>
-                <span className="mut">{hora(f.quando)}</span>
-                {" "}
-                {f.texto}
-              </li>
-            ))}
-            {!c.feed.length && <li className="mono mut" style={{ fontSize: 15 }}>Nenhuma cena transmitida ainda.</li>}
-          </ol>
-          <span className="mut" style={{ fontSize: 15 }}>Atraso de uma cena</span>
-        </div>
-      </div>}
+      {!!c.aoVivo && <BannerAoVivo acao={<span className="mut" style={{ fontSize: 15 }}>Atraso de uma cena</span>}>
+        <ol aria-label="Transmissão" style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", flex: 1, minWidth: 240 }}>
+          {(c.feed.slice(0, 4)).map((f) => (
+            <li key={f.id} className="mono" style={{ fontSize: 15 }}>
+              <span className="mut">{hora(f.quando)}</span>
+              {" "}
+              {f.texto}
+            </li>
+          ))}
+          {!c.feed.length && <li className="mono mut" style={{ fontSize: 15 }}>Nenhuma cena transmitida ainda.</li>}
+        </ol>
+      </BannerAoVivo>}
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 44, display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -187,7 +184,7 @@ export default function Cronica() {
               <path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01" />
             </svg>
             <b className="hc" style={{ fontSize: 24 }}>Nenhum capítulo em curso.</b>
-            <span style={{ fontSize: 16, color: "#D9CDB8" }}>
+            <span style={{ fontSize: 16, color: "var(--osso-2)" }}>
               {mestre ? 'Marque um capítulo como “Em curso” no Livro para ele aparecer aqui.' : 'Quando o Mestre abrir o capítulo, ele aparece aqui.'}
             </span>
             {mestre ? <a href="/livro" className="btn btn-s">Abrir o Livro</a> : <ImportarCampanha />}
@@ -229,7 +226,7 @@ export default function Cronica() {
               <div className="hr" />
               <span className="eb">Prisão</span>
               {(c.prisao).map((x) => (
-                <div key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px", background: "#0C0A09", border: "1px solid var(--sangue)" }}>
+                <div className="caixa caixa-sangue" key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 12px" }}>
                   <span>
                     <b style={{ fontSize: 17 }}>{x.nome}</b>
                     <span className="mut" style={{ display: "block", fontSize: 14 }}>{x.infracao}</span>

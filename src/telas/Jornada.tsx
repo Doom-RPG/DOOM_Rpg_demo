@@ -171,7 +171,7 @@ export default function Jornada() {
     if (j === 0) return `${b} · sem ajuste`
     return `${f} = ${b} ${j > 0 ? '+' : '−'} ${Math.abs(j)} (raça)` + (b + j > 17 ? ' · limite 17' : '')
   }
-  const corCalc = (a: Atr) => (p.atributosBase[a] == null ? '#A89D92' : (adj[a] ?? 0) > 0 ? '#7FD6FF' : (adj[a] ?? 0) < 0 ? '#FF6A5C' : '#A89D92')
+  const corCalc = (a: Atr) => (p.atributosBase[a] == null ? 'var(--cinza)' : (adj[a] ?? 0) > 0 ? '#7FD6FF' : (adj[a] ?? 0) < 0 ? 'var(--alerta)' : 'var(--cinza)')
   function sugerir() {
     const ord = [...valores].sort((x, y) => y - x)
     const s = CLASSE[p.classe!]?.sugestao ?? ATRS
@@ -313,7 +313,7 @@ export default function Jornada() {
                 {atual.nome}
               </span>
               <h1 className="hc" style={{ fontSize: "clamp(30px, 5vw, 46px)" }}>{TITULOS[atual.id][0]}</h1>
-              <p style={{ fontSize: 18, color: "#D9CDB8" }}>{TITULOS[atual.id][1]}</p>
+              <p style={{ fontSize: 18, color: "var(--osso-2)" }}>{TITULOS[atual.id][1]}</p>
             </div>
             {(atual.id === 'raca') ? <>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(190px, 100%), 1fr))", gap: 18, padding: 8 }}>
@@ -378,9 +378,9 @@ export default function Jornada() {
                 {!!(p.raca === 'demonio') && <>
                   <div className="hr" />
                   <span className="eb">Linhagem</span>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                    <button aria-pressed={p.racaOpcoes.linhagem === 'imp'} onClick={() => { p.racaOpcoes.linhagem = 'imp' }} className="btn btn-s" style={sx(p.racaOpcoes.linhagem === 'imp' ? 'color: var(--brasa)' : '')}>Imp · DES +2</button>
-                    <button aria-pressed={p.racaOpcoes.linhagem === 'cavaleiro'} onClick={() => { p.racaOpcoes.linhagem = 'cavaleiro' }} className="btn btn-s" style={sx(p.racaOpcoes.linhagem === 'cavaleiro' ? 'color: var(--brasa)' : '')}>Cavaleiro Infernal · FOR +2</button>
+                  <div role="radiogroup" aria-label="Linhagem" className="seg">
+                    <button type="button" role="radio" aria-checked={p.racaOpcoes.linhagem === 'imp'} onClick={() => { p.racaOpcoes.linhagem = 'imp' }}>Imp · DES +2</button>
+                    <button type="button" role="radio" aria-checked={p.racaOpcoes.linhagem === 'cavaleiro'} onClick={() => { p.racaOpcoes.linhagem = 'cavaleiro' }}>Cavaleiro Infernal · FOR +2</button>
                   </div>
                   <span className="mut" style={{ fontSize: 15 }}>
                     Imp: Bola de Fogo Infernal, escalada e Acrobacia. Cavaleiro: Salto Esmagador, Pele Couraçada e Atletismo.
@@ -442,10 +442,10 @@ export default function Jornada() {
                     {raca.nome}
                   </span>
                   <h2 className="dsp" style={{ fontSize: "clamp(36px, 6vw, 56px)" }}>{ORIGEM[raca.origem].nome}</h2>
-                  <p className="lore" style={{ fontSize: 16, color: "#E6DAC6" }}>{ORIGEM[raca.origem].texto[0]}</p>
+                  <p className="lore" style={{ fontSize: 16, color: "var(--osso-2)" }}>{ORIGEM[raca.origem].texto[0]}</p>
                 </div>
               </div>
-              <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>{ORIGEM[raca.origem].perguntas}</p>
+              <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>{ORIGEM[raca.origem].perguntas}</p>
               <div className="fld">
                 <label htmlFor="h1">Onde estava quando o Inferno chegou</label>
                 <textarea id="h1" value={p.historia.onde ?? ''} onChange={(ev) => (p.historia.onde = ev.target.value as never)} maxLength={240} className="inp" />
@@ -466,7 +466,7 @@ export default function Jornada() {
                     <span style={{ position: "relative", display: "block", aspectRatio: "850 / 380", overflow: "hidden", flex: "none" }}><Arte src={c.imgArte} alt="" /></span>
                     <span style={{ padding: "12px 16px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
                       <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={p.classe === c.id ? '#E25822' : 'currentColor'} strokeWidth="2" aria-hidden="true" style={{ flex: "none" }}><path d={c.icone} /></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true" style={{ flex: "none", stroke: p.classe === c.id ? 'var(--brasa)' : 'currentColor' }}><path d={c.icone} /></svg>
                         <b className="hc" style={{ fontSize: 19 }}>{c.nome}</b>
                       </span>
                       <span className="mut" style={{ fontSize: 15 }}>{c.frase}</span>
@@ -544,9 +544,9 @@ export default function Jornada() {
                     {METODO_MAI}
                   </span>
                   <span className="mut" style={{ fontSize: 15 }}>travado pelo Mestre</span>
-                </> : <div role="radiogroup" aria-label="Método de atributos" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                </> : <div role="radiogroup" aria-label="Método de atributos" className="seg">
                   {(METODOS_JOGADOR).map((m) => (
-                    <button key={m} type="button" role="radio" aria-checked={p.metodo === m} onClick={() => { escolherMetodo(m) }} style={sx({ minHeight: '44px', padding: '0 14px', border: `1px solid ${p.metodo === m ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: p.metodo === m ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', cursor: 'pointer' })}>{METODOS[m]}</button>
+                    <button key={m} type="button" role="radio" aria-checked={p.metodo === m} onClick={() => { escolherMetodo(m) }}>{METODOS[m]}</button>
                   ))}
                 </div>}
                 <span style={{ flex: 1 }} />
@@ -594,7 +594,7 @@ export default function Jornada() {
                 {!!(p.metodo === 'rolagem') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                     {!p.valoresRolados ? <button onClick={rolarLivre} className="btn btn-p">Rolar 4d6 × 6</button> : <button disabled={!podeRolar(p, 'atributos', limite)} onClick={rolarLivre} className="btn btn-s">Rolar novamente</button>}
-                    <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>4d6 por atributo; o menor dado sai.</span>
+                    <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>4d6 por atributo; o menor dado sai.</span>
                     <span className="mono mut" style={{ fontSize: 14 }}>
                       {restantes == null ? 'rerolagens sem limite' : `${restantes} rerolagens restantes`}
                     </span>
@@ -625,7 +625,7 @@ export default function Jornada() {
                 </div>}
                 {!!(p.metodo === 'rolagem_balanceada') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
                   <button disabled={!!p.valoresRolados} onClick={rolarBalanceada} className="btn btn-p">Rolar 4d6 × 6</button>
-                  <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>Rolagem balanceada: até três conjuntos.</span>
+                  <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>Rolagem balanceada: até três conjuntos.</span>
                   <div style={{ flex: "1 1 100%", display: "flex", flexDirection: "column", gap: 4 }}>
                     {(l.logRolagem).map((l) => (
                       <span key={l} className="mono mut" style={{ fontSize: 14 }}>{l}</span>
@@ -644,7 +644,7 @@ export default function Jornada() {
                       <button key={i} aria-pressed={l.picked === i} aria-label={'Valor ' + v} onClick={() => { pegar(i) }} className={cx("val", usados[i] ? 'used' : l.picked === i ? 'pick' : '')}>{v}</button>
                     ))}
                   </div>
-                  {!!(p.metodo === 'padrao') && <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>Seis valores. Seis chances de sobreviver.</p>}
+                  {!!(p.metodo === 'padrao') && <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>Seis valores. Seis chances de sobreviver.</p>}
                 </div>}
                 {!!valores.length && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 12 }}>
                   {(ATRS).map((a) => (
@@ -671,9 +671,9 @@ export default function Jornada() {
               </p>}
               <div className="pn poco" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
                 <span className="eb">Pontos de Vida</span>
-                <div role="radiogroup" aria-label="Pontos de Vida" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                <div role="radiogroup" aria-label="Pontos de Vida" className="seg">
                   {(([['media', 'Média fixa'], ['rolar', 'Rolar Dado de Vida']] as const)).map(([m, t]) => (
-                    <button key={m} type="button" role="radio" aria-checked={p.pvMetodo === m} onClick={() => { p.pvMetodo = m }} style={sx({ minHeight: '44px', padding: '0 14px', border: `1px solid ${p.pvMetodo === m ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: p.pvMetodo === m ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', cursor: 'pointer' })}>{t}</button>
+                    <button key={m} type="button" role="radio" aria-checked={p.pvMetodo === m} onClick={() => { p.pvMetodo = m }}>{t}</button>
                   ))}
                 </div>
                 <span style={{ fontSize: 15 }}>

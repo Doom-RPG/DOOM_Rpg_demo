@@ -10,6 +10,7 @@ import { cx, sx } from '@/lib/cx'
 import { capitulosDoAto, criarAto, criarCapitulo, editarAto, moverAto, removerAto, rotaCapitulo } from '@/lib/livro'
 import { useVivo } from '@/lib/vivo'
 import { store } from '@/store'
+import BannerAoVivo from '@/components/BannerAoVivo'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
@@ -34,29 +35,25 @@ export default function Livro() {
   return (
     <div className="pa pg">
       <div className="atmo" />
-      {!!store.campanha.aoVivo && <div className="z" style={{ background: "linear-gradient(90deg, #2A0A08, #160E0C 60%)", borderBottom: "1px solid var(--uac)" }}>
-        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 24px", minHeight: 64, paddingTop: 10, paddingBottom: 10 }}>
-          <span className="live">Ao vivo · Transmissão ativa</span>
-          <span className="mono" style={{ fontSize: 15, flex: 1, minWidth: 240 }}>
-            {store.campanha.feed.length ? <>
-              {vf(store.campanha.feed.slice(0, 2), (f, i) => (
-                <Fragment key={f.id}>
-                  <span className="mut">
-                    {i ? ' · ' : ''}
-                    {new Date(f.quando).toTimeString().slice(0, 5)}
-                  </span>
-                  {" "}
-                  {f.texto}
-                </Fragment>
-              ))}
-            </> : <span className="mut">Nenhuma cena transmitida ainda.</span>}
-          </span>
-          <a href="/cronica" className="btn btn-s btn-sm">Acompanhar</a>
-        </div>
-      </div>}
+      {!!store.campanha.aoVivo && <BannerAoVivo acao={<a href="/cronica" className="btn btn-s btn-sm">Acompanhar</a>}>
+        <span className="mono" style={{ fontSize: 15, flex: 1, minWidth: 240 }}>
+          {store.campanha.feed.length ? <>
+            {vf(store.campanha.feed.slice(0, 2), (f, i) => (
+              <Fragment key={f.id}>
+                <span className="mut">
+                  {i ? ' · ' : ''}
+                  {new Date(f.quando).toTimeString().slice(0, 5)}
+                </span>
+                {" "}
+                {f.texto}
+              </Fragment>
+            ))}
+          </> : <span className="mut">Nenhuma cena transmitida ainda.</span>}
+        </span>
+      </BannerAoVivo>}
       <main className="wrap z" style={{ paddingTop: 24, paddingBottom: 44, display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
         <section aria-label="O Livro da campanha" style={{ flex: "1 1 320px", maxWidth: 380, display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="mira m-ouro" style={{ '--ml': "24px", position: "relative", aspectRatio: "3 / 4", overflow: "hidden", background: "#0C0A09" }}>
+          <div className="mira m-ouro" style={{ '--ml': "24px", position: "relative", aspectRatio: "3 / 4", overflow: "hidden", background: "var(--poco-2)" }}>
             <Arte src="/img/argent-dnur.jpg" alt="Capa: fortaleza de Argent D'Nur" pos="35% 50%" w={1600} h={900} eager />
             <div className="fade-b" style={{ background: "linear-gradient(180deg, rgba(14,12,11,.55), rgba(14,12,11,.1) 30%, rgba(14,12,11,.95) 85%)" }} />
             <div style={{ position: "absolute", left: 24, right: 24, top: 26, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center" }}>
@@ -64,7 +61,7 @@ export default function Livro() {
               <div className="orn" style={{ width: "100%" }}><i /></div>
             </div>
             <div style={{ position: "absolute", left: 24, right: 24, bottom: 26, textAlign: "center", display: "flex", flexDirection: "column", gap: 8 }}>
-              <h1 className="dsp" style={{ fontSize: "clamp(36px, 5vw, 50px)" }}>O Livro da Campanha</h1>
+              <h1 className="dsp dsp-sub">O Livro da Campanha</h1>
               <p className="lore" style={{ fontSize: 16, fontStyle: "italic" }}>A guerra, contada por quem sobreviveu a ela.</p>
             </div>
           </div>

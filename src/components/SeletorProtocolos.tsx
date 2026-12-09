@@ -67,10 +67,10 @@ export default function SeletorProtocolos({ p }: { p: Personagem }) {
               <div key={x.id} style={{ display: 'flex', gap: 4, alignItems: 'stretch' }}>
                 {!todo || disp.includes(x) ? (
                   <button type="button" className={'chip' + (marcados.has(x.id) ? ' ouro' : '')} data-protocolo={x.id} aria-pressed={marcados.has(x.id)} disabled={!podeMarcar(x)} aria-disabled={!podeMarcar(x)} style={{ ...nomeChip, cursor: 'pointer', textAlign: 'left' }} onClick={() => alternar(x)}>
-                    <span>{x.nome}</span><span className="mut" style={{ fontSize: 13 }}>{x.tipo}</span>
+                    <span>{x.nome}</span><span className="mut" style={{ fontSize: 14 }}>{x.tipo}</span>
                   </button>
                 ) : (
-                  <span className="chip" style={nomeChip}><span>{x.nome}</span><span className="mut" style={{ fontSize: 13 }}>{x.tipo}</span></span>
+                  <span className="chip" style={nomeChip}><span>{x.nome}</span><span className="mut" style={{ fontSize: 14 }}>{x.tipo}</span></span>
                 )}
                 <button type="button" className="btn btn-g btn-sm" style={{ minHeight: 44 }} onClick={() => setFoco(x)}>Ver<span className="vh">{' ' + x.nome}</span></button>
               </div>

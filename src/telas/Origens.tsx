@@ -20,7 +20,7 @@ export default function Origens() {
             <div style={{ position: 'relative', padding: 'clamp(20px, 4vw, 34px)', display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 }}>
               <span className="eb">{o.frase}</span>
               <h2 className="dsp" style={{ fontSize: 'clamp(40px, 6vw, 64px)' }}>{o.nome}</h2>
-              {o.texto.map((t) => <p key={t} className="lore" style={{ fontSize: 17, color: '#E6DAC6' }}>{t}</p>)}
+              {o.texto.map((t) => <p key={t} className="lore" style={{ fontSize: 17, color: 'var(--osso-2)' }}>{t}</p>)}
               <p className="lore" style={{ fontSize: 16, fontStyle: 'italic' }}><b className="eb" style={{ display: 'block' }}>Para a sua história</b>{o.perguntas}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <span className="eb">Quem começa aqui</span>

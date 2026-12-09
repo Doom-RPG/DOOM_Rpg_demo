@@ -61,8 +61,8 @@ export default function Terminal() {
                   {c.capitulo}
                 </span>
               </div>
-              <h1 className={cx("dsp", { mut: !c.titulo })} style={{ fontSize: "clamp(42px, 6vw, 76px)", maxWidth: "8em" }}>{c.titulo || 'A guerra ainda não começou'}</h1>
-              <p className="lore" style={{ fontSize: 18, maxWidth: 520, color: "#D9CDB8" }}>{c.resumo || 'O Mestre abre o primeiro capítulo quando a mesa estiver pronta.'}</p>
+              <h1 className={cx("dsp dsp-hero", { mut: !c.titulo })} style={{ maxWidth: "8em" }}>{c.titulo || 'A guerra ainda não começou'}</h1>
+              <p className="lore" style={{ fontSize: 18, maxWidth: 520, color: "var(--osso-2)" }}>{c.resumo || 'O Mestre abre o primeiro capítulo quando a mesa estiver pronta.'}</p>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24, marginTop: 6 }}>
                 <div>
                   <div className="eb">Nível do grupo</div>
@@ -121,7 +121,7 @@ export default function Terminal() {
             </div>
             {!!c.aviso && <>
               <div className="hr" />
-              <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>
+              <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>
                 “
                 {c.aviso}
                 ”
@@ -144,7 +144,7 @@ export default function Terminal() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <span className="mono c-brasa" style={{ fontSize: 14 }}>P-01</span>
                   <h3 className="dsp" style={{ fontSize: 44 }}>Recrutamento</h3>
-                  <p style={{ fontSize: 18, color: "#E2D6C2" }}>Forje um novo combatente.</p>
+                  <p style={{ fontSize: 18, color: "var(--osso-2)" }}>Forje um novo combatente.</p>
                 </div>
                 <span className="btn btn-p">
                   Entrar
@@ -165,7 +165,7 @@ export default function Terminal() {
               <div style={{ position: "relative", padding: 22, display: "flex", flexDirection: "column", gap: 6 }}>
                 <span className="mono mut" style={{ fontSize: 14 }}>P-02</span>
                 <h3 className="hc" style={{ fontSize: 32 }}>Livro</h3>
-                <p style={{ fontSize: 17, color: "#E2D6C2" }}>A guerra, contada.</p>
+                <p style={{ fontSize: 17, color: "var(--osso-2)" }}>A guerra, contada.</p>
               </div>
             </div>
           </a>
@@ -178,7 +178,7 @@ export default function Terminal() {
               <div style={{ position: "relative", padding: 22, display: "flex", flexDirection: "column", gap: 6 }}>
                 <span className="mono mut" style={{ fontSize: 14 }}>P-03</span>
                 <h3 className="hc" style={{ fontSize: 32 }}>Codex</h3>
-                <p style={{ fontSize: 17, color: "#E2D6C2" }}>Conheça o que você vai matar.</p>
+                <p style={{ fontSize: 17, color: "var(--osso-2)" }}>Conheça o que você vai matar.</p>
               </div>
             </div>
           </a>
@@ -191,7 +191,7 @@ export default function Terminal() {
               <div style={{ position: "relative", padding: 22, display: "flex", flexDirection: "column", gap: 6 }}>
                 <span className="mono mut" style={{ fontSize: 14 }}>P-04</span>
                 <h3 className="hc" style={{ fontSize: 32 }}>Crônica</h3>
-                <p style={{ fontSize: 17, color: "#E2D6C2" }}>Onde a guerra está agora.</p>
+                <p style={{ fontSize: 17, color: "var(--osso-2)" }}>Onde a guerra está agora.</p>
               </div>
             </div>
           </a>
@@ -204,7 +204,7 @@ export default function Terminal() {
               <div style={{ position: "relative", padding: 22, display: "flex", flexDirection: "column", gap: 6 }}>
                 <span className="mono mut" style={{ fontSize: 14 }}>P-05</span>
                 <h3 className="hc" style={{ fontSize: 32 }}>Arquivos</h3>
-                <p style={{ fontSize: 17, color: "#E2D6C2" }}>Conhecimento é munição.</p>
+                <p style={{ fontSize: 17, color: "var(--osso-2)" }}>Conhecimento é munição.</p>
               </div>
             </div>
           </a>

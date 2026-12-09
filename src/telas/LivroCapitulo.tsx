@@ -145,9 +145,9 @@ export default function LivroCapitulo() {
             </details>
             <div className="hr" />
             <span className="eb">Leitura</span>
-            <div role="group" aria-label="Modo de leitura" style={{ display: "flex", gap: 6 }}>
+            <div role="group" aria-label="Modo de leitura" className="seg seg-w">
               {((['Pergaminho', 'Terminal'] as const)).map((m) => (
-                <button key={m} aria-pressed={l.modo === m} onClick={() => { l.modo = m }} className="btn btn-sm" style={sx({ flex: 1, padding: '0 8px', background: l.modo === m ? '#B3201B' : '#2A2523', color: '#E8DCC8' })}>{m}</button>
+                <button key={m} type="button" aria-pressed={l.modo === m} onClick={() => { l.modo = m }}>{m}</button>
               ))}
             </div>
             <div role="group" aria-label="Tamanho do texto" style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -247,7 +247,7 @@ export default function LivroCapitulo() {
                   {" · "}
                   {STATUS[c.status].toLowerCase()}
                 </span>
-                <h1 className="dsp" style={{ fontSize: "clamp(36px, 6vw, 64px)" }}>{c.titulo || 'Sem título'}</h1>
+                <h1 className="dsp dsp-hero">{c.titulo || 'Sem título'}</h1>
                 {!!c.local && <span className="mono" style={sx({ fontSize: '14px', color: cores.mut })}>{c.local.toUpperCase()}</span>}
               </div>
               {!!c.capa && <figure style={{ margin: "0", position: "relative", height: "clamp(200px, 32vw, 320px)", overflow: "hidden" }}><ImagemMidia id={c.capa} alt={`Capa do capítulo ${c.numero}`} /></figure>}

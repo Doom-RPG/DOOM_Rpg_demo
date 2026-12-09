@@ -20,7 +20,7 @@ import NaoEncontrado from '@/telas/NaoEncontrado'
 const ABAS = [['combate', 'Combate'], ['pericias', 'Perícias'], ['arsenal', 'Arsenal'], ['protocolos', 'Protocolos'], ['equip', 'Equipamento'], ['honra', 'Honra e Base'], ['historia', 'História']]
 const hora = () => new Date().toTimeString().slice(0, 5)
 const limitar = (v: number, max: number) => Math.max(0, Math.min(max, v))
-const pips = (v: number, max: number) => Array.from({ length: 10 }, (_, i) => (i < Math.round((v / max) * 10) ? '#C9962A' : '#2A2523'))
+const pips = (v: number, max: number) => Array.from({ length: 10 }, (_, i) => (i < Math.round((v / max) * 10) ? 'var(--ouro)' : 'var(--metal)'))
 const quando = (q: string) => (/^\d{4}-/.test(q) ? new Date(q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : q)
 
 export default function Ficha() {
@@ -146,7 +146,7 @@ export default function Ficha() {
           </div>
         </div>
         {!!pend && <div role="status" className="pn e-ouro no-print" style={{ '--fill': "linear-gradient(90deg, #2A1F0B, #171312 60%)", padding: "14px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
-          <span className="live" style={{ color: "#EBC25E" }}>
+          <span className="live" style={{ color: "var(--ouro-hi)" }}>
             Interlúdio disponível: +
             {pend}
             {" "}
@@ -165,7 +165,7 @@ export default function Ficha() {
               </span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <h1 className="dsp" style={{ fontSize: "clamp(34px, 5vw, 46px)" }}>{p.nome}</h1>
+              <h1 className="dsp dsp-sub">{p.nome}</h1>
               <p style={{ fontSize: 17 }}>{d.rotulo}</p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <span className="chip">
@@ -188,7 +188,7 @@ export default function Ficha() {
                   {d.honra.faixa.toUpperCase()}
                 </span>
               </div>
-              <div role="img" aria-label={`Barra de Honra de −8 a +8, valor ${sinal(p.honra)}`} style={{ position: "relative", height: 18, background: "linear-gradient(90deg, #5A0C0A 0%, #2A2523 40%, #2A2523 60%, #6E5216 100%)", border: "1px solid var(--linha2)" }}>
+              <div role="img" aria-label={`Barra de Honra de −8 a +8, valor ${sinal(p.honra)}`} style={{ position: "relative", height: 18, background: "linear-gradient(90deg, #5A0C0A 0%, var(--metal) 40%, var(--metal) 60%, #6E5216 100%)", border: "1px solid var(--linha2)" }}>
                 <span style={sx({ position: "absolute", top: -5, bottom: -5, width: 4, marginLeft: -2, background: "var(--osso)", boxShadow: "0 0 8px var(--ouro)" }, { left: d.honra.pct + '%' })} />
                 <span style={{ position: "absolute", left: "50%", top: "0", bottom: "0", width: 1, background: "rgba(232,220,200,.4)" }} />
               </div>
@@ -255,7 +255,7 @@ export default function Ficha() {
                   <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style={{ flex: "none" }}>
                     <path d="M32 3 57 17v30L32 61 7 47V17Z" fill="#1E1B1A" stroke="#E8DCC8" strokeWidth="2" />
                     <path d="M32 3 20 26h24ZM20 26 7 17M44 26l13-9M20 26l-9 21M44 26l9 21M20 26l12 22 12-22M32 48v13" fill="none" stroke="rgba(232,220,200,.35)" strokeWidth="1.5" />
-                    <text x="32" y="40" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="17" fontWeight="700" fill={l.ult?.d20 === 20 ? '#E8B954' : l.ult?.d20 === 1 ? '#FF6A5C' : '#E8DCC8'}>{l.ult?.d20 ?? '—'}</text>
+                    <text x="32" y="40" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="17" fontWeight="700" style={{ fill: l.ult?.d20 === 20 ? '#E8B954' : l.ult?.d20 === 1 ? 'var(--alerta)' : 'var(--osso)' }}>{l.ult?.d20 ?? '—'}</text>
                   </svg>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <span className="eb">
@@ -661,7 +661,7 @@ export default function Ficha() {
                 <b style={{ fontSize: 16, letterSpacing: ".1em", textTransform: "uppercase" }}><Termo id="motosserra">Galões</Termo></b>
                 <span style={{ display: "flex", gap: 2, height: 10 }}>
                   {vf(d.galoesMax, (i) => (
-                    <i key={i} style={sx({ flex: 1 }, { background: i <= p.estado.galoes ? '#C9962A' : '#2A2523' })} />
+                    <i key={i} style={sx({ flex: 1 }, { background: i <= p.estado.galoes ? 'var(--ouro)' : 'var(--metal)' })} />
                   ))}
                 </span>
               </span>

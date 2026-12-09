@@ -12,7 +12,7 @@ export default function Retrato({ p, ml, style, className }: { p: Pick<Personage
   return (
     <div
       className={'mira m-ouro' + (className ? ' ' + className : '')}
-      style={{ '--ml': ml ?? '12px', overflow: 'hidden', background: '#0C0A09', display: 'grid', placeItems: 'center', ...style } as CSSProperties}
+      style={{ '--ml': ml ?? '12px', overflow: 'hidden', background: 'var(--poco-2)', display: 'grid', placeItems: 'center', ...style } as CSSProperties}
     >
       {p.foto ? (
         <img className="img" src={p.foto} alt={'Retrato de ' + (p.nome || 'combatente')} style={{ filter: 'sepia(.35) saturate(1.2) contrast(1.05)' }} />
