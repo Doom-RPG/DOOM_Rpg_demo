@@ -32,30 +32,35 @@ npm install
 npm run dev
 ```
 
-O site abre em `http://localhost:5173`.
+O site abre em `http://localhost:3000`.
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run build` | Build de produção em `dist/` |
-| `npm run preview` | Serve o build localmente |
+| `npm run build` | Build de produção do Next em `.next/` (checa os tipos) |
+| `npm start` | Serve o build de produção em `http://localhost:3000` |
+| `npm run typecheck` | Checagem de tipos do projeto inteiro |
 | `npm test` | Suíte de testes |
 | `npm run test:watch` | Testes em modo watch |
 | `npm run test:coverage` | Testes com relatório de cobertura em `coverage/` |
 
 ## Tecnologias
 
-Vue 3, Vue Router, TypeScript, Vite, Vitest, Vue Test Utils e happy-dom.
+Next.js 15 (App Router), React 19, TypeScript, Valtio (estado), Three.js (visor 3D), Vitest, Testing Library e happy-dom.
+
+Publicação: servidor Node (`npm run build && npm start`) ou Vercel. Para servir num subcaminho, defina `NEXT_PUBLIC_BASE_PATH` (ex.: `/portal`) no build.
 
 ## Estrutura
 
 ```
 src/rules/       banco de dados e motor de regras
-src/store/       estado da aplicação
-src/pages/       telas ligadas aos dados
-src/artboards/   telas vindas do design (desktop e celular)
+src/app/         rotas do Next (uma pasta por rota, page.tsx fino)
+src/store/       estado da aplicação (Valtio)
+src/telas/       telas ligadas aos dados
+src/artboards/   telas vindas do design (biblioteca do sistema)
 src/components/  componentes compartilhados
 src/styles/      folha de estilo do design e ajustes do app
 public/img/      imagens
+referencia/      artboards Vue originais, só como referência visual (fora do build)
 tests/           testes automatizados
 refs/            documentos do sistema
 ```

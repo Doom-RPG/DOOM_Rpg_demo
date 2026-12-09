@@ -1,5 +1,56 @@
 # CHANGES
 
+## Migração de stack: Vite + Vue 3 → Next.js 15 + React 19 (telas e funcionalidades idênticas)
+
+Testes: 524 passando em 21 arquivos (`npm test`). As 5 falhas restantes já existiam antes da migração e não têm relação com ela: `imagens` (a pasta `refs/` foi apagada do disco) e `workflows` (o `ci.yml` local difere do esperado). `npm run build` (Next, com checagem de tipos) passa com as 19 rotas.
+
+Decisões do usuário: migração no lugar, dentro de `DOOM_Rpg_demo/`; estado com Valtio; só os artboards com rota portados; publicação em servidor Next (Node/Vercel).
+
+### 1. Stack e configuração
+- `package.json`: entra `next`, `react`, `react-dom`, `valtio`, `@vitejs/plugin-react`, `@testing-library/*`, `@types/*`. Sai `vue`, `vue-router`, `@vitejs/plugin-vue`, `@vue/test-utils`. `vite` fica fixado na 5, só como base do Vitest 2.
+- Scripts: `dev` (`next dev`, porta 3000), `build` (`next build`), `start`, `test`, `test:watch`, `test:coverage`, `typecheck`.
+- `next.config.ts`: `basePath` por `NEXT_PUBLIC_BASE_PATH` e os redirects `/recrutamento/racas` → `/humano` e `/recrutamento/classes` → `/fuzileiro`.
+- `tsconfig.json` com o plugin do Next. `vitest.config.ts` com React, `testTimeout` de 20 s e navegação do happy-dom desligada. `.gitignore`: `.next`, `next-env.d.ts`. `.claude/launch.json` na porta 3000.
+- Removidos: `index.html`, `src/main.ts`, `src/App.vue`, `src/router.ts`, `src/env.d.ts`, `vite.config.ts` e todos os `.vue`.
+
+### 2. Estado
+- `src/store/base.ts` (novo): tipos, `CHAVE`, `inicial()`, `migrar()`, `carregar()`, `gravar()` e `criarAcoes()` (todas as ações do store, com o mesmo corpo de antes).
+- `src/store/index.ts`: `proxy()` do Valtio + `subscribe` para o `localStorage`, na mesma chave `portal-argent/v1`. Os dados já salvos continuam abrindo. A API exportada não mudou.
+- `src/lib/vivo.ts`: `useVivo(store)` (a tela redesenha a cada mudança e lê/escreve direto no proxy) e `useLocal()` (estado local reativo).
+
+### 3. Rotas, moldura e navegação
+- `src/app/`: uma pasta por rota, com `page.tsx` fino. As rotas são as mesmas 19 do `router.ts` antigo, mais o `not-found.tsx`.
+- `src/app/layout.tsx` + `components/ClientRoot.tsx`: o `Shell` roda só no navegador (`ssr: false`), como o SPA, sem flash de layout.
+- `components/Shell.tsx` (antigo `App.vue`): nav desktop/celular, avisos, atalho "/", links `<a href>` internos viram `router.push`, rota *bare* da Jornada, volta ao topo a cada rota.
+- `components/NavLink.tsx`: mantém as classes `router-link-active` do CSS. `SiteNav.tsx` (`forwardRef` com `focar`) e `MobileNav.tsx`.
+
+### 4. Componentes e telas
+- 16 componentes em `.tsx` (Arte, Retrato, ImagemMidia, Gaveta e Termo com `createPortal`, ImprimirDossie, FichaImpressa, SeletorProtocolos, HudCombatente, RoladorDados, EditorAmeaca, DetalheProtocolo, ImportarCampanha, Restrito, Visor3D, Dual).
+- 18 telas em `src/telas/*.tsx` (a pasta `src/pages` foi renomeada, porque o Next reservaria o nome). Os templates foram convertidos de forma mecânica a partir do `<template>` Vue, com o parser oficial do Vue; a lógica foi portada à mão.
+- `src/artboards/`: Componentes, Estados e EstadosMobile. A lógica `DCLogic` foi copiada em `componentes.logica.js` e é ligada por `useArtboard()` (`src/lib/dc.ts`). Os artboards sem rota foram para `referencia/artboards-vue/`, fora do build.
+- `src/lib/cx.ts`: `cx` (`:class`), `sx` (`:style`), `vf` (`v-for` sobre objeto/número), `nativo` (o `@change` nativo, que confirma só no blur/Enter, usado no número do ato e do capítulo). `src/lib/form.ts`: `numero` (`v-model.number`). `src/lib/viewport.ts`: `useIsMobile` com `useSyncExternalStore`. `src/lib/arte.ts`: base do site por `NEXT_PUBLIC_BASE_PATH`. `src/types/css.d.ts`: variáveis CSS inline.
+
+### 5. Correções de comportamento achadas na migração
+- No Chrome atual, `window.scrollTo` devolve uma Promise. Um efeito de corpo curto a devolvia ao React como "limpeza" e quebrava a troca de rota (achado no navegador real; o happy-dom não reproduz). Todos os efeitos agora usam chaves, e há um teste de regressão em `shell.test.tsx`.
+- `v-if` com condição composta (`a || b`) e com valor `0`: as condições vão entre parênteses e com `!!`, para não aparecer "0" na tela.
+- Select com `v-model` + `@change` (condições da ficha viva): um `onChange` só, que atualiza o modelo primeiro.
+
+### 6. Testes
+- Os testes de tela do Vue foram portados com as mesmas asserções: `telas.test.tsx` (60), `jornada.test.tsx`, `livro.test.tsx`, `codex.test.tsx`, `impressao.test.tsx`, `posicionar.test.tsx`. Novos: `infra.test.tsx` (store Valtio, viewport, ponte dos artboards), `shell.test.tsx` e `componentes.test.tsx`.
+- `tests/util/abrir.tsx` monta o app pela tabela de `src/app/**/page.tsx` e pelos redirects do `next.config.ts`. `tests/util/navegacao.tsx` é o dublê de `next/navigation` e `next/link`. `tests/util/dom.ts` e `tests/util/montar.tsx` imitam a API do `@vue/test-utils`.
+- `store.test.ts`: espera um tick do relógio no lugar do `nextTick` do Vue (o Valtio grava depois de um microtask).
+
+### 7. Verificação no navegador
+- Next (`next start`) e Vue (`vite`) lado a lado, em 1440×900 e 390×844. As 18 rotas tiveram a mesma quantidade de elementos, o mesmo texto e a mesma posição/tamanho de cada elemento. As diferenças vistas eram só das animações (brasas, holograma) e do tempo de carga das imagens.
+- Fluxo real: Dossiê → Jornada → passo 2, sem erros no console.
+
+### Pendências
+- O CI (`.github/workflows/ci.yml`) chama `npm run test:coverage` e `npm run build`, que continuam existindo, então não foi alterado. Os testes de `workflows` já falhavam antes.
+- Suíte E2E com Playwright: ficou de fora (exige baixar navegadores). A verificação foi feita no navegador do app.
+- Commit, push e PR: aguardam a sua validação. A branch atual é `DEV`; o `AGENTS.md` pede `Grolla`.
+
+---
+
 ## Rodada de revisão (notas de 17/11): campanha do zero, marcos, criação, artes, ficha impressa, rolador, Livro, Codex e Bestiário
 
 Testes: 502 em 17 arquivos, todos passando (`npm test`). `npm run build` passa. Casos C-1 a C-5 do Manual sem mudança.

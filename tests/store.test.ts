@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
 import { derivar, novoPersonagem, selar } from '@/rules/motor'
 import { aplicarAntecedente, aplicarClasse, aplicarRaca, passosDe, rascunhoAtual } from '@/lib/jornada'
 import {
@@ -8,6 +7,9 @@ import {
   removerCombatente, removerPM, resetar, salvarCombatente, store,
 } from '@/store'
 import { rhea, rheaNoNivel3 } from './helpers'
+
+// o Valtio grava o estado depois de um microtask; esperar um tick do relógio cobre isso
+const nextTick = () => new Promise((ok) => setTimeout(ok, 0))
 
 const CHAVE = 'portal-argent/v1'
 
