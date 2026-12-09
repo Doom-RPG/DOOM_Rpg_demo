@@ -10,6 +10,7 @@ import { apagarMidia, comprimirImagem, salvarMidia } from '@/lib/midia'
 import { useIsMobile } from '@/lib/viewport'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import NaoEncontrado from '@/telas/NaoEncontrado'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
@@ -92,16 +93,19 @@ export default function LivroCapitulo() {
     router.replace(rotaCapitulo(c))
   }
 
+  // capítulo que não existe é 404; "Selado" fica só para o que existe e ainda não foi publicado
+  if (!c) return <NaoEncontrado />
+
   return (
     <div className="pa pg">
       <div className="atmo" />
-      {!visivel ? <main className="wrap z" style={{ paddingTop: 40, paddingBottom: 48, display: "flex", justifyContent: "center" }}>
+      {!visivel ?<main className="wrap z" style={{ paddingTop: 40, paddingBottom: 48, display: "flex", justifyContent: "center" }}>
         <div className="pn static" style={{ maxWidth: 560, width: "100%", minHeight: 280, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 24, textAlign: "center" }}>
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6A5C" strokeWidth="2" aria-hidden="true" style={{ position: "relative" }}>
             <path d="M6 11h12v10H6Z" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
-          <b className="hc c-alerta" style={{ position: "relative", fontSize: 28 }}>Selado</b>
+          <h1 className="hc c-alerta" style={{ position: "relative", fontSize: 28 }}>Selado</h1>
           <span style={{ position: "relative", fontSize: 16 }}>A guerra continua. Este capítulo ainda não foi publicado.</span>
           <a href="/livro" className="btn btn-s" style={{ position: "relative" }}>Voltar ao Livro</a>
         </div>
