@@ -2,8 +2,10 @@
 import type { CSSProperties } from 'react'
 import Arte from '@/components/Arte'
 import { ORIGENS, RACA, type RacaId } from '@/rules/dados'
+import { useTitulo } from '@/lib/titulo'
 
 export default function Origens() {
+  useTitulo('Origens')
   return (
     <div className="pa pg">
       <div className="atmo"></div>

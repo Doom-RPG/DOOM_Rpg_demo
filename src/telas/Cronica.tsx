@@ -10,6 +10,7 @@ import { PM_DOIS_NIVEIS, TETO_ATO } from '@/rules/dados'
 import { derivar, sinal } from '@/rules/motor'
 import { pmAtual, store } from '@/store'
 import BannerAoVivo from '@/components/BannerAoVivo'
+import { useTitulo } from '@/lib/titulo'
 
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
 const STATUS = { selado: 'selado', em_curso: 'atual', concluido: 'concluído' }
@@ -17,6 +18,7 @@ const STATUS = { selado: 'selado', em_curso: 'atual', concluido: 'concluído' }
 /** Crônica: onde a guerra está. Atos, capítulo em curso, objetivos revelados e o quadro da Base Tycho. */
 export default function Cronica() {
   useVivo(store)
+  useTitulo('Crônica')
   const mestre = store.papel === 'mestre'
   const c = store.campanha
   const atual = capituloEmCurso(store.papel)

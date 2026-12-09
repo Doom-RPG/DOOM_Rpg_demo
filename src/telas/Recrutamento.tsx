@@ -6,9 +6,11 @@ import { lerFoto } from '@/lib/foto'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { novoPersonagem, rotulo } from '@/rules/motor'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 export default function Recrutamento() {
   useVivo(store)
+  useTitulo('Recrutamento')
   const router = useRouter()
   const l = useLocal(() => ({ nome: store.rascunho?.nome ?? '', foto: (store.rascunho?.foto ?? null) as string | null }))
   const temNome = l.nome.trim().length > 0

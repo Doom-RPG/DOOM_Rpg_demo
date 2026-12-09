@@ -124,7 +124,7 @@ describe('shell · celular', () => {
     const { container } = montar('/livro')
     expect(container.querySelector('.pa.app.is-m')).toBeTruthy()
     expect(container.querySelector('header.nav')).toBeNull()
-    const itens = [...container.querySelectorAll('.mnav a')].map((a) => a.textContent)
+    const itens = [...container.querySelectorAll('.mnav a, .mnav button')].map((a) => a.textContent)
     expect(itens).toEqual(['Recrutar', 'Livro', 'Crônica', 'Codex', 'Mais'])
     expect(container.querySelector('.mnav a.on')!.textContent).toBe('Livro')
     await act(async () => fireEvent.click(screen.getByText('Mais')))

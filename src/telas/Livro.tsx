@@ -11,12 +11,14 @@ import { capitulosDoAto, criarAto, criarCapitulo, editarAto, moverAto, removerAt
 import { useVivo } from '@/lib/vivo'
 import { store } from '@/store'
 import BannerAoVivo from '@/components/BannerAoVivo'
+import { useTitulo } from '@/lib/titulo'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
 /** Livro: estante por atos. O jogador vê só o que foi publicado; o Mestre cria, ordena e apaga atos e capítulos. */
 export default function Livro() {
   useVivo(store)
+  useTitulo('Livro')
   const router = useRouter()
   const mestre = store.papel === 'mestre'
   const papel = store.papel

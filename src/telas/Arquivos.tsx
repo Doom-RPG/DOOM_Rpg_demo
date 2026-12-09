@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import Arte from '@/components/Arte'
 import { ANTECEDENTES, ARMAS, CLASSES, FAIXAS_HONRA, ITENS, MUNICAO, ORIGENS, PERICIA, RACAS, REGRAS } from '@/rules/dados'
 import { NOME_LISTA, PROTOCOLOS } from '@/rules/protocolos'
+import { useTitulo } from '@/lib/titulo'
 
 /** Arquivos: glossário com cartões de regra e a busca global ("Vasculhar os arquivos…"). */
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -24,6 +25,7 @@ const TUDO: Item[] = [
 ]
 
 export default function Arquivos() {
+  useTitulo('Arquivos')
   const busca = useSearchParams()
   // como no Vue, a busca da URL só vale na chegada: depois quem manda é o campo
   const [q, setQ] = useState(() => busca?.get('q') ?? '')
@@ -59,7 +61,7 @@ export default function Arquivos() {
                 return (
                   <Tag key={i.grupo + i.titulo} href={i.href} className={'rc' + (i.href ? ' heat' : '')} style={{ maxWidth: 'none', boxShadow: 'none', display: 'block' }}>
                     {i.img && <span style={{ display: 'block', height: 96, margin: '-2px 0 10px' }}><Arte src={i.img} alt={i.titulo} w={850} h={280} poco /></span>}
-                    <h5>{i.titulo}</h5>
+                    <h3>{i.titulo}</h3>
                     <p>{i.texto}</p>
                   </Tag>
                 )

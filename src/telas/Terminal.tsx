@@ -8,9 +8,11 @@ import { useVivo } from '@/lib/vivo'
 import { ORIGEM, RACA } from '@/rules/dados'
 import { derivar, rotulo, sinal } from '@/rules/motor'
 import { niveisPendentes, pmAtual, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 export default function Terminal() {
   useVivo(store)
+  useTitulo('Terminal')
   const c = store.campanha
   const hoje = new Date().toLocaleDateString('pt-BR').split('/').join('.')
   const fichas = store.combatentes.map((p) => ({ p, d: derivar(p), origem: p.raca ? ORIGEM[RACA[p.raca].origem].nome : '', pend: niveisPendentes(p) }))

@@ -8,6 +8,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { ARMAS, CLASSE, CLASSES, NOME_ATR, PERICIA, type ClasseId } from '@/rules/dados'
 import { store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 type Classe = (typeof CLASSES)[number]
 const pericias = (x: Classe) => (x.pericias.length === 18 ? 'Quaisquer' : x.pericias.map((s) => PERICIA[s].nome).join(', '))
@@ -18,6 +19,7 @@ export default function Classe() {
   const router = useRouter()
   const l = useLocal(() => ({ gaveta: false, comparar: null as ClasseId | null }))
   const c = CLASSE[params.id as ClasseId]
+  useTitulo(c ? `${c.nome} · Classes` : null)
   const i = CLASSES.findIndex((x) => x.id === c?.id)
   const outra = l.comparar ? CLASSE[l.comparar] : null
   const viz = (d: number) => CLASSES[(i + d + CLASSES.length) % CLASSES.length]

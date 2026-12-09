@@ -5,6 +5,7 @@ import Restrito from '@/components/Restrito'
 import { capituloEmCurso, pacoteDaSessao, registrarNota, removerNota } from '@/lib/livro'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const vazia = () => ({ local: '', oque: '', fala: '', autor: '', secreta: false })
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
@@ -13,6 +14,7 @@ const ordenados = () => [...store.livro.capitulos].sort((a, b) => a.numero - b.n
 /** Escriba · notas de cena do Mestre. Notas secretas nunca entram no pacote nem no Livro. */
 export default function EscribaNotas() {
   useVivo(store)
+  useTitulo('Escriba · notas de cena')
   const mestre = store.papel === 'mestre'
   const caps = ordenados()
   const l = useLocal(() => ({ capId: (capituloEmCurso('mestre')?.id ?? ordenados().at(-1)?.id ?? null) as string | null, nota: vazia(), pacote: '' }))

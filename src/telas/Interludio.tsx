@@ -9,6 +9,7 @@ import { ATRS, CLASSE, ESTILOS, MUNICAO, NOME_ATR, PERICIA, TIPOS_MUN, type Atr 
 import { derivar, podeRolar, requisitosNivel, resumoPericias, rolarDadoDeVida, sinal, subirNivel, type EscolhaCristal, type Mudanca } from '@/rules/motor'
 import { avisar, combatente, niveisPendentes, salvarCombatente, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 const OPC = [
   { v: 'pv', t: '+5 PV máximos' },
@@ -27,6 +28,7 @@ export default function Interludio() {
   }))
   const e = l.e
   const p = combatente(params.id)
+  useTitulo(p ? `Interlúdio · ${p.nome}` : null)
   const pend = p ? niveisPendentes(p) : 0
   // no Vue os computed só rodavam dentro do v-else; aqui a ficha ausente sai antes deles
   if (!p) return <NaoEncontrado />

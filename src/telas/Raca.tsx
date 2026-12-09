@@ -11,6 +11,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { ATRS, ORIGEM, PERICIA, RACA, RACAS, type Atr, type RacaId } from '@/rules/dados'
 import { store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 const RODA = [[78, 2], [150, 55], [123, 139], [33, 139], [6, 55]]
 type Raca = (typeof RACAS)[number]
@@ -24,6 +25,7 @@ export default function Raca() {
   const router = useRouter()
   const l = useLocal(() => ({ gaveta: false, comparar: null as RacaId | null }))
   const r = RACA[params.id as RacaId]
+  useTitulo(r ? `${r.nome} · Raças` : null)
   const i = RACAS.findIndex((x) => x.id === r?.id)
   const outra = l.comparar ? RACA[l.comparar] : null
   const origem = r ? ORIGEM[r.origem] : (null as never)

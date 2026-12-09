@@ -3,6 +3,7 @@ import { useSnapshot } from 'valtio'
 import Retrato from '@/components/Retrato'
 import { derivar, rotulo, sinal, type Personagem } from '@/rules/motor'
 import { niveisPendentes, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const retrato = { width: 110, height: 136, flex: 'none' } as const
 const cartao = { display: 'flex', gap: 18, padding: 14, alignItems: 'center' } as const
@@ -10,6 +11,7 @@ const corpo = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, f
 
 export default function Combatentes() {
   const s = useSnapshot(store)
+  useTitulo('Meus Combatentes')
   const fichas = (s.combatentes as Personagem[]).map((p) => ({ p, d: derivar(p), pend: niveisPendentes(p) }))
   const rascunho = s.rascunho as Personagem | null
 

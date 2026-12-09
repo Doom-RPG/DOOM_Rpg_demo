@@ -12,6 +12,7 @@ import { CATEGORIAS, contagemCodex, entradasCodex, LIMITE_MODELO, type Categoria
 import { salvarMidia } from '@/lib/midia'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const ABAS = [['lore', 'Lore'], ['taticas', 'Táticas conhecidas'], ['fraco', 'Ponto Fraco']] as const
 const primeiro = (cat: CategoriaCodex) => entradasCodex(cat, store.papel).find((e) => !e.bloqueado)?.id ?? null
@@ -22,6 +23,7 @@ const primeiro = (cat: CategoriaCodex) => entradasCodex(cat, store.papel).find((
  */
 export default function Codex() {
   useVivo(store)
+  useTitulo('Codex')
   const l = useLocal(() => ({
     cat: 'colossos' as CategoriaCodex,
     selId: primeiro('colossos'),

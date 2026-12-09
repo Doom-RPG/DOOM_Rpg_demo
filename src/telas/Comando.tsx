@@ -12,6 +12,7 @@ import { FACCOES, GRAUS, type Inimigo } from '@/rules/bestiario'
 import { FONTES_PM, PM_DOIS_NIVEIS, TETO_ATO, type FontePM } from '@/rules/dados'
 import { derivar, encerrarCapitulo, inimigoVazio, METODOS, sinal } from '@/rules/motor'
 import { ajustarPM, avisar, encerrarCapituloAtual, nivelAlvo, pmAtual, registrarPM, removerPM, resetar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const rotuloFonte = (f: FontePM | 'ajuste') => (f === 'ajuste' ? 'Ajuste manual' : FONTES_PM[f].nome)
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
@@ -19,6 +20,7 @@ const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
 /** Painel do Mestre: o que aqui muda aparece para os jogadores na hora (neste aparelho) ou pelo arquivo da campanha. */
 export default function Comando() {
   useVivo(store)
+  useTitulo('Comando')
   /** a campanha pode ser trocada inteira (importar, zerar): sempre ler do store */
   const c = store.campanha
   const l = useLocal(() => ({ ajuste: '', nota: '', linhaFeed: '', importando: false, busca: '', faccao: '', grau: '', editando: null as Inimigo | null }))

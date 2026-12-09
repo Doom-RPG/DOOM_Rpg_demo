@@ -11,6 +11,7 @@ import { useIsMobile } from '@/lib/viewport'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
@@ -21,6 +22,7 @@ export default function LivroCapitulo() {
   const router = useRouter()
   const isMobile = useIsMobile()
   const c = acharCapitulo(String(params.ato), String(params.capitulo))
+  useTitulo(c ? (c.publicado || store.papel === 'mestre' ? c.titulo || `Capítulo ${c.numero}` : 'Selado') + ' · Livro' : null)
   const mestre = store.papel === 'mestre'
   const visivel = !!c && (mestre || c.publicado)
   const ato = c ? atoDe(c) : null

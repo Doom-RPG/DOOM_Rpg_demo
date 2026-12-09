@@ -7,12 +7,14 @@ import Restrito from '@/components/Restrito'
 import { analisarRevisao, capituloEmCurso, publicarRevisao, rotaCapitulo } from '@/lib/livro'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const ordenados = () => [...store.livro.capitulos].sort((a, b) => a.numero - b.numero)
 
 /** Escriba · revisão do capítulo colado: [FATO], [FALA] e [LACUNA]. Só publica com todas as lacunas respondidas. */
 export default function EscribaRevisao() {
   useVivo(store)
+  useTitulo('Revisão do capítulo')
   const mestre = store.papel === 'mestre'
   const caps = ordenados()
   const l = useLocal(() => ({ capId: (capituloEmCurso('mestre')?.id ?? ordenados().at(-1)?.id ?? null) as string | null, texto: '', respostas: [] as string[], aprovado: false }))

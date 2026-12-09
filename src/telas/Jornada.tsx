@@ -23,6 +23,7 @@ import {
   type Metodo,
 } from '@/rules/motor'
 import { avisar, salvarCombatente, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const TITULOS: Record<string, [string, string]> = {
   raca: ['Escolha sua raça', 'Ela decide sua origem e a honra inicial.'],
@@ -59,6 +60,7 @@ export default function Jornada() {
     logRolagem: [] as string[],
   }))
   const atualId = passos[Math.min(l.idx, passos.length - 1)]?.id
+  useTitulo('Jornada · ' + (passos.find((x) => x.id === atualId)?.nome ?? ''))
 
   // sem rascunho não há Jornada: volta ao Dossiê (o beforeEnter da rota no Vue)
   useEffect(() => {
@@ -288,14 +290,22 @@ export default function Jornada() {
         <div className="no-print" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div role="list" aria-label="Progresso da Jornada" className="ammo" style={sx({ '--n': passos.length })}>
             {vf(passos, (s, i) => (
-              <div key={s.id} role="listitem" aria-current={i === l.idx ? 'step' : undefined} onClick={() => { irPara(i) }} className={cx("sg", { ok: i < l.idx, cur: i === l.idx })} style={sx({ cursor: i < l.idx ? 'pointer' : 'default' })}>
-                <div className="sh" />
-                <span className="lb">
-                  <b>{i + 1}</b>
-                  {!!(!isMobile || i === l.idx) && <>
-                    {isMobile ? s.curto : s.nome}
-                  </>}
-                </span>
+              <div key={s.id} role="listitem" aria-current={i === l.idx ? 'step' : undefined} aria-label={i < l.idx ? undefined : `Passo ${i + 1} de ${passos.length}: ${s.nome}`} className={cx("sg", { ok: i < l.idx, cur: i === l.idx })}>
+                {i < l.idx ? <button type="button" className="sg-ir" aria-label={`Voltar ao passo ${i + 1} de ${passos.length}: ${s.nome}`} onClick={() => { irPara(i) }}>
+                  <div className="sh" />
+                  <span className="lb">
+                    <b>{i + 1}</b>
+                    {!isMobile && s.nome}
+                  </span>
+                </button> : <>
+                  <div className="sh" />
+                  <span className="lb">
+                    <b>{i + 1}</b>
+                    {!!(!isMobile || i === l.idx) && <>
+                      {isMobile ? s.curto : s.nome}
+                    </>}
+                  </span>
+                </>}
               </div>
             ))}
           </div>
@@ -897,7 +907,8 @@ export default function Jornada() {
               <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 12 }}>
                 <div className="fld">
                   <label htmlFor="jn">Nome do combatente</label>
-                  <input id="jn" value={p.nome ?? ''} onChange={(ev) => (p.nome = ev.target.value as never)} maxLength={40} placeholder="Como o Inferno vai chamar você" className="inp" style={sx(p.nome.trim() ? '' : 'border-color: var(--alerta)')} />
+                  <input id="jn" value={p.nome ?? ''} onChange={(ev) => (p.nome = ev.target.value as never)} maxLength={40} placeholder="Como o Inferno vai chamar você" className="inp" style={sx(p.nome.trim() ? '' : 'border-color: var(--alerta)')} aria-invalid={p.nome.trim() ? undefined : true} aria-describedby={p.nome.trim() ? undefined : 'jn-erro'} />
+                  {!p.nome.trim() && <span id="jn-erro" className="c-alerta" style={{ fontSize: 14 }}>Até os condenados têm nome.</span>}
                 </div>
                 <div className="fld">
                   <label htmlFor="jt">Gênero</label>
