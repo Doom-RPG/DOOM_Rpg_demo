@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## O que é
 
-Portal Argent: site da campanha de RPG de mesa "DOOM: O Jogo de RPG" (sistema Protocolo Argent, baseado em D&D 5e). Aplicação web em Vite + Vue 3 + TypeScript, sem backend: o estado fica no `localStorage`. Todo o texto da interface e os identificadores de domínio são em português (pt-BR).
+Portal Argent: site da campanha de RPG de mesa "DOOM: O Jogo de RPG" (sistema Protocolo Argent, baseado em D&D 5e). Aplicação web em Next.js 15 (App Router) + React 19 + TypeScript, sem backend: o estado fica no `localStorage` (store Valtio). Até dez/2026 era Vite + Vue 3; a migração manteve telas, rotas e comportamento idênticos. Todo o texto da interface e os identificadores de domínio são em português (pt-BR).
 
 ## Comandos
 
 ```bash
-npm run dev          # servidor local em http://localhost:5173
-npm run build        # build de produção em dist/
+npm run dev          # servidor local em http://localhost:3000
+npm run build        # build de produção do Next em .next/ (checa os tipos)
+npm start            # serve o build de produção
+npm run typecheck    # tsc --noEmit no projeto inteiro
 npm test             # suíte completa (vitest run)
 npm run test:coverage                       # suíte com cobertura (relatório em coverage/)
 npm run test:watch                          # modo watch
@@ -18,13 +20,22 @@ npx vitest run tests/motor.test.ts          # um arquivo
 npx vitest run -t "C-1"                     # testes cujo nome casa com o texto
 ```
 
-Não há linter nem typecheck configurados (`vue-tsc` não está instalado); o build do Vite não verifica tipos.
+O `next build` verifica os tipos das telas. `npm run typecheck` cobre também os testes (três erros antigos em `tests/dados.test.ts` continuam lá).
 
-O CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run test:coverage` e `npm run build` a cada push em `main`, `DEV` ou `Grolla`, a cada PR para `main` e por disparo manual (`workflow_dispatch`). Os workflows daqui só disparam: a lógica fica nos workflows reutilizáveis do repositório `Doom-RPG/.github` (`ci-node.yml`, `auto-assign.yml`), chamados com `@main`. `tests/workflows.test.ts` confere essa ligação.
+O CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run test:coverage` e `npm run build` a cada push em `main` ou `Grolla` e a cada PR para `main`.
 
 ## Testes
 
-Tudo em `tests/` na raiz. Os testes de regras rodam em Node; os de tela (`store`, `telas`, `jornada`) começam com `// @vitest-environment happy-dom` e montam o `App` com o roteador real.
+Tudo em `tests/` na raiz. Os testes de regras rodam em Node; os de tela (`telas`, `jornada`, `livro`, `codex`, `shell`…) começam com `// @vitest-environment happy-dom`.
+
+Os testes de tela montam o app como o Next monta: `tests/util/abrir.tsx` acha a página de `src/app/**/page.tsx` que casa com o caminho (com os `redirects()` do `next.config.ts`) e a desenha dentro do `Shell`. Precisam do dublê de navegação no topo do arquivo:
+
+```ts
+vi.mock('next/navigation', () => import('./util/navegacao'))
+vi.mock('next/link', () => import('./util/navegacao').then((m) => ({ default: m.Link })))
+```
+
+`tests/util/dom.ts` imita a API do `@vue/test-utils` (`find`, `findAll`, `trigger`, `setValue`, `text`), que os testes de tela usavam antes da migração, e assim as asserções continuaram as mesmas. `router.push` / `router.currentRoute.value.path` vêm de `tests/util/abrir.tsx`.
 
 - `casos-manual`: casos do Apêndice C do Manual, com valores exatos. Se um deles quebrar, o erro é do motor, não do teste.
 - `dados`: integridade das tabelas (toda referência cruzada aponta para algo que existe).
@@ -32,7 +43,7 @@ Tudo em `tests/` na raiz. Os testes de regras rodam em Node; os de tela (`store`
 - `telas`: toda rota abre sem erro de console, mais os fluxos da ficha viva, Interlúdio, Comando e Arquivos.
 - `jornada`: criação completa pelo assistente.
 
-`tests/helpers.ts` traz `rhea()` (caso C-1) e `ficha(raca, classe, atributos, nivel)`. Em testes de tela, chame `resetar()` no `beforeEach` e espere `vi.dynamicImportSettled()` depois de navegar: as páginas são carregadas sob demanda.
+`tests/helpers.ts` traz `rhea()` (caso C-1) e `ficha(raca, classe, atributos, nivel)`. Em testes de tela, chame `resetar()` no `beforeEach` e `flushPromises()` (de `tests/util/dom.ts`) depois de mexer no store fora de um `trigger`.
 
 ## Fluxo de trabalho obrigatório (AGENTS.md)
 
@@ -59,18 +70,22 @@ Os números vêm de `refs/DOOM_RPG_Manual_do_Sistema.pdf` (caps. 2–9 e Apêndi
 
 ### Estado
 
-`src/store/index.ts` exporta um `reactive` único (`store`) persistido por `watch` no `localStorage` (chave `portal-argent/v1`): campanha, combatentes, rascunho da criação e papel (jogador ou mestre). Na primeira carga ele semeia a ficha de exemplo Rhea Vance. O nível que um combatente pode alcançar no Interlúdio é `campanha.nivelGrupo + campanha.interludio`.
+`src/store/index.ts` exporta um `proxy` único do Valtio (`store`), persistido por `subscribe` no `localStorage` (chave `portal-argent/v1`, a mesma da época do Vue, então os dados salvos continuam valendo): campanha, combatentes, rascunho da criação e papel (jogador ou mestre). Tipos, `inicial()`, `migrar()` e as ações (`criarAcoes`) moram em `src/store/base.ts`. O nível que um combatente pode alcançar no Interlúdio é `campanha.nivelGrupo + campanha.interludio`.
+
+Nas telas, `useVivo(store)` (de `src/lib/vivo.ts`) liga o componente ao store: qualquer mudança redesenha a tela, e a tela lê e escreve direto no proxy (`store.campanha.titulo = …`), como no Vue. O estado local de uma tela vai em `useLocal(() => ({ … }))`. Nunca mute um objeto de `snapshot`/`useSnapshot`, porque ele é congelado.
 
 ### Dois tipos de tela
 
-- `src/pages/`: telas escritas à mão, ligadas ao `store` e ao motor (Terminal, Recrutamento, Raça, Classe, Origens, Jornada, Combatentes, Ficha, Interlúdio, Comando, Arquivos). Um só template responsivo.
-- `src/artboards/`: telas geradas mecanicamente a partir dos artboards do design, com conteúdo de exemplo fixo (Crônica, Livro, Escriba, Codex, Componentes, Estados). Cada uma tem versão desktop e `*Mobile`; `components/Dual.vue` escolhe pela largura (até 767 px é celular). A lógica delas é uma classe `DCLogic` com `state`/`setState`/`renderVals()`, adaptada para Vue por `src/lib/dc.ts`. Vários arquivos de `artboards/` (Terminal, Recrutamento, RacaMaykr, JornadaAtributos, FichaViva) não têm rota: serviram de base para as páginas reais e ficam como referência visual.
+- `src/telas/`: telas ligadas ao `store` e ao motor (Terminal, Recrutamento, Raça, Classe, Origens, Jornada, Combatentes, Ficha, Interlúdio, Comando, Arquivos, Livro, Crônica, Escriba, Codex). Um só template responsivo.
+- `src/artboards/`: telas do design com conteúdo de exemplo fixo (Componentes, Estados e EstadosMobile, em `/sistema/*`). `components/Dual.tsx` escolhe a versão pela largura (até 767 px é celular). A lógica de Componentes é uma classe `DCLogic` (`artboards/componentes.logica.js`, copiada do design) ligada ao React por `useArtboard()` de `src/lib/dc.ts`. Os artboards sem rota (Terminal, Recrutamento, RacaMaykr, JornadaAtributos, FichaViva…) ficam em `referencia/artboards-vue/` como referência visual, fora do build.
 
-Para tornar real uma tela de `artboards/`, crie a página em `src/pages/` e troque a rota em `src/router.ts`.
+Rotas: uma pasta por rota em `src/app/`, com um `page.tsx` fino que só desenha a tela de `src/telas/`. Parâmetros com `useParams()`. Os redirects `/recrutamento/racas` e `/recrutamento/classes` ficam em `next.config.ts`. A rota inexistente cai em `src/app/not-found.tsx`.
+
+Helpers de equivalência com o Vue, em `src/lib/cx.ts`: `cx` (`:class`), `sx` (`:style`), `vf` (`v-for` sobre objeto ou número) e `nativo` (o `@change` nativo, que só dispara ao confirmar; o `onChange` do React dispara a cada tecla). Em `src/lib/form.ts`: `numero` (`v-model.number`). Efeitos com corpo curto: use chaves, porque no Chrome atual `window.scrollTo` devolve uma Promise e o React a trataria como função de limpeza.
 
 ### Shell e navegação
 
-`App.vue` é a raiz `.pa.app`: renderiza `SiteNav` (desktop) ou `MobileNav` (celular), os avisos (`avisar()` do store) e o `router-view`. Rotas com `meta.bare` (a Jornada) trazem o próprio cabeçalho. As telas vindas do design usam `<a href="/rota">` comum; um listener de clique em `App.vue` converte links internos em navegação do roteador, então `href` interno funciona sem `router-link`.
+`src/app/layout.tsx` carrega o CSS global e as fontes e monta `ClientRoot`, que carrega `components/Shell.tsx` só no navegador (`dynamic(..., { ssr: false })`): estado e largura da tela vivem lá, como no SPA antigo, sem divergência de hidratação. O `Shell` é a raiz `.pa.app`: renderiza `SiteNav` (desktop) ou `MobileNav` (celular), os avisos (`avisar()` do store) e a tela da rota, com `key` pelo caminho. As rotas de `ROTAS_BARE` (a Jornada) trazem o próprio cabeçalho. As telas vindas do design usam `<a href="/rota">` comum; um listener de clique no `Shell` converte links internos em `router.push`. `NavLink` mantém as classes `router-link-active` que o CSS usa.
 
 ### Estilo
 
@@ -78,4 +93,4 @@ Para tornar real uma tela de `artboards/`, crie a página em `src/pages/` e troq
 
 ### Assistente de criação
 
-`src/lib/jornada.ts` define a ordem dos passos (`passosDe`: Treino e Protocolos somem quando não se aplicam) e as trocas seguras (`aplicarRaca`, `aplicarClasse` desfazem o que dependia da escolha anterior). `pages/Jornada.vue` edita `store.rascunho` diretamente; ao selar, a ficha vai para `store.combatentes`.
+`src/lib/jornada.ts` define a ordem dos passos (`passosDe`: Treino e Protocolos somem quando não se aplicam) e as trocas seguras (`aplicarRaca`, `aplicarClasse` desfazem o que dependia da escolha anterior). `telas/Jornada.tsx` edita `store.rascunho` diretamente; ao selar, a ficha vai para `store.combatentes` e o rascunho só é apagado quando a Jornada desmonta (depois da troca de tela). Sem rascunho, a Jornada manda de volta a `/recrutamento`.

@@ -409,10 +409,10 @@ describe('motor · conjuração, honra e rótulos', () => {
     p.honra = 2
     expect(derivar(p).honra).toMatchObject({ valor: 2, faixa: 'Respeitado', pct: 62.5 })
   })
-  it('rótulo respeita o tratamento', () => {
+  it('rótulo respeita o gênero', () => {
     const p = rhea()
     expect(rotulo(p)).toBe('Humana · Fuzileira UAC')
-    p.tratamento = 0
+    p.genero = 'masculino'
     p.subclasse = 'Veterano'
     expect(rotulo(p)).toBe('Humano · Fuzileiro UAC (Veterano)')
     expect(rotulo(novoPersonagem())).toBe('')

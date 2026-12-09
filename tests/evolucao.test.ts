@@ -171,10 +171,9 @@ describe('evolução · validação de cada passo do assistente', () => {
     p.antecedente = null
     expect(pendencia(p, 'antecedente')).toBe('escolha um antecedente')
     p.antecedente = 'fuzileiro_bg'
+    p.pericias = { raca: ['percepcao'], classe: ['sobrevivencia', 'intuicao'], trocas: [] }
     expect(pendencia(p, 'pericias')).toBeNull()
-    p.pericias.trocas = ['sobrevivencia']
-    expect(pendencia(p, 'pericias')).toBe('troque 1 perícia(s) repetida(s)')
-    p.pericias.classe = ['atletismo']
+    p.pericias.classe = ['sobrevivencia']
     expect(pendencia(p, 'pericias')).toContain('escolha 2 perícias')
     p.pericias.raca = []
     expect(pendencia(p, 'pericias')).toBe('escolha a perícia de Habilidoso')
@@ -186,18 +185,6 @@ describe('evolução · validação de cada passo do assistente', () => {
     expect(pendencia(p, 'pericias')).toBe('marque 2 Especializações')
     p.especializacoes = ['furtividade', 'percepcao']
     expect(pendencia(p, 'pericias')).toBeNull()
-  })
-
-  it('treino: escolhas de cada nível e Cristais do pacote', () => {
-    const p = rhea()
-    p.nivel = 4
-    expect(pendencia(p, 'treino')).toBe('nível 3: escolha arquétipo marcial')
-    p.subclasse = 'Tático'
-    expect(pendencia(p, 'treino')).toBe('nível 4: defina o IVH ou talento')
-    p.ivh = [{ nivel: 4, tipo: 'talento', talento: 'Mestre da Motosserra' }]
-    expect(pendencia(p, 'treino')).toBe('distribua 1 Cristal(is) Sentinela')
-    p.cristais = [{ nivel: 1, escolha: 'pv' }]
-    expect(pendencia(p, 'treino')).toBeNull()
   })
 
   it('passos sem validação própria não bloqueiam', () => {

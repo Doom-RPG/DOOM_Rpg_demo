@@ -1,0 +1,255 @@
+/*
+ * Ficha de Combatente para imprimir (Guia, Apêndice, pp. 104–105): A4 retrato, frente e verso.
+ * Identidade do Portal Argent: barras escuras, títulos e rótulos em vermelho-sangue (#8B0F0C),
+ * Anton / Barlow Condensed nos títulos, JetBrains Mono nos números e papel claro para a impressora.
+ */
+.ficha-impressa {
+  display: none;
+}
+
+.ficha-impressa-conteudo {
+  --papel: #f6f1e7;
+  --tinta: #1c1917;
+  --sangue-f: #8b0f0c;
+  --linha-f: #b9ab96;
+  color: var(--tinta);
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.3;
+}
+.ficha-impressa-conteudo * {
+  box-sizing: border-box;
+}
+.ficha-impressa-conteudo .folha {
+  width: 190mm;
+  min-height: 277mm;
+  margin: 0 auto;
+  padding: 6mm 7mm;
+  background: var(--papel);
+  border: 1.5px solid var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 2.4mm;
+  break-after: page;
+  page-break-after: always;
+}
+.ficha-impressa-conteudo .folha:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+.ficha-impressa-conteudo .topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 3px solid var(--sangue-f);
+  padding-bottom: 1.5mm;
+}
+.ficha-impressa-conteudo .marca {
+  font-size: 8.5pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sangue-f);
+  font-weight: 700;
+}
+.ficha-impressa-conteudo h1 {
+  margin: 0;
+  font-family: 'Anton', 'Barlow Condensed', sans-serif;
+  font-size: 22pt;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.ficha-impressa-conteudo .lado {
+  font-family: 'Anton', sans-serif;
+  font-size: 12pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--papel);
+  background: var(--tinta);
+  padding: 1mm 3mm;
+}
+.ficha-impressa-conteudo .barra {
+  margin: 1mm 0 0;
+  padding: 1mm 3mm;
+  background: var(--tinta);
+  color: var(--papel);
+  border-left: 4mm solid var(--sangue-f);
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  font-size: 11pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ficha-impressa-conteudo .rot {
+  display: block;
+  color: var(--sangue-f);
+  font-weight: 700;
+  font-size: 8pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ficha-impressa-conteudo .fi-val {
+  display: block;
+  min-height: 5mm;
+  font-weight: 600;
+  font-size: 10.5pt;
+}
+.ficha-impressa-conteudo .num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.ficha-impressa-conteudo .identidade {
+  display: grid;
+  grid-template-columns: 34mm 1fr;
+  gap: 3mm;
+}
+.ficha-impressa-conteudo .retrato {
+  height: 42mm;
+  border: 1.5px solid var(--tinta);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #ece5d6;
+}
+.ficha-impressa-conteudo .retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ficha-impressa-conteudo .id-campos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5mm 3mm;
+}
+.ficha-impressa-conteudo .campo {
+  border-bottom: 1px solid var(--linha-f);
+  padding-bottom: 0.6mm;
+}
+.ficha-impressa-conteudo .campo.nome {
+  grid-column: 1 / -1;
+}
+.ficha-impressa-conteudo .campo.nome .fi-val {
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  font-size: 16pt;
+  letter-spacing: 0.02em;
+}
+.ficha-impressa-conteudo .atributos {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2mm;
+}
+.ficha-impressa-conteudo .atr {
+  border: 1.5px solid var(--tinta);
+  text-align: center;
+  padding: 1mm;
+}
+.ficha-impressa-conteudo .atr b {
+  display: block;
+  font-size: 18pt;
+  line-height: 1.1;
+}
+.ficha-impressa-conteudo .atr .mod {
+  display: inline-block;
+  min-width: 12mm;
+  border: 1px solid var(--sangue-f);
+  border-radius: 99px;
+  font-size: 10pt;
+}
+.ficha-impressa-conteudo .grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42mm, 1fr));
+  gap: 1.5mm 3mm;
+}
+.ficha-impressa-conteudo .tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.ficha-impressa-conteudo .tabela th {
+  text-align: left;
+  color: var(--sangue-f);
+  font-size: 7.5pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid var(--tinta);
+  padding: 0.6mm 1mm;
+}
+.ficha-impressa-conteudo .tabela td {
+  border-bottom: 1px solid var(--linha-f);
+  padding: 0.6mm 1mm;
+  vertical-align: top;
+}
+.ficha-impressa-conteudo .tabela td.num {
+  white-space: nowrap;
+}
+.ficha-impressa-conteudo .pericias {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 3mm;
+}
+.ficha-impressa-conteudo .col-per {
+  columns: 2;
+  column-gap: 4mm;
+}
+.ficha-impressa-conteudo .col-per .rot {
+  column-span: all;
+}
+.ficha-impressa-conteudo .tr,
+.ficha-impressa-conteudo .pericia {
+  display: flex;
+  gap: 1.5mm;
+  align-items: baseline;
+  font-size: 9.5pt;
+  border-bottom: 1px dotted var(--linha-f);
+  break-inside: avoid;
+}
+.ficha-impressa-conteudo .tr b,
+.ficha-impressa-conteudo .pericia b {
+  margin-left: auto;
+}
+.ficha-impressa-conteudo .caixa {
+  color: var(--sangue-f);
+}
+.ficha-impressa-conteudo .duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm;
+}
+.ficha-impressa-conteudo .duas p {
+  margin: 0.6mm 0;
+  font-size: 9pt;
+}
+.ficha-impressa-conteudo .juramento {
+  font-family: 'Lora', serif;
+  font-style: italic;
+}
+.ficha-impressa-conteudo .rodape {
+  margin: auto 0 0;
+  font-size: 7.5pt;
+  color: #6a5546;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body.imprimindo-ficha {
+    background: #fff !important;
+  }
+  body.imprimindo-ficha > *:not(.ficha-impressa) {
+    display: none !important;
+  }
+  body.imprimindo-ficha .ficha-impressa {
+    display: block;
+  }
+  .ficha-impressa-conteudo .folha {
+    border: 0;
+    min-height: 0;
+    width: auto;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
