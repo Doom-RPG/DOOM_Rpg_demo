@@ -11,6 +11,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { ATRS, ORIGEM, PERICIA, RACA, RACAS, type Atr, type RacaId } from '@/rules/dados'
 import { store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 const RODA = [[78, 2], [150, 55], [123, 139], [33, 139], [6, 55]]
 type Raca = (typeof RACAS)[number]
@@ -24,6 +25,7 @@ export default function Raca() {
   const router = useRouter()
   const l = useLocal(() => ({ gaveta: false, comparar: null as RacaId | null }))
   const r = RACA[params.id as RacaId]
+  useTitulo(r ? `${r.nome} · Raças` : null)
   const i = RACAS.findIndex((x) => x.id === r?.id)
   const outra = l.comparar ? RACA[l.comparar] : null
   const origem = r ? ORIGEM[r.origem] : (null as never)
@@ -54,12 +56,12 @@ export default function Raca() {
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/recrutamento">RECRUTAMENTO</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/recrutamento/racas/humano">RAÇAS</a>
-            <span>›</span>
-            <b>{r.curto.toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{r.curto.toUpperCase()}</b>
           </nav>
           {!!store.vindoDaJornada && <span className="tag ice">Vindo da Jornada · passo 1</span>}
         </div>
@@ -224,20 +226,20 @@ export default function Raca() {
                 {(ATRS).map((a) => (
                   <Fragment key={a}>
                     <span className="eb">{a}</span>
-                    <span className={cx("mono", { 'c-brasa': dif(a) })}>
+                    <span className={cx("mono", { 'c-ouro': dif(a) })}>
                       {r.ajustes[a] ? (r.ajustes[a]! > 0 ? '+' : '−') + Math.abs(r.ajustes[a]!) : '—'}
                     </span>
-                    <span className={cx("mono", { 'c-brasa': dif(a) })}>
+                    <span className={cx("mono", { 'c-ouro': dif(a) })}>
                       {outra.ajustes[a] ? (outra.ajustes[a]! > 0 ? '+' : '−') + Math.abs(outra.ajustes[a]!) : '—'}
                     </span>
                   </Fragment>
                 ))}
                 <span className="eb">Desl.</span>
-                <span className={cx("mono", { 'c-brasa': r.desl !== outra.desl })}>
+                <span className={cx("mono", { 'c-ouro': r.desl !== outra.desl })}>
                   {String(r.desl).replace('.', ',')}
                   {" m"}
                 </span>
-                <span className={cx("mono", { 'c-brasa': r.desl !== outra.desl })}>
+                <span className={cx("mono", { 'c-ouro': r.desl !== outra.desl })}>
                   {String(outra.desl).replace('.', ',')}
                   {" m"}
                 </span>
@@ -245,8 +247,8 @@ export default function Raca() {
                 <span>{ORIGEM[r.origem].nome}</span>
                 <span>{ORIGEM[outra.origem].nome}</span>
                 <span className="eb">Honra</span>
-                <span className={cx("mono", { 'c-brasa': r.honra !== outra.honra })}>{r.honra}</span>
-                <span className={cx("mono", { 'c-brasa': r.honra !== outra.honra })}>{outra.honra}</span>
+                <span className={cx("mono", { 'c-ouro': r.honra !== outra.honra })}>{r.honra}</span>
+                <span className={cx("mono", { 'c-ouro': r.honra !== outra.honra })}>{outra.honra}</span>
                 <span className="eb">Perícias</span>
                 <span>{r.pericias.map((s) => PERICIA[s].nome).join(', ')}</span>
                 <span>{outra.pericias.map((s) => PERICIA[s].nome).join(', ')}</span>

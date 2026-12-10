@@ -11,6 +11,8 @@ import { useIsMobile } from '@/lib/viewport'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
@@ -21,6 +23,7 @@ export default function LivroCapitulo() {
   const router = useRouter()
   const isMobile = useIsMobile()
   const c = acharCapitulo(String(params.ato), String(params.capitulo))
+  useTitulo(c ? (c.publicado || store.papel === 'mestre' ? c.titulo || `Capítulo ${c.numero}` : 'Selado') + ' · Livro' : null)
   const mestre = store.papel === 'mestre'
   const visivel = !!c && (mestre || c.publicado)
   const ato = c ? atoDe(c) : null
@@ -80,9 +83,11 @@ export default function LivroCapitulo() {
     editarCapitulo(c.id, { publicado: v })
     avisar(v ? 'Capítulo publicado para os jogadores.' : 'Capítulo recolhido: só o Mestre vê.')
   }
-  function apagar() {
-    if (!c || !confirm('Apagar este capítulo? Não há como desfazer.')) return
-    removerCapitulo(c.id)
+  async function apagar() {
+    if (!c) return
+    const id = c.id
+    if (!(await confirmar({ titulo: 'Apagar este capítulo?', texto: 'Não há como desfazer.', acao: 'Apagar capítulo', perigo: true }))) return
+    removerCapitulo(id)
     router.push('/livro')
   }
   function mudarNumero(v: string) {
@@ -114,10 +119,10 @@ export default function LivroCapitulo() {
           <aside aria-label="Sumário" style={sx({ flex: "1 1 220px", maxWidth: 280, display: "flex", flexDirection: "column", gap: 18 }, isMobile ? 'max-width: none' : '')}>
             <nav aria-label="Caminho" className="crumbs">
               <a href="/">TERMINAL</a>
-              <span>›</span>
+              <span aria-hidden="true">›</span>
               <a href="/livro">LIVRO</a>
-              <span>›</span>
-              <b>
+              <span aria-hidden="true">›</span>
+              <b aria-current="page">
                 {"CAP. "}
                 {c.numero}
               </b>
@@ -225,7 +230,7 @@ export default function LivroCapitulo() {
                       <i />
                       Cumprido
                     </button>
-                    <button aria-label={`Apagar objetivo ${o.texto}`} onClick={() => { c.objetivos = c.objetivos.filter((x) => x.id !== o.id) }} className="btn btn-g btn-sm">Apagar</button>
+                    <button aria-label={`Apagar objetivo ${o.texto}`} onClick={async () => { if (await confirmar({ titulo: 'Apagar este objetivo?', texto: o.texto, acao: 'Apagar', perigo: true })) c.objetivos = c.objetivos.filter((x) => x.id !== o.id) }} className="btn btn-g btn-sm">Apagar</button>
                   </div>
                 ))}
                 <form onSubmit={(ev) => { ev.preventDefault(); addObjetivo() }} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

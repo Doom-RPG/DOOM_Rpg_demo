@@ -15,5 +15,5 @@ export const avisos = proxy<Aviso[]>([])
 
 export const {
   combatente, salvarCombatente, removerCombatente, nivelAlvo, niveisPendentes, resetar, resumoCombatente,
-  registrarPM, ajustarPM, removerPM, pmAtual, encerrarCapituloAtual, avisar,
+  registrarPM, ajustarPM, removerPM, pmAtual, encerrarCapituloAtual, avisar, fecharAviso, pausarAviso, retomarAviso,
 } = criarAcoes(store, avisos)

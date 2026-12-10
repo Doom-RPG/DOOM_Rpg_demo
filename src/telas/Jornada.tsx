@@ -11,7 +11,7 @@ import ImprimirDossie from '@/components/ImprimirDossie'
 import SeletorProtocolos from '@/components/SeletorProtocolos'
 import Termo from '@/components/Termo'
 import { aplicarAntecedente, aplicarClasse, aplicarRaca, passosDe } from '@/lib/jornada'
-import { useIsMobile } from '@/lib/viewport'
+import { useIsCompacto, useIsMobile } from '@/lib/viewport'
 import { useLocal, useVivo } from '@/lib/vivo'
 import {
   ANTECEDENTES, ARMAS, ATRS, CLASSE, CLASSES, CONJUNTO_PADRAO, CUSTO_COMPRA, ESTILOS, MUNICAO, NOME_ATR, ORIGEM,
@@ -23,6 +23,8 @@ import {
   type Metodo,
 } from '@/rules/motor'
 import { avisar, salvarCombatente, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const TITULOS: Record<string, [string, string]> = {
   raca: ['Escolha sua raça', 'Ela decide sua origem e a honra inicial.'],
@@ -48,6 +50,8 @@ export default function Jornada() {
   useVivo(store)
   const router = useRouter()
   const isMobile = useIsMobile()
+  // tablet e celular: o HUD sai da coluna lateral e vira barra inferior com gaveta (briefing, seção 14)
+  const compacto = useIsCompacto()
   const rasc = store.rascunho
   const passos = rasc ? passosDe(rasc).passos : []
   const l = useLocal(() => ({
@@ -59,6 +63,7 @@ export default function Jornada() {
     logRolagem: [] as string[],
   }))
   const atualId = passos[Math.min(l.idx, passos.length - 1)]?.id
+  useTitulo('Jornada · ' + (passos.find((x) => x.id === atualId)?.nome ?? ''))
 
   // sem rascunho não há Jornada: volta ao Dossiê (o beforeEnter da rota no Vue)
   useEffect(() => {
@@ -178,6 +183,11 @@ export default function Jornada() {
     s.forEach((a, i) => (p.atributosBase[a] = ord[i] ?? null))
     l.picked = null
   }
+  /** botão "Limpar": pergunta antes, porque desfaz a distribuição do jogador */
+  async function pedirLimpar() {
+    if (await confirmar({ titulo: 'Limpar os atributos?', texto: 'A distribuição feita até aqui volta ao começo.', acao: 'Limpar' })) limpar()
+  }
+  /** volta os atributos ao começo do método (também usado ao abrir a compra de 27 e ao trocar de método) */
   function limpar() {
     const q = store.rascunho!
     for (const a of ATRS) q.atributosBase[a] = q.metodo === 'compra27' ? 8 : null
@@ -258,7 +268,7 @@ export default function Jornada() {
 
   return (
     <>
-    {!!store.rascunho && <div className="pa pg" style={{ minHeight: "100vh" }}>
+    {!!store.rascunho && <div className="pa pg" style={{ minHeight: "100dvh" }}>
       <div className="atmo" />
       <header className="nav no-print" style={{ height: 64, position: "sticky", top: "0", zIndex: 30 }}>
         <a href="/" aria-label="Portal Argent, voltar ao Terminal" className="brand">
@@ -284,18 +294,26 @@ export default function Jornada() {
         </span>}
         <a href="/recrutamento" className="btn btn-g btn-sm">Sair</a>
       </header>
-      <main className="wrap z" style={sx({ paddingTop: 22, display: "flex", flexDirection: "column", gap: 22 }, { paddingBottom: isMobile ? '96px' : '36px' })}>
+      <main className="wrap z" style={sx({ paddingTop: 22, display: "flex", flexDirection: "column", gap: 22 }, { paddingBottom: compacto ? '96px' : '36px' })}>
         <div className="no-print" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div role="list" aria-label="Progresso da Jornada" className="ammo" style={sx({ '--n': passos.length })}>
             {vf(passos, (s, i) => (
-              <div key={s.id} role="listitem" aria-current={i === l.idx ? 'step' : undefined} onClick={() => { irPara(i) }} className={cx("sg", { ok: i < l.idx, cur: i === l.idx })} style={sx({ cursor: i < l.idx ? 'pointer' : 'default' })}>
-                <div className="sh" />
-                <span className="lb">
-                  <b>{i + 1}</b>
-                  {!!(!isMobile || i === l.idx) && <>
-                    {isMobile ? s.curto : s.nome}
-                  </>}
-                </span>
+              <div key={s.id} role="listitem" aria-current={i === l.idx ? 'step' : undefined} aria-label={i < l.idx ? undefined : `Passo ${i + 1} de ${passos.length}: ${s.nome}`} className={cx("sg", { ok: i < l.idx, cur: i === l.idx })}>
+                {i < l.idx ? <button type="button" className="sg-ir" aria-label={`Voltar ao passo ${i + 1} de ${passos.length}: ${s.nome}`} onClick={() => { irPara(i) }}>
+                  <div className="sh" />
+                  <span className="lb">
+                    <b>{i + 1}</b>
+                    {!isMobile && s.nome}
+                  </span>
+                </button> : <>
+                  <div className="sh" />
+                  <span className="lb">
+                    <b>{i + 1}</b>
+                    {!!(!isMobile || i === l.idx) && <>
+                      {isMobile ? s.curto : s.nome}
+                    </>}
+                  </span>
+                </>}
               </div>
             ))}
           </div>
@@ -419,9 +437,9 @@ export default function Jornada() {
                 {!!(p.raca === 'sentinela') && <>
                   <div className="hr" />
                   <span className="eb c-ouro">Relíquia Ancestral · Despertar I</span>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  <div role="radiogroup" aria-label="Relíquia" className="seg">
                     {(RELIQUIAS).map((id) => (
-                      <button key={id} aria-pressed={p.racaOpcoes.reliquia === id} onClick={() => { p.racaOpcoes.reliquia = id }} className="btn btn-s" style={sx(p.racaOpcoes.reliquia === id ? 'color: var(--brasa)' : '')}>
+                      <button key={id} type="button" role="radio" aria-checked={p.racaOpcoes.reliquia === id} onClick={() => { p.racaOpcoes.reliquia = id }}>
                         {ARMAS[id].nome}
                         {" · "}
                         {ARMAS[id].dano}
@@ -488,7 +506,7 @@ export default function Jornada() {
                   <a href={'/recrutamento/classes/' + classe.id} className="btn btn-s btn-sm">Ver dossiê completo</a>
                 </div>
                 <p style={{ fontSize: 16 }}>
-                  <b className="c-brasa">
+                  <b className="c-ouro">
                     {"Gancho DOOM · "}
                     {classe.gancho.nome}
                     .
@@ -551,7 +569,7 @@ export default function Jornada() {
                 </div>}
                 <span style={{ flex: 1 }} />
                 {!!(p.metodo !== 'compra27' && valores.length && classe) && <button onClick={sugerir} className="btn btn-g btn-sm">Sugestão da classe</button>}
-                <button onClick={limpar} className="btn btn-g btn-sm">Limpar</button>
+                <button onClick={pedirLimpar} className="btn btn-g btn-sm">Limpar</button>
               </div>
               {(p.metodo === 'compra27') ? <>
                 <div className="pn poco" style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
@@ -593,7 +611,7 @@ export default function Jornada() {
               </> : <>
                 {!!(p.metodo === 'rolagem') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-                    {!p.valoresRolados ? <button onClick={rolarLivre} className="btn btn-p">Rolar 4d6 × 6</button> : <button disabled={!podeRolar(p, 'atributos', limite)} onClick={rolarLivre} className="btn btn-s">Rolar novamente</button>}
+                    {!p.valoresRolados ? <button onClick={rolarLivre} className="btn btn-s">Rolar 4d6 × 6</button> : <button disabled={!podeRolar(p, 'atributos', limite)} onClick={rolarLivre} className="btn btn-s">Rolar novamente</button>}
                     <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>4d6 por atributo; o menor dado sai.</span>
                     <span className="mono mut" style={{ fontSize: 14 }}>
                       {restantes == null ? 'rerolagens sem limite' : `${restantes} rerolagens restantes`}
@@ -624,7 +642,7 @@ export default function Jornada() {
                   </span>}
                 </div>}
                 {!!(p.metodo === 'rolagem_balanceada') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
-                  <button disabled={!!p.valoresRolados} onClick={rolarBalanceada} className="btn btn-p">Rolar 4d6 × 6</button>
+                  <button disabled={!!p.valoresRolados} onClick={rolarBalanceada} className="btn btn-s">Rolar 4d6 × 6</button>
                   <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>Rolagem balanceada: até três conjuntos.</span>
                   <div style={{ flex: "1 1 100%", display: "flex", flexDirection: "column", gap: 4 }}>
                     {(l.logRolagem).map((l) => (
@@ -699,8 +717,8 @@ export default function Jornada() {
                   </button>
                 ))}
               </div>
-              {!!repetidas.length && <div className="pn poco e-brasa" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-                <span className="eb c-brasa">
+              {!!repetidas.length && <div className="pn poco e-uac" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
+                <span className="eb c-alerta">
                   {"Perícia repetida · "}
                   {repetidas.map((s) => PERICIA[s].nome).join(' e ')}
                   {" · escolha outra no lugar ("}
@@ -897,7 +915,8 @@ export default function Jornada() {
               <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 12 }}>
                 <div className="fld">
                   <label htmlFor="jn">Nome do combatente</label>
-                  <input id="jn" value={p.nome ?? ''} onChange={(ev) => (p.nome = ev.target.value as never)} maxLength={40} placeholder="Como o Inferno vai chamar você" className="inp" style={sx(p.nome.trim() ? '' : 'border-color: var(--alerta)')} />
+                  <input id="jn" value={p.nome ?? ''} onChange={(ev) => (p.nome = ev.target.value as never)} maxLength={40} placeholder="Como o Inferno vai chamar você" className="inp" style={sx(p.nome.trim() ? '' : 'border-color: var(--alerta)')} aria-invalid={p.nome.trim() ? undefined : true} aria-describedby={p.nome.trim() ? undefined : 'jn-erro'} />
+                  {!p.nome.trim() && <span id="jn-erro" className="c-alerta" style={{ fontSize: 14 }}>Até os condenados têm nome.</span>}
                 </div>
                 <div className="fld">
                   <label htmlFor="jt">Gênero</label>
@@ -1028,12 +1047,12 @@ export default function Jornada() {
               {(atual.id !== 'juramento') ? <button disabled={!!falta} onClick={avancar} className="btn btn-p btn-lg">Selar escolha</button> : <button disabled={!!falta || l.registrado} onClick={gravar} className="btn btn-p btn-lg">Apresentar-se ao comando</button>}
             </div>
           </section>
-          {!isMobile && <HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} className="no-print" style={{ flex: "1 1 340px", maxWidth: 420, position: "sticky", top: 84 }} />}
+          {!compacto && <HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} className="no-print" style={{ flex: "1 1 340px", maxWidth: 420, position: "sticky", top: 84 }} />}
         </div>
       </main>
-      {!!isMobile && <>
+      {!!compacto && <>
         {!!l.hudAberto && <div onClick={() => { l.hudAberto = false }} className="gv-veu" />}
-        {!!l.hudAberto && <div style={{ position: "fixed", left: "0", right: "0", bottom: 60, zIndex: 41, maxHeight: "80vh", overflow: "auto" }}><HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} /></div>}
+        {!!l.hudAberto && <div style={{ position: "fixed", left: "0", right: "0", bottom: 60, zIndex: 41, maxHeight: "80dvh", overflow: "auto" }}><HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} /></div>}
         <button aria-expanded={l.hudAberto} aria-label="HUD do combatente" onClick={() => { l.hudAberto = !l.hudAberto }} className="no-print" style={{ position: "fixed", left: "0", right: "0", bottom: "0", zIndex: 42, display: "flex", alignItems: "center", gap: 12, minHeight: 60, padding: "0 14px", background: "#110F0E", border: "0", borderTop: "1px solid var(--sangue)", color: "var(--osso)", cursor: "pointer", width: "100%" }}>
           <b className="eb" style={{ color: "var(--osso)" }}>HUD</b>
           <span style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>

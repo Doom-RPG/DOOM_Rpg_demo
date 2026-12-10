@@ -9,6 +9,7 @@ import { ATRS, CLASSE, ESTILOS, MUNICAO, NOME_ATR, PERICIA, TIPOS_MUN, type Atr 
 import { derivar, podeRolar, requisitosNivel, resumoPericias, rolarDadoDeVida, sinal, subirNivel, type EscolhaCristal, type Mudanca } from '@/rules/motor'
 import { avisar, combatente, niveisPendentes, salvarCombatente, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 const OPC = [
   { v: 'pv', t: '+5 PV máximos' },
@@ -27,6 +28,7 @@ export default function Interludio() {
   }))
   const e = l.e
   const p = combatente(params.id)
+  useTitulo(p ? `Interlúdio · ${p.nome}` : null)
   const pend = p ? niveisPendentes(p) : 0
   // no Vue os computed só rodavam dentro do v-else; aqui a ficha ausente sai antes deles
   if (!p) return <NaoEncontrado />
@@ -93,12 +95,12 @@ export default function Interludio() {
       <main className="wrap z" style={{ maxWidth: 980, paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 20 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href="/combatentes">MEUS COMBATENTES</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href={'/combatentes/' + p.id}>{p.nome.toUpperCase()}</a>
-          <span>›</span>
-          <b>INTERLÚDIO</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">INTERLÚDIO</b>
         </nav>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <span className="eb c-ouro">
@@ -117,7 +119,7 @@ export default function Interludio() {
         <div style={sx({ position: "relative", display: "grid", padding: "10px 0" }, { gridTemplateColumns: `repeat(${l.feito.length + pend + 1}, minmax(0, 1fr))` })}>
           {vf(l.feito.length + pend + 1, (k) => (
             <span key={k} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-              <i style={sx({ width: 24, height: 24, transform: "rotate(45deg)" }, p.nivel - l.feito.length + k - 1 < p.nivel ? 'background: #3A2A0C; border: 2px solid var(--ouro)' : p.nivel - l.feito.length + k - 1 === p.nivel ? 'background: var(--uac); border: 2px solid var(--osso)' : 'background: #141110; border: 2px dashed var(--fumaca)')} />
+              <i style={sx({ width: 24, height: 24, transform: "rotate(45deg)" }, p.nivel - l.feito.length + k - 1 < p.nivel ? 'background: #3A2A0C; border: 2px solid var(--ouro)' : p.nivel - l.feito.length + k - 1 === p.nivel ? 'background: var(--uac); border: 2px solid var(--osso)' : 'background: #141110; border: 2px dashed var(--cinza)')} />
               <span className="mono" style={{ fontSize: 14 }}>
                 {"NV "}
                 {p.nivel - l.feito.length + k - 1}

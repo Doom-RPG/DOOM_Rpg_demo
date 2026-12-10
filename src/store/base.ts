@@ -260,19 +260,39 @@ export function criarAcoes(store: Estado, avisos: Aviso[]) {
   }
 
   // ── avisos (toasts)
+  // Duração cresce com o texto (60 ms por letra, mínimo 4,2 s); hover/foco pausa; há botão de fechar (WCAG 2.2.1).
   let seq = 0
+  const timers = new Map<number, ReturnType<typeof setTimeout>>()
+  const duracao = (texto: string) => Math.max(4200, texto.length * 60)
+  function fecharAviso(id: number) {
+    clearTimeout(timers.get(id))
+    timers.delete(id)
+    const i = avisos.findIndex((a) => a.id === id)
+    if (i >= 0) avisos.splice(i, 1)
+  }
+  function agendar(id: number, ms: number) {
+    clearTimeout(timers.get(id))
+    timers.set(id, setTimeout(() => fecharAviso(id), ms))
+  }
   function avisar(texto: string, erro = false) {
     const id = ++seq
     avisos.push({ id, texto, erro })
-    setTimeout(() => {
-      const i = avisos.findIndex((a) => a.id === id)
-      if (i >= 0) avisos.splice(i, 1)
-    }, 4200)
+    agendar(id, duracao(texto))
+  }
+  /** Mouse em cima ou foco no aviso: ele não some enquanto o jogador lê. */
+  function pausarAviso(id: number) {
+    clearTimeout(timers.get(id))
+    timers.delete(id)
+  }
+  /** Ao sair, recomeça a contagem cheia (o jogador estava lendo). */
+  function retomarAviso(id: number) {
+    const a = avisos.find((x) => x.id === id)
+    if (a) agendar(id, duracao(a.texto))
   }
 
   return {
     combatente, salvarCombatente, removerCombatente, nivelAlvo, niveisPendentes, resetar, resumoCombatente,
-    registrarPM, ajustarPM, removerPM, pmAtual, encerrarCapituloAtual, avisar,
+    registrarPM, ajustarPM, removerPM, pmAtual, encerrarCapituloAtual, avisar, fecharAviso, pausarAviso, retomarAviso,
   }
 }
 

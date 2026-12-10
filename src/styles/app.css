@@ -7,6 +7,7 @@
   --osso-2: #D9CDB8; /* texto de lore sobre imagem (unifica #D9CDB8, #E6DAC6, #E2D6C2) */
   --poco-2: #0C0A09; /* fundo de caixa embutida (.caixa) */
   --ouro-hi: #EBC25E; /* ouro em destaque (Interlúdio disponível) */
+  --sangue-ui: #DA4036; /* vermelho de borda/indicador de estado: ≥3,4:1 sobre inferno, carvão e metal (--sangue 2:1, --uac 2,9:1) */
 
   /* Espaçamento: a escala que as telas já usavam (gap/padding 4…48) com nome. */
   --s-1: 4px;
@@ -38,7 +39,10 @@ body {
 }
 
 .pa.app {
+  /* altura da barra do site: 68px no topo (desktop), 74px embaixo (celular); as telas descontam isso */
+  --barra: 68px;
   min-height: 100vh;
+  min-height: 100dvh; /* celular: desconta a barra de endereço que aparece/some */
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -57,7 +61,8 @@ body {
   z-index: 30;
 }
 .pa.app.is-m {
-  padding-bottom: 74px;
+  --barra: 74px;
+  padding-bottom: var(--barra);
 }
 .pa.app > .view {
   flex: 1;
@@ -71,11 +76,13 @@ body {
 /* telas: o artboard tinha altura fixa; aqui ocupa a janela */
 .pa.pg {
   width: 100%;
-  min-height: calc(100vh - 68px);
+  min-height: calc(100vh - var(--barra, 68px));
+  min-height: calc(100dvh - var(--barra, 68px));
 }
 .pa.m {
   width: 100%;
-  min-height: calc(100vh - 74px);
+  min-height: calc(100vh - var(--barra, 74px));
+  min-height: calc(100dvh - var(--barra, 74px));
 }
 
 .navl a.router-link-active:not(.home) {
@@ -226,7 +233,7 @@ body {
   font-weight: 700;
 }
 .dado.descartado {
-  color: var(--fumaca);
+  color: var(--cinza); /* era --fumaca (3,3:1); o risco vermelho e a borda tracejada já marcam o descarte */
   border-style: dashed;
   text-decoration: line-through;
   text-decoration-thickness: 2px;
@@ -395,4 +402,285 @@ body {
   min-height: 64px;
   padding-top: 10px;
   padding-bottom: 10px;
+}
+
+/* Menu inferior: "Mais" é um <button> (abre o painel), com o mesmo visual dos links */
+.pa .mnav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cinza);
+  cursor: pointer;
+}
+.pa .mnav button.on {
+  color: var(--osso);
+  box-shadow: inset 0 3px 0 var(--sangue-ui);
+  background: linear-gradient(180deg, rgba(179, 32, 27, .2), transparent);
+}
+/* Painel "Mais portas" (antes inline), com a busca global no topo */
+.pa .mnav-mais {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--barra);
+  z-index: 41;
+  background: #0B0A09;
+  border-top: 1px solid var(--sangue);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.pa .mnav-mais .srch {
+  width: 100%;
+  margin: 0 0 var(--s-1);
+}
+
+/* "Pular para o conteúdo": fora da tela até receber foco pelo teclado */
+.pa .pular {
+  position: absolute;
+  left: var(--s-2);
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--brasa);
+  color: #120D0B;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.pa .pular:focus {
+  top: var(--s-2);
+}
+/* o contêiner da rota recebe foco por programa; sem anel nele */
+.pa .view:focus {
+  outline: none;
+}
+
+/* Barra de passos da Jornada: passo já feito é um botão (volta pelo teclado), com área de 44px */
+.pa .ammo .sg-ir {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pa .ammo .sg-ir:hover .sh {
+  filter: brightness(1.15);
+}
+
+/* Arquivos: o título do cartão de regra virou h3 (era h5, pulando níveis); mesmo visual do .rc h5 */
+.pa .rc h3 {
+  margin: 0 0 6px;
+  font-family: var(--f-ui);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Aviso com botão de fechar (44px) */
+.pa .toast .toast-tx {
+  flex: 1;
+  padding: 10px 0;
+}
+.pa .toast .toast-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cinza);
+  cursor: pointer;
+}
+.pa .toast .toast-x:hover {
+  color: var(--osso);
+}
+.pa .toast .toast-x svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Alvos de toque de 44px (WCAG 2.5.5 / briefing). portal.css fica intacto; aqui sobrescreve. */
+/* botão pequeno: 40 → 44px */
+.pa .btn-sm {
+  min-height: 44px;
+}
+/* chip que é botão (remover condição, rolagens rápidas): 30 → 44px; o chip só de leitura fica como está */
+.pa button.chip {
+  min-height: 44px;
+  cursor: pointer;
+}
+/* ponto fraco do 3D: área de 44px; o anel visível continua com 30px (desenhado no fundo) e o halo com 48px */
+.pa .hs {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: radial-gradient(circle, rgba(10, 9, 8, .55) 0 13px, var(--hc, var(--ouro)) 13px 15px, transparent 15.5px);
+}
+.pa .hs::after {
+  inset: -2px;
+}
+
+/* Contraste ≥ 4,5:1 nos estados "apagados" (antes ~3,3:1). A diferença continua na forma, não só na cor. */
+/* botão desativado: texto --cinza sobre --aco (4,6:1) */
+.pa .btn:disabled,
+.pa .btn.is-off {
+  background: var(--aco);
+  color: var(--cinza);
+}
+/* valor de atributo já usado: texto --cinza (7:1), borda tracejada e risco */
+.pa .val.used {
+  color: var(--cinza);
+  text-decoration: line-through;
+  text-decoration-color: rgba(232, 220, 200, .35);
+}
+
+/* Movimento reduzido também no que vai para o <body> (portal), fora do escopo .pa do portal.css */
+@media (prefers-reduced-motion: reduce) {
+  .carimbo,
+  .toast,
+  .rc.flutuante,
+  .gv,
+  .gv-veu {
+    animation: none !important;
+    transition: opacity .2s !important;
+  }
+}
+
+/* Passo atual da Jornada: pisca 3 vezes ao chegar e fica aceso (antes piscava para sempre) */
+.pa .ammo .cur .sh {
+  animation-iteration-count: 3;
+}
+
+/* Diálogo de confirmação (Confirmar.tsx), no lugar do window.confirm */
+.pa .confirmar {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  width: min(480px, calc(100vw - 24px));
+  padding: var(--s-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.pa .confirmar-acoes {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+/* ação destrutiva: vermelho UAC (a brasa fica para a ação principal da tela) */
+.pa .btn-perigo {
+  background: var(--uac);
+  color: var(--osso);
+}
+.pa .btn-perigo:hover {
+  background: #C9281F;
+}
+
+/* Botão secundário em ouro (ação do Mestre como "Aprovar"): sem brasa, que é da ação principal */
+.pa .btn-s.c-ouro {
+  color: var(--ouro);
+  border-color: rgba(201, 150, 42, .6);
+}
+
+/* Cor do texto dos botões: ".pa a" e ".pa button" { color: inherit } do portal.css (0,1,1) venciam ".btn-p" (0,1,0)
+   e o texto herdava a cor do pai: cinza ou osso sobre brasa (≈1,6–2,3:1). Aqui (0,2,0) cada variante volta à própria cor. */
+.pa .btn-p {
+  color: #120D0B;
+}
+.pa .btn-s {
+  color: var(--osso);
+}
+.pa .btn-g {
+  color: var(--cinza);
+}
+.pa .btn-g:hover {
+  color: var(--osso);
+}
+
+/* ---- Auditoria WCAG 2.1 AA (dez/2026) ---- */
+
+/* Foco visível (2.4.7): o clip-path do corte chanfrado recorta o outline de .btn e .pn.
+   O anel vai para dentro da forma. Botão sólido: anel duplo escuro + osso (≥5:1 sobre brasa e sobre uac). */
+.pa .btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #120D0B, inset 0 0 0 4px var(--osso);
+}
+/* botão de contorno: a borda (fundo do .btn-s) vira brasa e engrossa */
+.pa .btn-s:focus-visible {
+  background: var(--brasa);
+  box-shadow: none;
+}
+.pa .btn-s:focus-visible::before {
+  inset: 3px;
+}
+/* cartão-link (a.pn): mesma ideia, borda em brasa e mais grossa */
+.pa .pn:focus-visible {
+  outline: none;
+  --edge: var(--brasa);
+}
+.pa .pn:focus-visible::before {
+  inset: 3px;
+}
+
+/* Contraste não-textual (1.4.11): item ativo da barra do celular com vermelho que passa 3:1 */
+.pa .mnav a.on {
+  box-shadow: inset 0 3px 0 var(--sangue-ui);
+}
+
+/* Contraste (1.4.3): título padrão do herói ("A guerra ainda não começou") sobre a imagem.
+   --cinza ficava 2,4–4,4:1 conforme a zona; --osso-2 passa de 4,8:1 até na mais clara. Segue mais apagado que o --osso. */
+.pa .dsp-hero.mut {
+  color: var(--osso-2);
+  text-shadow: 0 2px 14px rgba(10, 9, 8, .7);
+}
+
+/* Migalhas (2.5.5): o link tinha ~20px de altura; área de 44px sem mudar o desenho */
+.pa .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Título do cartão de regra que não é seção (tooltip, legenda do visor, HUD): mesmo visual do .rc h5 */
+.pa .rc .rc-t {
+  display: block;
+  margin: 0 0 6px;
+  font-family: var(--f-ui);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Botão de ícone desligado (girar/aproximar do visor 3D sem modelo carregado) */
+.pa .ib:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }

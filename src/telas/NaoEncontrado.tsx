@@ -1,4 +1,7 @@
+'use client'
+import { useTitulo } from '@/lib/titulo'
 export default function NaoEncontrado() {
+  useTitulo('Sinal perdido')
   return (
     <div className="pa pg">
       <div className="atmo"></div>

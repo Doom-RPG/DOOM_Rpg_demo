@@ -39,12 +39,15 @@ beforeEach(() => {
   resetar()
   avisos.splice(0)
   vi.spyOn(console, 'warn').mockImplementation(() => {})
+  // o happy-dom simula 1024 px (faixa tablet, HUD em gaveta); estes casos leem o HUD lateral do desktop
+  vi.stubGlobal('matchMedia', vi.fn((q: string) => ({ matches: 1440 <= Number(q.match(/max-width:\s*(\d+)px/)?.[1] ?? Infinity), addEventListener() {}, removeEventListener() {} })))
 })
 afterEach(() => {
   cleanup()
   document.body.innerHTML = ''
   tela?.unmount()
   vi.useRealTimers()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 

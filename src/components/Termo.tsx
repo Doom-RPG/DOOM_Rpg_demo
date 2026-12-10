@@ -107,7 +107,7 @@ export default function Termo({ id, titulo, texto, fonte, children }: { id?: str
             aria-label={celular ? (titulo ?? r?.titulo) : undefined}
             style={estilo}
           >
-            <h5>{titulo ?? r?.titulo}</h5>
+            <b className="rc-t">{titulo ?? r?.titulo}</b>
             <p>{texto ?? r?.texto}</p>
             <span className="src" style={{ display: 'block' }}>{fonte ?? r?.fonte}</span>
             {celular && <button type="button" className="btn btn-s btn-sm btn-w" style={{ marginTop: 12 }} onClick={fechar}>Fechar</button>}

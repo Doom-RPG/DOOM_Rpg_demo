@@ -11,12 +11,15 @@ import { capitulosDoAto, criarAto, criarCapitulo, editarAto, moverAto, removerAt
 import { useVivo } from '@/lib/vivo'
 import { store } from '@/store'
 import BannerAoVivo from '@/components/BannerAoVivo'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
 /** Livro: estante por atos. O jogador vê só o que foi publicado; o Mestre cria, ordena e apaga atos e capítulos. */
 export default function Livro() {
   useVivo(store)
+  useTitulo('Livro')
   const router = useRouter()
   const mestre = store.papel === 'mestre'
   const papel = store.papel
@@ -28,8 +31,8 @@ export default function Livro() {
     const c = criarCapitulo(atoId)
     router.push(rotaCapitulo(c))
   }
-  function apagarAto(id: string) {
-    if (confirm('Apagar este ato e todos os capítulos dele? Não há como desfazer.')) removerAto(id)
+  async function apagarAto(id: string) {
+    if (await confirmar({ titulo: 'Apagar este ato?', texto: 'Todos os capítulos dele vão junto. Não há como desfazer.', acao: 'Apagar ato', perigo: true })) removerAto(id)
   }
 
   return (
@@ -125,7 +128,7 @@ export default function Livro() {
               </div>}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(190px, 100%), 1fr))", gap: 14 }}>
                 {(caps).map((c) => (
-                  <a key={c.id} href={rotaCapitulo(c)} className={cx("pn metal heat", { 'e-brasa': c.status === 'em_curso' })} style={{ height: 200, display: "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
+                  <a key={c.id} href={rotaCapitulo(c)} className={cx("pn metal heat", { 'e-uac': c.status === 'em_curso' })} style={{ height: 200, display: "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
                     {!!c.capa && <span style={{ position: "absolute", inset: "0" }}><ImagemMidia id={c.capa} alt="" /></span>}
                     {!!c.capa && <span className="fade-b" />}
                     <span style={{ position: "relative", padding: "16px 16px 0", display: "flex", justifyContent: "space-between", gap: 6 }}>

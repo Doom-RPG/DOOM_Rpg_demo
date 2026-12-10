@@ -12,6 +12,7 @@ import { CATEGORIAS, contagemCodex, entradasCodex, LIMITE_MODELO, type Categoria
 import { salvarMidia } from '@/lib/midia'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const ABAS = [['lore', 'Lore'], ['taticas', 'Táticas conhecidas'], ['fraco', 'Ponto Fraco']] as const
 const primeiro = (cat: CategoriaCodex) => entradasCodex(cat, store.papel).find((e) => !e.bloqueado)?.id ?? null
@@ -22,6 +23,7 @@ const primeiro = (cat: CategoriaCodex) => entradasCodex(cat, store.papel).find((
  */
 export default function Codex() {
   useVivo(store)
+  useTitulo('Codex')
   const l = useLocal(() => ({
     cat: 'colossos' as CategoriaCodex,
     selId: primeiro('colossos'),
@@ -79,10 +81,10 @@ export default function Codex() {
         <aside aria-label="Arquivos do Codex" style={{ flex: "1 1 260px", maxWidth: 320, display: "flex", flexDirection: "column", gap: 16 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <span>CODEX</span>
-            <span>›</span>
-            <b>{(sel?.nome ?? nomeCat).toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{(sel?.nome ?? nomeCat).toUpperCase()}</b>
           </nav>
           <h1 className="dsp dsp-fluid">Codex</h1>
           <ul aria-label="Categorias" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -102,7 +104,7 @@ export default function Codex() {
           </ul>
           <div className="hr" />
           <span className="eb">{nomeCat}</span>
-          {entradas.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, maxHeight: 440, overflow: "auto" }}>
+          {entradas.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(130px, 100%), 1fr))", gap: 8, maxHeight: 440, overflow: "auto" }}>
             {(entradas).map((e) => (
               <Fragment key={e.id}>
                 {!e.bloqueado ? <button type="button" aria-pressed={l.selId === e.id} onClick={() => { l.selId = e.id }} className="pn" style={sx({ height: 104, border: "0", padding: "0", display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "pointer", textAlign: "left" }, { '--edge': l.selId === e.id ? 'var(--uac)' : 'rgba(232,220,200,.14)' })}>

@@ -8,6 +8,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { ARMAS, CLASSE, CLASSES, NOME_ATR, PERICIA, type ClasseId } from '@/rules/dados'
 import { store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
 
 type Classe = (typeof CLASSES)[number]
 const pericias = (x: Classe) => (x.pericias.length === 18 ? 'Quaisquer' : x.pericias.map((s) => PERICIA[s].nome).join(', '))
@@ -18,6 +19,7 @@ export default function Classe() {
   const router = useRouter()
   const l = useLocal(() => ({ gaveta: false, comparar: null as ClasseId | null }))
   const c = CLASSE[params.id as ClasseId]
+  useTitulo(c ? `${c.nome} · Classes` : null)
   const i = CLASSES.findIndex((x) => x.id === c?.id)
   const outra = l.comparar ? CLASSE[l.comparar] : null
   const viz = (d: number) => CLASSES[(i + d + CLASSES.length) % CLASSES.length]
@@ -35,12 +37,12 @@ export default function Classe() {
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 18 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href="/recrutamento">RECRUTAMENTO</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href="/recrutamento/classes/fuzileiro">CLASSES</a>
-          <span>›</span>
-          <b>{c.nome.toUpperCase()}</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">{c.nome.toUpperCase()}</b>
         </nav>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
           <aside aria-label="Lista de classes" style={{ flex: "0 1 260px", minWidth: 220, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -128,7 +130,7 @@ export default function Classe() {
                   </div>
                   <div style={{ width: 1, background: "var(--linha)" }} />
                   <div style={{ flex: "1 1 240px", display: "flex", flexDirection: "column", gap: 10 }}>
-                    <span className="eb c-brasa">Gancho DOOM</span>
+                    <span className="eb c-ouro">Gancho DOOM</span>
                     <p style={{ fontSize: 17 }}>
                       <b>
                         {c.gancho.nome}
@@ -180,11 +182,11 @@ export default function Classe() {
                 <span>{c.papel}</span>
                 <span>{outra.papel}</span>
                 <span className="eb">Dado de Vida</span>
-                <span className={cx("mono", { 'c-brasa': c.dv !== outra.dv })}>
+                <span className={cx("mono", { 'c-ouro': c.dv !== outra.dv })}>
                   d
                   {c.dv}
                 </span>
-                <span className={cx("mono", { 'c-brasa': c.dv !== outra.dv })}>
+                <span className={cx("mono", { 'c-ouro': c.dv !== outra.dv })}>
                   d
                   {outra.dv}
                 </span>
@@ -200,7 +202,7 @@ export default function Classe() {
                 <span className="eb">Conjuração</span>
                 <span>{c.conj ? c.conj.atr + ' · ' + c.conj.modo : 'Não conjura'}</span>
                 <span>{outra.conj ? outra.conj.atr + ' · ' + outra.conj.modo : 'Não conjura'}</span>
-                <span className="eb c-brasa">Gancho</span>
+                <span className="eb c-ouro">Gancho</span>
                 <span>{c.gancho.nome}</span>
                 <span>{outra.gancho.nome}</span>
               </div>

@@ -37,7 +37,8 @@ describe('shell · moldura do app', () => {
   it('Comando só aparece para o mestre; trocar o perfil avisa', async () => {
     montar()
     expect(screen.queryByText('Comando')).toBeNull()
-    await act(async () => fireEvent.click(screen.getByLabelText('Perfil: jogador')))
+    await act(async () => fireEvent.click(screen.getByLabelText('Entrar como Mestre')))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Entrar' })))
     expect(store.papel).toBe('mestre')
     expect(screen.getByText('Comando')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toContain('Acesso de comando liberado.')
@@ -124,7 +125,7 @@ describe('shell · celular', () => {
     const { container } = montar('/livro')
     expect(container.querySelector('.pa.app.is-m')).toBeTruthy()
     expect(container.querySelector('header.nav')).toBeNull()
-    const itens = [...container.querySelectorAll('.mnav a')].map((a) => a.textContent)
+    const itens = [...container.querySelectorAll('.mnav a, .mnav button')].map((a) => a.textContent)
     expect(itens).toEqual(['Recrutar', 'Livro', 'Crônica', 'Codex', 'Mais'])
     expect(container.querySelector('.mnav a.on')!.textContent).toBe('Livro')
     await act(async () => fireEvent.click(screen.getByText('Mais')))

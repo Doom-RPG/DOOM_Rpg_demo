@@ -5,6 +5,8 @@ import Restrito from '@/components/Restrito'
 import { capituloEmCurso, pacoteDaSessao, registrarNota, removerNota } from '@/lib/livro'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const vazia = () => ({ local: '', oque: '', fala: '', autor: '', secreta: false })
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
@@ -13,6 +15,7 @@ const ordenados = () => [...store.livro.capitulos].sort((a, b) => a.numero - b.n
 /** Escriba · notas de cena do Mestre. Notas secretas nunca entram no pacote nem no Livro. */
 export default function EscribaNotas() {
   useVivo(store)
+  useTitulo('Escriba · notas de cena')
   const mestre = store.papel === 'mestre'
   const caps = ordenados()
   const l = useLocal(() => ({ capId: (capituloEmCurso('mestre')?.id ?? ordenados().at(-1)?.id ?? null) as string | null, nota: vazia(), pacote: '' }))
@@ -46,10 +49,10 @@ export default function EscribaNotas() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/comando">COMANDO</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <span>ESCRIBA</span>
-            <span>›</span>
-            <b>NOTAS</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">NOTAS</b>
           </nav>
           <h1 className="dsp dsp-fluid">Escriba · notas de cena</h1>
         </div>
@@ -110,7 +113,7 @@ export default function EscribaNotas() {
               <div className="hr" />
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                 <button type="button" onClick={registrar} className="btn btn-p btn-lg">Registrar nota</button>
-                <button type="button" onClick={() => { Object.assign(nota, vazia()) }} className="btn btn-g">Limpar</button>
+                <button type="button" onClick={async () => { if (await confirmar({ titulo: 'Limpar a nota?', texto: 'O que foi digitado e ainda não foi registrado se perde.', acao: 'Limpar' })) Object.assign(nota, vazia()) }} className="btn btn-g">Limpar</button>
               </div>
             </form>
             <aside aria-label="Linha do tempo" className="pn metal" style={{ flex: "1 1 340px", maxWidth: 460, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -139,7 +142,7 @@ export default function EscribaNotas() {
                     </span>
                     <span style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
                       <span className={cx("tag", n.secreta ? '' : 'ok')} style={{ minHeight: 22, fontSize: 14 }}>{n.secreta ? 'Secreto' : 'Púb.'}</span>
-                      <button aria-label={`Apagar nota das ${hora(n.quando)}`} onClick={() => { removerNota(n.id) }} className="btn btn-g btn-sm">Apagar</button>
+                      <button aria-label={`Apagar nota das ${hora(n.quando)}`} onClick={async () => { if (await confirmar({ titulo: `Apagar a nota das ${hora(n.quando)}?`, texto: 'Não há como desfazer.', acao: 'Apagar', perigo: true })) removerNota(n.id) }} className="btn btn-g btn-sm">Apagar</button>
                     </span>
                   </li>
                 ))}

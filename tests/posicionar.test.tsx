@@ -70,7 +70,7 @@ describe('Termo · cartão no body, com Esc e clique fora', () => {
     const rc = document.body.querySelector(':scope > .rc') as HTMLElement
     expect(rc).not.toBeNull()
     expect(rc.style.position).toBe('fixed')
-    expect(rc.querySelector('h5')!.textContent).toBe('Motosserra')
+    expect(rc.querySelector('.rc-t')!.textContent).toBe('Motosserra')
     expect(w.find('.term').attributes('aria-expanded')).toBe('true')
     w.unmount()
   })

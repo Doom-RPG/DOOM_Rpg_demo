@@ -63,8 +63,8 @@ describe('telas · toda rota abre sem erro, sem dados de exemplo', () => {
     ['/comando', 'Comando'],
     ['/comando/notas', 'Área do Mestre'],
     ['/comando/revisao', 'Área do Mestre'],
-    ['/sistema/componentes', 'Biblioteca de componentes'],
-    ['/sistema/estados', 'Abrindo o slipgate'],
+    ['/sistema/componentes', 'Área do Mestre'],
+    ['/sistema/estados', 'Área do Mestre'],
     ['/rota/que/nao/existe', 'Você se perdeu no Inferno'],
     ['/recrutamento/racas/elfo', 'Você se perdeu no Inferno'],
     ['/combatentes/ninguem', 'Você se perdeu no Inferno'],
@@ -133,7 +133,10 @@ describe('telas · Terminal e navegação', () => {
   it('Comando só aparece na navegação para o Mestre', async () => {
     const w = await abrir('/')
     expect(w.find('nav.navl a[href="/comando"]').exists()).toBe(false)
-    await w.find('button[aria-label="Perfil: jogador"]').trigger('click')
+    await w.find('button[aria-label="Entrar como Mestre"]').trigger('click')
+    const entrar = [...document.querySelectorAll('[role="alertdialog"] button')].find((x) => x.textContent === 'Entrar') as HTMLButtonElement
+    await new DOMWrapper(entrar).trigger('click')
+    await flushPromises()
     expect(store.papel).toBe('mestre')
     expect(w.find('nav.navl a[href="/comando"]').exists()).toBe(true)
   })
@@ -409,8 +412,12 @@ describe('telas · painel do Mestre', () => {
     await b.find('input[type="search"]').setValue('ancestral')
     await b.find('[data-inimigo] button[aria-label="Duplicar Imp Ancestral"]').trigger('click')
     expect(store.bestiario).toHaveLength(33)
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await b.find('[data-inimigo] button[aria-label="Apagar Imp Ancestral"]').trigger('click')
+    expect(store.bestiario).toHaveLength(33)
+    // confirmação no diálogo do Portal (antes window.confirm)
+    const sim = [...document.querySelectorAll('[role="alertdialog"] button')].find((x) => x.textContent === 'Apagar') as HTMLButtonElement
+    await new DOMWrapper(sim).trigger('click')
+    await flushPromises()
     expect(store.bestiario).toHaveLength(32)
   })
 })
@@ -445,7 +452,7 @@ describe('componentes', () => {
     const w = mount(HudCombatente, { props: { p: rhea() } })
     expect(w.findAll('.sbar .v').map((v) => v.text())).toEqual(['11 / 11', '3 / 3'])
     expect(w.find('.shield b').text()).toBe('17')
-    expect(w.find('.rc h5').text()).toBe('Pontos de Vida')
+    expect(w.find('.rc .rc-t').text()).toBe('Pontos de Vida')
     await w.find('button[aria-label="Classe de Armadura 17"]').trigger('click')
     expect(w.find('.rc p').text()).toContain('Armadura de Combate UAC 16 + Estilo Defesa 1')
   })

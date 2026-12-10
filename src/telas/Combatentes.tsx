@@ -3,6 +3,7 @@ import { useSnapshot } from 'valtio'
 import Retrato from '@/components/Retrato'
 import { derivar, rotulo, sinal, type Personagem } from '@/rules/motor'
 import { niveisPendentes, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
 
 const retrato = { width: 110, height: 136, flex: 'none' } as const
 const cartao = { display: 'flex', gap: 18, padding: 14, alignItems: 'center' } as const
@@ -10,6 +11,7 @@ const corpo = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, f
 
 export default function Combatentes() {
   const s = useSnapshot(store)
+  useTitulo('Meus Combatentes')
   const fichas = (s.combatentes as Personagem[]).map((p) => ({ p, d: derivar(p), pend: niveisPendentes(p) }))
   const rascunho = s.rascunho as Personagem | null
 
@@ -17,10 +19,11 @@ export default function Combatentes() {
     <div className="pa pg">
       <div className="atmo"></div>
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span>›</span><b>MEUS COMBATENTES</b></nav>
+        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span aria-hidden="true">›</span><b aria-current="page">MEUS COMBATENTES</b></nav>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
           <h1 className="dsp dsp-fluid">Meus Combatentes</h1>
-          <a className="btn btn-p" href="/recrutamento">Novo combatente</a>
+          {/* uma brasa por tela: com a lista vazia, a ação principal é o "Comece a sua Jornada" do estado vazio */}
+          {!!(fichas.length || rascunho) && <a className="btn btn-p" href="/recrutamento">Novo combatente</a>}
         </div>
 
         {!fichas.length && !rascunho && (

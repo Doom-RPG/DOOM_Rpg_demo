@@ -12,6 +12,8 @@ import { FACCOES, GRAUS, type Inimigo } from '@/rules/bestiario'
 import { FONTES_PM, PM_DOIS_NIVEIS, TETO_ATO, type FontePM } from '@/rules/dados'
 import { derivar, encerrarCapitulo, inimigoVazio, METODOS, sinal } from '@/rules/motor'
 import { ajustarPM, avisar, encerrarCapituloAtual, nivelAlvo, pmAtual, registrarPM, removerPM, resetar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const rotuloFonte = (f: FontePM | 'ajuste') => (f === 'ajuste' ? 'Ajuste manual' : FONTES_PM[f].nome)
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
@@ -19,6 +21,7 @@ const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
 /** Painel do Mestre: o que aqui muda aparece para os jogadores na hora (neste aparelho) ou pelo arquivo da campanha. */
 export default function Comando() {
   useVivo(store)
+  useTitulo('Comando')
   /** a campanha pode ser trocada inteira (importar, zerar): sempre ler do store */
   const c = store.campanha
   const l = useLocal(() => ({ ajuste: '', nota: '', linhaFeed: '', importando: false, busca: '', faccao: '', grau: '', editando: null as Inimigo | null }))
@@ -31,8 +34,8 @@ export default function Comando() {
     store.campanha.interludio = 0
     avisar(`Nível do grupo: ${store.campanha.nivelGrupo}.`)
   }
-  function zerar() {
-    if (confirm('Apagar campanha, fichas, Livro e Bestiário deste aparelho e começar do zero? Não há como desfazer.')) resetar()
+  async function zerar() {
+    if (await confirmar({ titulo: 'Começar do zero?', texto: 'Apaga campanha, fichas, Livro e Bestiário deste aparelho. Não há como desfazer.', acao: 'Apagar tudo', perigo: true })) resetar()
   }
 
   // ── método de atributos e rerolagens (o computed com get/set do Vue)
@@ -102,8 +105,8 @@ export default function Comando() {
     const copia: Inimigo = { ...JSON.parse(JSON.stringify(i)), id: inimigoVazio().id, nome: `${i.nome} (cópia)`, revelado: { ficha: false, lore: false, taticas: false, pontoFraco: false } }
     store.bestiario.splice(store.bestiario.indexOf(i) + 1, 0, copia)
   }
-  function apagar(i: Inimigo) {
-    if (!confirm(`Apagar ${i.nome} do Bestiário?`)) return
+  async function apagar(i: Inimigo) {
+    if (!(await confirmar({ titulo: `Apagar ${i.nome} do Bestiário?`, acao: 'Apagar', perigo: true }))) return
     store.bestiario = store.bestiario.filter((x) => x.id !== i.id)
   }
 
@@ -113,8 +116,8 @@ export default function Comando() {
       <main className="wrap z" style={{ maxWidth: 1100, paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 20 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
-          <b>COMANDO</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">COMANDO</b>
         </nav>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
           <h1 className="dsp dsp-fluid">Comando</h1>
@@ -312,7 +315,7 @@ export default function Comando() {
             </form>
             {c.marcos.registro.length ? <ol aria-label="Registro de PM do capítulo" style={{ display: "flex", flexDirection: "column", gap: 2, maxHeight: 240, overflow: "auto" }}>
               {([...c.marcos.registro].reverse()).map((r) => (
-                <li key={r.id} style={{ display: "grid", gridTemplateColumns: "52px 1fr auto auto", gap: 10, alignItems: "center", padding: "4px 6px", fontSize: 15 }}>
+                <li key={r.id} style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto auto", gap: 10, alignItems: "center", padding: "4px 6px", fontSize: 15 }}>
                   <span className="mono c-ouro">{hora(r.quando)}</span>
                   <span>
                     {rotuloFonte(r.fonte)}

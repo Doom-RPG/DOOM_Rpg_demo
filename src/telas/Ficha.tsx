@@ -16,6 +16,8 @@ import { d as dado, derivar, nivelBandoleira, pendencia, rolar, sinal, type Ataq
 import { PROTOCOLO, type Protocolo } from '@/rules/protocolos'
 import { avisar, combatente, niveisPendentes, removerCombatente, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const ABAS = [['combate', 'Combate'], ['pericias', 'Perícias'], ['arsenal', 'Arsenal'], ['protocolos', 'Protocolos'], ['equip', 'Equipamento'], ['honra', 'Honra e Base'], ['historia', 'História']]
 const hora = () => new Date().toTimeString().slice(0, 5)
@@ -37,6 +39,7 @@ export default function Ficha() {
     editandoProt: false,
   }))
   const p = combatente(params.id)
+  useTitulo(p ? `${p.nome} · Ficha` : null)
   // no Vue os computed só rodavam dentro do v-else; aqui a ficha ausente sai antes deles
   if (!p) return <NaoEncontrado />
   const d = derivar(p)
@@ -95,9 +98,10 @@ export default function Ficha() {
     p!.status = 'aprovado'
     avisar('Ficha aprovada pelo comando.')
   }
-  function excluir() {
-    if (!confirm(`Apagar ${p!.nome} para sempre? Não há como desfazer.`)) return
-    removerCombatente(p!.id)
+  async function excluir() {
+    const { id, nome } = p!
+    if (!(await confirmar({ titulo: `Apagar ${nome} para sempre?`, texto: 'A ficha some deste aparelho. Não há como desfazer.', acao: 'Apagar', perigo: true }))) return
+    removerCombatente(id)
     router.push('/combatentes')
   }
   /** a ficha está completa (selada ou aprovada): o rolador entra no acompanhamento ao vivo */
@@ -130,14 +134,14 @@ export default function Ficha() {
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/combatentes">MEUS COMBATENTES</a>
-            <span>›</span>
-            <b>{p.nome.toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{p.nome.toUpperCase()}</b>
           </nav>
           <div className="no-print" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <span className={cx("tag", p.status === 'aprovado' ? 'ok' : 'gold')}>{p.status === 'aprovado' ? 'Aprovado pelo Mestre' : 'Aguardando o Mestre'}</span>
-            {!!(mestre && p.status !== 'aprovado') && <button onClick={aprovar} className="btn btn-p btn-sm">Aprovar</button>}
+            {!!(mestre && p.status !== 'aprovado') && <button onClick={aprovar} className="btn btn-s btn-sm c-ouro">Aprovar</button>}
             <button aria-pressed={l.sessao} onClick={() => { l.sessao = !l.sessao }} className={cx("sw", { on: l.sessao })}>
               <i />
               Modo sessão
@@ -181,7 +185,7 @@ export default function Ficha() {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span className="eb"><Termo id="honra">Honra</Termo></span>
+                <h2 className="eb"><Termo id="honra">Honra</Termo></h2>
                 <span className="mono c-ouro" style={{ fontSize: 15 }}>
                   {sinal(p.honra)}
                   {" · "}
@@ -212,7 +216,7 @@ export default function Ficha() {
             </div>
             <div className="hr" />
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <span className="eb">Histórico</span>
+              <h2 className="eb">Histórico</h2>
               {vf(p.historico.slice(0, 8), (h, i) => (
                 <p key={i} style={{ fontSize: 15, display: "flex", gap: 10 }}>
                   <span className="mono c-ouro" style={{ flex: "none" }}>{quando(h.quando)}</span>
@@ -230,7 +234,7 @@ export default function Ficha() {
             </div>
             {(l.aba === 'combate') ? <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                <span className="eb">Ataques · clique para rolar</span>
+                <h2 className="eb">Ataques · clique para rolar</h2>
                 <span className="mono mut" style={{ fontSize: 14 }}>
                   {"TR "}
                   {ATRS.filter((a) => d.tr[a].prof).map((a) => `${a} ${sinal(d.tr[a].valor)}`).join(' · ')}
@@ -272,7 +276,7 @@ export default function Ficha() {
                   </div>
                 </div>
                 <div className="pn poco" style={{ flex: "1 1 200px", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <span className="eb">Registro</span>
+                  <h2 className="eb">Registro</h2>
                   {vf(l.log, (l, i) => (
                     <span key={i} className="mono mut" style={{ fontSize: 14 }}>{l}</span>
                   ))}
@@ -314,7 +318,7 @@ export default function Ficha() {
                   {!p.estado.condicoes.length && <span className="v" style={{ fontSize: 18 }}>nenhuma</span>}
                   <span style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                     {(p.estado.condicoes).map((c) => (
-                      <button key={c} aria-label={'Remover ' + c} onClick={() => { p.estado.condicoes = p.estado.condicoes.filter((x) => x !== c) }} className="chip neg" style={{ cursor: "pointer" }}>
+                      <button key={c} aria-label={'Remover ' + c} onClick={() => { p.estado.condicoes = p.estado.condicoes.filter((x) => x !== c) }} className="chip neg">
                         {c}
                         {" ×"}
                       </button>
@@ -406,10 +410,10 @@ export default function Ficha() {
                   </div>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                  <span className="eb">
+                  <h2 className="eb">
                     {"Protocolos escolhidos · "}
                     {meus.length}
-                  </span>
+                  </h2>
                   <span style={{ flex: 1 }} />
                   <button aria-pressed={l.editandoProt} onClick={() => { l.editandoProt = !l.editandoProt }} className="btn btn-s btn-sm on-carvao no-print">{l.editandoProt ? 'Concluir edição' : 'Editar protocolos'}</button>
                 </div>
@@ -437,7 +441,7 @@ export default function Ficha() {
                   </div>
                 </>}
                 {!!p.anotacoes && <div className="pn poco" style={{ padding: "12px 14px" }}>
-                  <span className="eb">Anotações</span>
+                  <h2 className="eb">Anotações</h2>
                   <p style={{ fontSize: 15, whiteSpace: "pre-line" }}>{p.anotacoes}</p>
                 </div>}
               </>}
@@ -468,7 +472,7 @@ export default function Ficha() {
                 {" "}
                 {classe.gancho.texto}
               </p>
-              <span className="eb">Equipamento</span>
+              <h2 className="eb">Equipamento</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: 8 }}>
                 {(ITENS.filter((x) => x.grupo === 'equipamento')).map((i) => (
                   <div key={i.id} className="pn metal" style={{ display: "grid", gridTemplateColumns: "72px 1fr", gap: 10, alignItems: "center", padding: "8px 10px 8px 8px" }}>
@@ -480,7 +484,7 @@ export default function Ficha() {
                   </div>
                 ))}
               </div>
-              <span className="eb">Melhorias</span>
+              <h2 className="eb">Melhorias</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: 8 }}>
                 {(ITENS.filter((x) => x.grupo === 'melhoria')).map((i) => (
                   <div key={i.id} className="pn metal" style={{ display: "grid", gridTemplateColumns: "72px 1fr auto", gap: 10, alignItems: "center", padding: "8px 12px 8px 8px" }}>
@@ -502,7 +506,7 @@ export default function Ficha() {
                 {p.cristais.map((c) => (c.escolha === 'pv' ? '+5 PV' : c.escolha === 'pep' ? '+5 PEP' : 'Bandoleira')).join(' · ')}
                 .
               </p>}
-              <span className="eb">Inventário · coletáveis e power-ups</span>
+              <h2 className="eb">Inventário · coletáveis e power-ups</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 8 }}>
                 {(ITENS.filter((x) => x.grupo === 'coletavel' || x.grupo === 'powerup')).map((i) => (
                   <div key={i.id} className="pn metal" style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 10, alignItems: "center", padding: "8px 10px 8px 8px" }}>
@@ -557,7 +561,7 @@ export default function Ficha() {
             </div> : null}
           </section>
           <aside aria-label="Barras de status" className="pn metal e-sangue" style={{ '--cut': "20px", flex: "1 1 320px", maxWidth: 360, padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
-            <span className="eb" style={{ color: "var(--osso)" }}>Status em jogo</span>
+            <h2 className="eb" style={{ color: "var(--osso)" }}>Status em jogo</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <b className="hc" style={{ fontSize: 18 }}>PV</b>
@@ -630,7 +634,7 @@ export default function Ficha() {
               </div>
             </div>
             <div className="hr" />
-            <span className="eb">Munição</span>
+            <h2 className="eb">Munição</h2>
             {(municao).map((m) => (
               <div key={m.t} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "6px 10px", alignItems: "center" }}>
                 <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -681,6 +685,7 @@ export default function Ficha() {
             </div>
             {!!l.sessao && <button onClick={descansoLongo} className="btn btn-s btn-sm on-carvao no-print">Descanso longo</button>}
             <div className="hr" />
+            {/* atributos em grade 3 × 2 de propósito (briefing, HUD do combatente); cabe em 375 px */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
               {(ATRS).map((a) => (
                 <div key={a} className="at">

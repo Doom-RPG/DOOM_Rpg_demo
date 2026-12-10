@@ -6,9 +6,12 @@ import { lerFoto } from '@/lib/foto'
 import { useLocal, useVivo } from '@/lib/vivo'
 import { novoPersonagem, rotulo } from '@/rules/motor'
 import { avisar, store } from '@/store'
+import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 export default function Recrutamento() {
   useVivo(store)
+  useTitulo('Recrutamento')
   const router = useRouter()
   const l = useLocal(() => ({ nome: store.rascunho?.nome ?? '', foto: (store.rascunho?.foto ?? null) as string | null }))
   const temNome = l.nome.trim().length > 0
@@ -47,7 +50,8 @@ export default function Recrutamento() {
     store.vindoDaJornada = false
     router.push('/recrutamento/jornada')
   }
-  function descartar() {
+  async function descartar() {
+    if (!(await confirmar({ titulo: 'Descartar o rascunho?', texto: 'Nome, foto e escolhas da Jornada somem. Não há como desfazer.', acao: 'Descartar', perigo: true }))) return
     store.rascunho = null
     l.nome = ''
     l.foto = null
@@ -74,8 +78,8 @@ export default function Recrutamento() {
       <main className="wrap z" style={{ paddingTop: 22, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 22 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
-          <b>RECRUTAMENTO</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">RECRUTAMENTO</b>
         </nav>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
