@@ -30,7 +30,7 @@ export default function MobileNav() {
     <>
       {mais && <div className="gv-veu" onClick={() => setMais(false)}></div>}
       {mais && (
-        <div ref={painel} id="mais-portas" className="mnav-mais" role="dialog" aria-label="Mais portas">
+        <div ref={painel} id="mais-portas" className="mnav-mais" role="dialog" aria-modal="true" aria-label="Mais portas">
           <label className="srch">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 21 21" /></svg>
             <input value={busca} onChange={(e) => setBusca(e.target.value)} type="search" placeholder="Vasculhar os arquivos…" aria-label="Busca global" onKeyDown={(e) => e.key === 'Enter' && buscar()} />

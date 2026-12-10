@@ -10,7 +10,7 @@ export default function Origens() {
     <div className="pa pg">
       <div className="atmo"></div>
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span>›</span><a href="/recrutamento">RECRUTAMENTO</a><span>›</span><b>ORIGENS</b></nav>
+        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span aria-hidden="true">›</span><a href="/recrutamento">RECRUTAMENTO</a><span aria-hidden="true">›</span><b aria-current="page">ORIGENS</b></nav>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <h1 className="dsp dsp-fluid">Origens</h1>
           <p className="lore" style={{ fontSize: 20, fontStyle: 'italic' }}>Onde tudo começou. A raça decide; aqui você só lê o mundo.</p>

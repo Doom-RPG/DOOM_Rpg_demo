@@ -7,6 +7,7 @@
   --osso-2: #D9CDB8; /* texto de lore sobre imagem (unifica #D9CDB8, #E6DAC6, #E2D6C2) */
   --poco-2: #0C0A09; /* fundo de caixa embutida (.caixa) */
   --ouro-hi: #EBC25E; /* ouro em destaque (Interlúdio disponível) */
+  --sangue-ui: #DA4036; /* vermelho de borda/indicador de estado: ≥3,4:1 sobre inferno, carvão e metal (--sangue 2:1, --uac 2,9:1) */
 
   /* Espaçamento: a escala que as telas já usavam (gap/padding 4…48) com nome. */
   --s-1: 4px;
@@ -423,7 +424,7 @@ body {
 }
 .pa .mnav button.on {
   color: var(--osso);
-  box-shadow: inset 0 2px 0 var(--uac);
+  box-shadow: inset 0 3px 0 var(--sangue-ui);
   background: linear-gradient(180deg, rgba(179, 32, 27, .2), transparent);
 }
 /* Painel "Mais portas" (antes inline), com a busca global no topo */
@@ -621,4 +622,65 @@ body {
 }
 .pa .btn-g:hover {
   color: var(--osso);
+}
+
+/* ---- Auditoria WCAG 2.1 AA (dez/2026) ---- */
+
+/* Foco visível (2.4.7): o clip-path do corte chanfrado recorta o outline de .btn e .pn.
+   O anel vai para dentro da forma. Botão sólido: anel duplo escuro + osso (≥5:1 sobre brasa e sobre uac). */
+.pa .btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #120D0B, inset 0 0 0 4px var(--osso);
+}
+/* botão de contorno: a borda (fundo do .btn-s) vira brasa e engrossa */
+.pa .btn-s:focus-visible {
+  background: var(--brasa);
+  box-shadow: none;
+}
+.pa .btn-s:focus-visible::before {
+  inset: 3px;
+}
+/* cartão-link (a.pn): mesma ideia, borda em brasa e mais grossa */
+.pa .pn:focus-visible {
+  outline: none;
+  --edge: var(--brasa);
+}
+.pa .pn:focus-visible::before {
+  inset: 3px;
+}
+
+/* Contraste não-textual (1.4.11): item ativo da barra do celular com vermelho que passa 3:1 */
+.pa .mnav a.on {
+  box-shadow: inset 0 3px 0 var(--sangue-ui);
+}
+
+/* Contraste (1.4.3): título padrão do herói ("A guerra ainda não começou") sobre a imagem.
+   --cinza ficava 2,4–4,4:1 conforme a zona; --osso-2 passa de 4,8:1 até na mais clara. Segue mais apagado que o --osso. */
+.pa .dsp-hero.mut {
+  color: var(--osso-2);
+  text-shadow: 0 2px 14px rgba(10, 9, 8, .7);
+}
+
+/* Migalhas (2.5.5): o link tinha ~20px de altura; área de 44px sem mudar o desenho */
+.pa .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Título do cartão de regra que não é seção (tooltip, legenda do visor, HUD): mesmo visual do .rc h5 */
+.pa .rc .rc-t {
+  display: block;
+  margin: 0 0 6px;
+  font-family: var(--f-ui);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Botão de ícone desligado (girar/aproximar do visor 3D sem modelo carregado) */
+.pa .ib:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }

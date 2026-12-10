@@ -5,5 +5,5 @@ import Dual from '@/components/Dual'
 import SoMestre from '@/components/SoMestre'
 
 export default function Pagina() {
-  return <SoMestre><Dual desktop={Estados} mobile={EstadosMobile} /></SoMestre>
+  return <SoMestre titulo="Estados"><Dual desktop={Estados} mobile={EstadosMobile} /></SoMestre>
 }

@@ -81,10 +81,10 @@ export default function Codex() {
         <aside aria-label="Arquivos do Codex" style={{ flex: "1 1 260px", maxWidth: 320, display: "flex", flexDirection: "column", gap: 16 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <span>CODEX</span>
-            <span>›</span>
-            <b>{(sel?.nome ?? nomeCat).toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{(sel?.nome ?? nomeCat).toUpperCase()}</b>
           </nav>
           <h1 className="dsp dsp-fluid">Codex</h1>
           <ul aria-label="Categorias" style={{ display: "flex", flexDirection: "column", gap: 2 }}>

@@ -49,10 +49,10 @@ export default function EscribaNotas() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/comando">COMANDO</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <span>ESCRIBA</span>
-            <span>›</span>
-            <b>NOTAS</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">NOTAS</b>
           </nav>
           <h1 className="dsp dsp-fluid">Escriba · notas de cena</h1>
         </div>

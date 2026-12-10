@@ -19,7 +19,7 @@ export default function Combatentes() {
     <div className="pa pg">
       <div className="atmo"></div>
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span>›</span><b>MEUS COMBATENTES</b></nav>
+        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span aria-hidden="true">›</span><b aria-current="page">MEUS COMBATENTES</b></nav>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
           <h1 className="dsp dsp-fluid">Meus Combatentes</h1>
           {/* uma brasa por tela: com a lista vazia, a ação principal é o "Comece a sua Jornada" do estado vazio */}

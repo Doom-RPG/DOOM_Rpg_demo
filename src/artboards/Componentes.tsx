@@ -317,7 +317,7 @@ export default function Componentes() {
                   .
                 </span>
                 <div className="rc">
-                  <h5>Vacilante</h5>
+                  <b className="rc-t">Vacilante</b>
                   <p>
                     Com 15% ou menos dos PV, uma criatura de grau Capitão ou inferior para, cambaleando. Hora de executar.
                   </p>
@@ -331,7 +331,7 @@ export default function Componentes() {
                   {" é 17."}
                 </span>
                 <div className="rc">
-                  <h5>Classe de Armadura</h5>
+                  <b className="rc-t">Classe de Armadura</b>
                   <p>CA 17 = Armadura de Combate 16 + Estilo Defesa 1.</p>
                   <div className="src">Guia do Combatente, cap. 6</div>
                 </div>
@@ -501,12 +501,12 @@ export default function Componentes() {
               </div>
               <nav aria-label="Exemplo de migalhas" className="crumbs">
                 <span>TERMINAL</span>
-                <span>›</span>
+                <span aria-hidden="true">›</span>
                 <span>RECRUTAMENTO</span>
-                <span>›</span>
+                <span aria-hidden="true">›</span>
                 <span>RAÇAS</span>
-                <span>›</span>
-                <b>MAYKR</b>
+                <span aria-hidden="true">›</span>
+                <b aria-current="page">MAYKR</b>
               </nav>
             </div>
           </section>

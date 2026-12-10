@@ -9,6 +9,7 @@ import { movimentoReduzido } from '@/lib/movimento'
 /**
  * Visor do Codex. Com modelo (.stl ou .3mf, enviado pelo Mestre ou em public/models/<id>.stl|.3mf), abre a cena 3D
  * com three.js carregado só aqui: arrastar gira, roda ou pinça aproxima, botão direito ou dois dedos movem.
+ * Pelo teclado: com o modelo em foco, setas movem e Shift+setas giram; os botões abaixo giram e aproximam.
  * Sem modelo, mostra a prévia 2D com os pontos de interesse.
  */
 export type Luz = 'inferno' | 'marte' | 'urdak'
@@ -27,7 +28,7 @@ const LUZES: Record<Luz, { nome: string; palco: string; anel: string; chave: num
   urdak: { nome: 'Urdak', palco: 'radial-gradient(60% 55% at 50% 62%, rgba(127,214,255,.32), rgba(10,50,70,.5) 55%, #050708 85%)', anel: 'rgba(127,214,255,.85)', chave: 0xd8f3ff, contra: 0x7fd6ff },
 }
 
-type Cena = { dispose: () => void; reset: () => void; auto: (v: boolean) => void; luz: (l: Luz) => void }
+type Cena = { dispose: () => void; reset: () => void; auto: (v: boolean) => void; luz: (l: Luz) => void; girar: (rad: number) => void; zoom: (fator: number) => void }
 
 /** public/models/indice.json lista os modelos publicados com o site (ex.: ["imp.stl", "serrat.3mf"]). */
 let indice: Promise<string[]> | null = null
@@ -95,7 +96,8 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
         renderer.setSize(el.clientWidth, el.clientHeight)
-        renderer.domElement.setAttribute('aria-label', `Modelo 3D de ${nome}`)
+        renderer.domElement.setAttribute('aria-label', `Modelo 3D de ${nome}. Setas movem, Shift+setas giram.`)
+        renderer.domElement.tabIndex = 0
         renderer.domElement.setAttribute('role', 'img')
         renderer.domElement.style.touchAction = 'none'
         el.appendChild(renderer.domElement)
@@ -124,6 +126,15 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
         controles.target.set(0, 0, 0)
         controles.update()
         controles.saveState()
+        controles.listenToKeyEvents(renderer.domElement)
+        // giro e zoom pelos botões: mexe a câmera em volta do alvo, como o arrastar faria
+        const deslocar = (f: (o: import('three').Vector3) => void) => {
+          const o = camera.position.clone().sub(controles.target)
+          f(o)
+          camera.position.copy(controles.target).add(o)
+          controles.update()
+        }
+        const eixoY = new THREE.Vector3(0, 1, 0)
         let raf = 0
         const quadro = () => {
           raf = requestAnimationFrame(quadro)
@@ -139,6 +150,8 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
         obs.observe(el)
         cena.current = {
           reset: () => controles.reset(),
+          girar: (rad) => deslocar((o) => o.applyAxisAngle(eixoY, rad)),
+          zoom: (fator) => deslocar((o) => o.multiplyScalar(fator)),
           auto: (v) => (controles.autoRotate = v),
           luz: (l) => {
             chave.color.setHex(LUZES[l].chave)
@@ -147,6 +160,7 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
           dispose: () => {
             cancelAnimationFrame(raf)
             obs.disconnect()
+            controles.stopListenToKeyEvents()
             controles.dispose()
             objeto.traverse((o) => {
               const m = o as import('three').Mesh
@@ -214,11 +228,19 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
           <span className="tag dim">{estado === '3d' ? 'Modelo 3D' : 'Prévia 2D'}</span>
           {estado === 'erro' && <span className="mono c-alerta" role="alert" style={{ fontSize: 14 }}>Sinal perdido: o modelo não abriu ({erro}). Mostrando a imagem.</span>}
         </div>
-        {legenda && estado !== '3d' && <div style={{ position: 'absolute', right: 16, top: 14 }} className="rc" role="note"><h5>{legenda.nome}</h5><p style={{ fontSize: 15 }}>{legenda.texto}</p></div>}
-        <span className="mono mut" style={{ position: 'absolute', left: 16, bottom: 14, fontSize: 14 }}>{estado === '3d' ? 'ARRASTAR = GIRAR · ROLAR OU PINÇAR = ZOOM · BOTÃO DIREITO OU DOIS DEDOS = MOVER' : 'SEM MODELO 3D · O MESTRE PODE ENVIAR .STL OU .3MF'}</span>
+        {legenda && estado !== '3d' && <div style={{ position: 'absolute', right: 16, top: 14 }} className="rc" role="note"><b className="rc-t">{legenda.nome}</b><p style={{ fontSize: 15 }}>{legenda.texto}</p></div>}
+        <span className="mono mut" style={{ position: 'absolute', left: 16, bottom: 14, fontSize: 14 }}>{estado === '3d' ? 'ARRASTAR OU SHIFT+SETAS = GIRAR · ROLAR OU PINÇAR = ZOOM · BOTÃO DIREITO, DOIS DEDOS OU SETAS = MOVER' : 'SEM MODELO 3D · O MESTRE PODE ENVIAR .STL OU .3MF'}</span>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <button className="ib" aria-label="Restaurar câmera" onClick={restaurar}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 4v6h6" /><path d="M4 10a8 8 0 1 1 2 7" /></svg></button>
+        {([
+          ['Girar para a esquerda', () => cena.current?.girar(-Math.PI / 12), <path key="e" d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />],
+          ['Girar para a direita', () => cena.current?.girar(Math.PI / 12), <path key="d" d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />],
+          ['Aproximar', () => cena.current?.zoom(0.85), <path key="a" d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 21 21M10.5 8v5M8 10.5h5" />],
+          ['Afastar', () => cena.current?.zoom(1 / 0.85), <path key="f" d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 21 21M8 10.5h5" />],
+        ] as const).map(([rotulo, agir, icone]) => (
+          <button key={rotulo} className="ib" aria-label={rotulo} title={rotulo} disabled={estado !== '3d'} onClick={agir}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{icone}</svg></button>
+        ))}
         <button className={'sw' + (auto ? ' on' : '')} aria-pressed={auto} style={{ marginLeft: 6 }} onClick={() => setAuto(!auto)}><i></i>Girar sozinho</button>
         <span style={{ flex: 1 }}></span>
         <span className="eb">Luz</span>

@@ -39,7 +39,7 @@ export default function Arquivos() {
     <div className="pa pg">
       <div className="atmo"></div>
       <main className="wrap z" style={{ maxWidth: 1100, paddingTop: 20, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span>›</span><b>ARQUIVOS</b></nav>
+        <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span aria-hidden="true">›</span><b aria-current="page">ARQUIVOS</b></nav>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <h1 className="dsp dsp-fluid">Arquivos</h1>
           <p className="lore" style={{ fontSize: 20, fontStyle: 'italic' }}>Conhecimento é munição.</p>

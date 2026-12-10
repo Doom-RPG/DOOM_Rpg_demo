@@ -134,10 +134,10 @@ export default function Ficha() {
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/combatentes">MEUS COMBATENTES</a>
-            <span>›</span>
-            <b>{p.nome.toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{p.nome.toUpperCase()}</b>
           </nav>
           <div className="no-print" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <span className={cx("tag", p.status === 'aprovado' ? 'ok' : 'gold')}>{p.status === 'aprovado' ? 'Aprovado pelo Mestre' : 'Aguardando o Mestre'}</span>

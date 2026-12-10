@@ -37,12 +37,12 @@ export default function Classe() {
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 18 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href="/recrutamento">RECRUTAMENTO</a>
-          <span>›</span>
+          <span aria-hidden="true">›</span>
           <a href="/recrutamento/classes/fuzileiro">CLASSES</a>
-          <span>›</span>
-          <b>{c.nome.toUpperCase()}</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">{c.nome.toUpperCase()}</b>
         </nav>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
           <aside aria-label="Lista de classes" style={{ flex: "0 1 260px", minWidth: 220, display: "flex", flexDirection: "column", gap: 12 }}>

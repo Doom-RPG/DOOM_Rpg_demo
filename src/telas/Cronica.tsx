@@ -62,8 +62,8 @@ export default function Cronica() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <nav aria-label="Caminho" className="crumbs">
               <a href="/">TERMINAL</a>
-              <span>›</span>
-              <b>CRÔNICA</b>
+              <span aria-hidden="true">›</span>
+              <b aria-current="page">CRÔNICA</b>
             </nav>
             <h1 className="dsp dsp-fluid">Crônica da campanha</h1>
           </div>
@@ -104,7 +104,7 @@ export default function Cronica() {
           <ol style={sx({ position: "relative", display: "grid", gap: "0" }, { gridTemplateColumns: `repeat(${caps.length}, minmax(0, 1fr))` })}>
             {(caps).map((x) => (
               <li key={x.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, position: "relative", textAlign: "center" }}>
-                <span style={sx({ width: 28, height: 28, transform: "rotate(45deg)" }, x.status === 'concluido' ? 'background: #3A2A0C; border: 2px solid var(--ouro)' : x.status === 'em_curso' ? 'background: var(--uac); border: 2px solid var(--osso); box-shadow: 0 0 16px rgba(226,88,34,.7)' : 'background: #141110; border: 2px dashed var(--fumaca)')} />
+                <span style={sx({ width: 28, height: 28, transform: "rotate(45deg)" }, x.status === 'concluido' ? 'background: #3A2A0C; border: 2px solid var(--ouro)' : x.status === 'em_curso' ? 'background: var(--uac); border: 2px solid var(--osso); box-shadow: 0 0 16px rgba(226,88,34,.7)' : 'background: #141110; border: 2px dashed var(--cinza)')} />
                 <b className={cx({ mut: x.status === 'selado' })} style={{ fontSize: 15, letterSpacing: ".1em", textTransform: "uppercase" }}>
                   {"Cap. "}
                   {x.numero}

@@ -63,7 +63,7 @@ export default function HudCombatente({ p, nota, nivel, className, style }: { p:
         ))}
       </div>
       <div className="rc" style={{ maxWidth: 'none', marginTop: 4 }} role="note">
-        <h5>{cartao.t}</h5>
+        <b className="rc-t">{cartao.t}</b>
         <p>{cartao.p}</p>
         <div className="src">{cartao.s}</div>
       </div>

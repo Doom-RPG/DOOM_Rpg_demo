@@ -119,10 +119,10 @@ export default function LivroCapitulo() {
           <aside aria-label="Sumário" style={sx({ flex: "1 1 220px", maxWidth: 280, display: "flex", flexDirection: "column", gap: 18 }, isMobile ? 'max-width: none' : '')}>
             <nav aria-label="Caminho" className="crumbs">
               <a href="/">TERMINAL</a>
-              <span>›</span>
+              <span aria-hidden="true">›</span>
               <a href="/livro">LIVRO</a>
-              <span>›</span>
-              <b>
+              <span aria-hidden="true">›</span>
+              <b aria-current="page">
                 {"CAP. "}
                 {c.numero}
               </b>

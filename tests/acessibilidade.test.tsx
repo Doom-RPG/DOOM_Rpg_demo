@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 // Fase 3 do checkup de design: acessibilidade de interação (foco, teclado, títulos, avisos).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
@@ -197,5 +199,137 @@ describe('a11y · avisos', () => {
     await act(async () => fireEvent.mouseLeave(screen.getByRole('status')))
     await act(async () => vi.advanceTimersByTime(longo.length * 60))
     expect(screen.queryByRole('status')).toBeNull()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Auditoria WCAG 2.1 AA (dez/2026): foco nos botões chanfrados, contraste, modais, migalhas, títulos, 3D.
+
+const raizSrc = join(__dirname, '..', 'src')
+const cssApp = readFileSync(join(raizSrc, 'styles', 'app.css'), 'utf8')
+const cssPortal = readFileSync(join(raizSrc, 'styles', 'portal.css'), 'utf8')
+
+/** Razão de contraste WCAG entre duas cores #RRGGBB. */
+function contraste(a: string, b: string) {
+  const lum = (h: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+function token(nome: string) {
+  const m = new RegExp(`--${nome}:\\s*(#[0-9A-Fa-f]{6})`).exec(cssApp + cssPortal)
+  if (!m) throw new Error(`token --${nome} não achado`)
+  return m[1]
+}
+
+describe('a11y · foco visível nos botões chanfrados (2.4.7)', () => {
+  it('o clip-path recorta o outline: .btn desenha o anel por dentro (box-shadow) e .pn focável troca a borda', () => {
+    expect(cssApp).toMatch(/\.pa \.btn:focus-visible\s*\{[^}]*box-shadow:[^}]*inset/)
+    expect(cssApp).toMatch(/\.pa \.btn-s:focus-visible::before\s*\{[^}]*inset:/)
+    expect(cssApp).toMatch(/\.pa \.pn:focus-visible\s*\{[^}]*--edge:\s*var\(--brasa\)/)
+  })
+})
+
+describe('a11y · contraste dos tokens (1.4.3 / 1.4.11)', () => {
+  const fundos = ['inferno', 'carvao', 'metal']
+  it('cores de texto passam 4,5:1 nos fundos do site', () => {
+    for (const t of ['osso', 'osso-2', 'cinza', 'ouro', 'alerta', 'brasa-hi', 'praetor', 'urdak'])
+      for (const f of fundos) expect(contraste(token(t), token(f)), `${t} sobre ${f}`).toBeGreaterThanOrEqual(4.5)
+  })
+  it('vermelho de indicador de estado (--sangue-ui) passa 3:1; --sangue e --uac não passariam', () => {
+    for (const f of fundos) expect(contraste(token('sangue-ui'), token(f)), `sangue-ui sobre ${f}`).toBeGreaterThanOrEqual(3)
+    expect(contraste(token('sangue'), token('inferno'))).toBeLessThan(3)
+  })
+  it('estados ligados usam --sangue-ui, não --sangue/--uac', () => {
+    expect(cssApp).toMatch(/\.pa \.mnav a\.on\s*\{[^}]*var\(--sangue-ui\)/)
+    const nav = readFileSync(join(raizSrc, 'components', 'SiteNav.tsx'), 'utf8')
+    expect(nav).not.toMatch(/borderColor: 'var\(--sangue\)'/)
+  })
+  it('título "esmaecido" do herói não usa --cinza sobre a imagem', () => {
+    expect(cssApp).toMatch(/\.pa \.dsp-hero\.mut\s*\{[^}]*color:\s*var\(--osso-2\)/)
+  })
+})
+
+describe('a11y · diálogos modais isolam o fundo (4.1.2)', () => {
+  it('menu Mais tem aria-modal e deixa nav e conteúdo inertes enquanto aberto', async () => {
+    celular()
+    const { container } = montar('/livro')
+    const view = container.querySelector('.view') as HTMLElement
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Mais' })))
+    const dialogo = screen.getByRole('dialog', { name: 'Mais portas' })
+    expect(dialogo.getAttribute('aria-modal')).toBe('true')
+    expect(view.hasAttribute('inert')).toBe(true)
+    expect(container.querySelector('nav.mnav')!.hasAttribute('inert')).toBe(true)
+    expect(dialogo.closest('[inert]')).toBeNull()
+    await act(async () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' }))
+    expect(view.hasAttribute('inert')).toBe(false)
+    expect(container.querySelector('nav.mnav')!.hasAttribute('inert')).toBe(false)
+  })
+
+  it('Gaveta aberta sobre o Shell deixa o conteúdo inerte e libera ao fechar', async () => {
+    function Abridor() {
+      const [aberta, setAberta] = useState(false)
+      return (
+        <main>
+          <button onClick={() => setAberta(true)}>Abrir</button>
+          {aberta && <Gaveta rotulo="Dossiê" onFechar={() => setAberta(false)}><button>Escolher</button></Gaveta>}
+        </main>
+      )
+    }
+    const { container } = montar('/', <Abridor />)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Abrir' })))
+    expect(container.querySelector('.view')!.hasAttribute('inert')).toBe(true)
+    expect(container.querySelector('header.nav')!.hasAttribute('inert')).toBe(true)
+    expect(screen.getByRole('dialog', { name: 'Dossiê' }).closest('[inert]')).toBeNull()
+    await act(async () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' }))
+    expect(container.querySelector('.view')!.hasAttribute('inert')).toBe(false)
+  })
+})
+
+describe('a11y · migalhas (1.3.1 / 2.5.5)', () => {
+  it('item atual tem aria-current e o separador fica fora da leitura', async () => {
+    const w = await abrir('/arquivos')
+    const migalha = w.find('.crumbs').el as HTMLElement
+    expect(migalha.querySelector('[aria-current="page"]')!.textContent).toBe('ARQUIVOS')
+    for (const s of migalha.querySelectorAll('span')) expect(s.getAttribute('aria-hidden')).toBe('true')
+    expect(cssApp).toMatch(/\.pa \.crumbs a\s*\{[^}]*min-height:\s*44px/)
+  })
+  it('nenhuma tela deixa separador "›" legível nem item atual sem aria-current', () => {
+    for (const d of ['telas', 'artboards']) {
+      for (const f of ['Arquivos', 'Classe', 'Codex', 'Comando', 'Combatentes', 'Cronica', 'EscribaNotas', 'EscribaRevisao', 'Ficha', 'Interludio', 'LivroCapitulo', 'Origens', 'Raca', 'Recrutamento', 'Componentes']) {
+        let src: string
+        try { src = readFileSync(join(raizSrc, d, f + '.tsx'), 'utf8') } catch { continue }
+        expect(src, `${d}/${f}`).not.toMatch(/<span>›<\/span>/)
+      }
+    }
+  })
+})
+
+describe('a11y · títulos de página e headings (1.3.1 / 2.4.2)', () => {
+  it('área restrita de /sistema tem h1 e título próprio', async () => {
+    const w = await abrir('/sistema/componentes')
+    expect(w.findAll('h1')).toHaveLength(1)
+    expect(document.title).toBe('Componentes · Portal Argent')
+    tela!.unmount()
+    await abrir('/sistema/estados')
+    expect(document.title).toBe('Estados · Portal Argent')
+  })
+  it('Codex não pula níveis de heading (legenda do visor e cartões não são h5)', async () => {
+    const w = await abrir('/codex')
+    const niveis = w.findAll('h1, h2, h3, h4, h5, h6').map((h) => Number((h.el as HTMLElement).tagName[1]))
+    niveis.forEach((n, i) => i && expect(n - niveis[i - 1], `salto em ${niveis.join(',')}`).toBeLessThanOrEqual(1))
+    expect(w.findAll('h5')).toHaveLength(0)
+  })
+})
+
+describe('a11y · visor 3D pelo teclado (2.1.1)', () => {
+  it('tem botões de girar e aproximar ao lado de Restaurar câmera (desligados sem modelo 3D)', async () => {
+    await abrir('/codex')
+    for (const nome of ['Girar para a esquerda', 'Girar para a direita', 'Aproximar', 'Afastar']) {
+      const b = screen.getByRole('button', { name: nome }) as HTMLButtonElement
+      expect(b.disabled).toBe(true)
+    }
   })
 })

@@ -452,7 +452,7 @@ describe('componentes', () => {
     const w = mount(HudCombatente, { props: { p: rhea() } })
     expect(w.findAll('.sbar .v').map((v) => v.text())).toEqual(['11 / 11', '3 / 3'])
     expect(w.find('.shield b').text()).toBe('17')
-    expect(w.find('.rc h5').text()).toBe('Pontos de Vida')
+    expect(w.find('.rc .rc-t').text()).toBe('Pontos de Vida')
     await w.find('button[aria-label="Classe de Armadura 17"]').trigger('click')
     expect(w.find('.rc p').text()).toContain('Armadura de Combate UAC 16 + Estilo Defesa 1')
   })

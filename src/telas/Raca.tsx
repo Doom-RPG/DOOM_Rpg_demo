@@ -56,12 +56,12 @@ export default function Raca() {
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <nav aria-label="Caminho" className="crumbs">
             <a href="/">TERMINAL</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/recrutamento">RECRUTAMENTO</a>
-            <span>›</span>
+            <span aria-hidden="true">›</span>
             <a href="/recrutamento/racas/humano">RAÇAS</a>
-            <span>›</span>
-            <b>{r.curto.toUpperCase()}</b>
+            <span aria-hidden="true">›</span>
+            <b aria-current="page">{r.curto.toUpperCase()}</b>
           </nav>
           {!!store.vindoDaJornada && <span className="tag ice">Vindo da Jornada · passo 1</span>}
         </div>

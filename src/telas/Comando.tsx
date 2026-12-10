@@ -116,8 +116,8 @@ export default function Comando() {
       <main className="wrap z" style={{ maxWidth: 1100, paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 20 }}>
         <nav aria-label="Caminho" className="crumbs">
           <a href="/">TERMINAL</a>
-          <span>›</span>
-          <b>COMANDO</b>
+          <span aria-hidden="true">›</span>
+          <b aria-current="page">COMANDO</b>
         </nav>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
           <h1 className="dsp dsp-fluid">Comando</h1>
