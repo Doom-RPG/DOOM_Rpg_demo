@@ -38,7 +38,10 @@ body {
 }
 
 .pa.app {
+  /* altura da barra do site: 68px no topo (desktop), 74px embaixo (celular); as telas descontam isso */
+  --barra: 68px;
   min-height: 100vh;
+  min-height: 100dvh; /* celular: desconta a barra de endereço que aparece/some */
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -57,7 +60,8 @@ body {
   z-index: 30;
 }
 .pa.app.is-m {
-  padding-bottom: 74px;
+  --barra: 74px;
+  padding-bottom: var(--barra);
 }
 .pa.app > .view {
   flex: 1;
@@ -71,11 +75,13 @@ body {
 /* telas: o artboard tinha altura fixa; aqui ocupa a janela */
 .pa.pg {
   width: 100%;
-  min-height: calc(100vh - 68px);
+  min-height: calc(100vh - var(--barra, 68px));
+  min-height: calc(100dvh - var(--barra, 68px));
 }
 .pa.m {
   width: 100%;
-  min-height: calc(100vh - 74px);
+  min-height: calc(100vh - var(--barra, 74px));
+  min-height: calc(100dvh - var(--barra, 74px));
 }
 
 .navl a.router-link-active:not(.home) {
@@ -425,7 +431,7 @@ body {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 74px;
+  bottom: var(--barra);
   z-index: 41;
   background: #0B0A09;
   border-top: 1px solid var(--sangue);

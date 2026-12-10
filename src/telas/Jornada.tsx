@@ -11,7 +11,7 @@ import ImprimirDossie from '@/components/ImprimirDossie'
 import SeletorProtocolos from '@/components/SeletorProtocolos'
 import Termo from '@/components/Termo'
 import { aplicarAntecedente, aplicarClasse, aplicarRaca, passosDe } from '@/lib/jornada'
-import { useIsMobile } from '@/lib/viewport'
+import { useIsCompacto, useIsMobile } from '@/lib/viewport'
 import { useLocal, useVivo } from '@/lib/vivo'
 import {
   ANTECEDENTES, ARMAS, ATRS, CLASSE, CLASSES, CONJUNTO_PADRAO, CUSTO_COMPRA, ESTILOS, MUNICAO, NOME_ATR, ORIGEM,
@@ -50,6 +50,8 @@ export default function Jornada() {
   useVivo(store)
   const router = useRouter()
   const isMobile = useIsMobile()
+  // tablet e celular: o HUD sai da coluna lateral e vira barra inferior com gaveta (briefing, seção 14)
+  const compacto = useIsCompacto()
   const rasc = store.rascunho
   const passos = rasc ? passosDe(rasc).passos : []
   const l = useLocal(() => ({
@@ -266,7 +268,7 @@ export default function Jornada() {
 
   return (
     <>
-    {!!store.rascunho && <div className="pa pg" style={{ minHeight: "100vh" }}>
+    {!!store.rascunho && <div className="pa pg" style={{ minHeight: "100dvh" }}>
       <div className="atmo" />
       <header className="nav no-print" style={{ height: 64, position: "sticky", top: "0", zIndex: 30 }}>
         <a href="/" aria-label="Portal Argent, voltar ao Terminal" className="brand">
@@ -292,7 +294,7 @@ export default function Jornada() {
         </span>}
         <a href="/recrutamento" className="btn btn-g btn-sm">Sair</a>
       </header>
-      <main className="wrap z" style={sx({ paddingTop: 22, display: "flex", flexDirection: "column", gap: 22 }, { paddingBottom: isMobile ? '96px' : '36px' })}>
+      <main className="wrap z" style={sx({ paddingTop: 22, display: "flex", flexDirection: "column", gap: 22 }, { paddingBottom: compacto ? '96px' : '36px' })}>
         <div className="no-print" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div role="list" aria-label="Progresso da Jornada" className="ammo" style={sx({ '--n': passos.length })}>
             {vf(passos, (s, i) => (
@@ -1045,12 +1047,12 @@ export default function Jornada() {
               {(atual.id !== 'juramento') ? <button disabled={!!falta} onClick={avancar} className="btn btn-p btn-lg">Selar escolha</button> : <button disabled={!!falta || l.registrado} onClick={gravar} className="btn btn-p btn-lg">Apresentar-se ao comando</button>}
             </div>
           </section>
-          {!isMobile && <HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} className="no-print" style={{ flex: "1 1 340px", maxWidth: 420, position: "sticky", top: 84 }} />}
+          {!compacto && <HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} className="no-print" style={{ flex: "1 1 340px", maxWidth: 420, position: "sticky", top: 84 }} />}
         </div>
       </main>
-      {!!isMobile && <>
+      {!!compacto && <>
         {!!l.hudAberto && <div onClick={() => { l.hudAberto = false }} className="gv-veu" />}
-        {!!l.hudAberto && <div style={{ position: "fixed", left: "0", right: "0", bottom: 60, zIndex: 41, maxHeight: "80vh", overflow: "auto" }}><HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} /></div>}
+        {!!l.hudAberto && <div style={{ position: "fixed", left: "0", right: "0", bottom: 60, zIndex: 41, maxHeight: "80dvh", overflow: "auto" }}><HudCombatente p={p} nivel={p.nivel} nota={`NÍVEL ${p.nivel}`} /></div>}
         <button aria-expanded={l.hudAberto} aria-label="HUD do combatente" onClick={() => { l.hudAberto = !l.hudAberto }} className="no-print" style={{ position: "fixed", left: "0", right: "0", bottom: "0", zIndex: 42, display: "flex", alignItems: "center", gap: 12, minHeight: 60, padding: "0 14px", background: "#110F0E", border: "0", borderTop: "1px solid var(--sangue)", color: "var(--osso)", cursor: "pointer", width: "100%" }}>
           <b className="eb" style={{ color: "var(--osso)" }}>HUD</b>
           <span style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>

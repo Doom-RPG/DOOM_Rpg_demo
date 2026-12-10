@@ -685,6 +685,7 @@ export default function Ficha() {
             </div>
             {!!l.sessao && <button onClick={descansoLongo} className="btn btn-s btn-sm on-carvao no-print">Descanso longo</button>}
             <div className="hr" />
+            {/* atributos em grade 3 × 2 de propósito (briefing, HUD do combatente); cabe em 375 px */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
               {(ATRS).map((a) => (
                 <div key={a} className="at">

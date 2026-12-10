@@ -213,7 +213,7 @@ export default function Cronica() {
               <h2 className="hc" style={{ fontSize: 22 }}>Quadro da Base Tycho</h2>
               <div className="orn"><i /></div>
               <span className="eb">Honra</span>
-              {fichas.length ? <div style={{ display: "grid", gridTemplateColumns: "minmax(56px, auto) 1fr 110px", gap: 8, alignItems: "center", fontSize: 16 }}>
+              {fichas.length ? <div style={{ display: "grid", gridTemplateColumns: "minmax(56px, auto) minmax(60px, 1fr) auto", gap: 8, alignItems: "center", fontSize: 16 }}>
                 {(fichas).map((f) => (
                   <Fragment key={f.p.id}>
                     <b>{f.p.nome.split(' ')[0]}</b>

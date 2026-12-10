@@ -104,7 +104,7 @@ export default function Codex() {
           </ul>
           <div className="hr" />
           <span className="eb">{nomeCat}</span>
-          {entradas.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, maxHeight: 440, overflow: "auto" }}>
+          {entradas.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(130px, 100%), 1fr))", gap: 8, maxHeight: 440, overflow: "auto" }}>
             {(entradas).map((e) => (
               <Fragment key={e.id}>
                 {!e.bloqueado ? <button type="button" aria-pressed={l.selId === e.id} onClick={() => { l.selId = e.id }} className="pn" style={sx({ height: 104, border: "0", padding: "0", display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "pointer", textAlign: "left" }, { '--edge': l.selId === e.id ? 'var(--uac)' : 'rgba(232,220,200,.14)' })}>

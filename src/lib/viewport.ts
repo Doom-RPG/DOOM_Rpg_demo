@@ -1,15 +1,26 @@
 import { useSyncExternalStore } from 'react'
 
-const CONSULTA = '(max-width: 767px)'
-const consulta = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(CONSULTA) : null)
+const consulta = (q: string) => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(q) : null)
 
-function assinar(avisar: () => void) {
-  const q = consulta()
-  q?.addEventListener('change', avisar)
-  return () => q?.removeEventListener('change', avisar)
+/** Hook de media query: reage à troca de largura; no servidor responde false. */
+function useConsulta(q: string) {
+  return useSyncExternalStore(
+    (avisar) => {
+      const m = consulta(q)
+      m?.addEventListener('change', avisar)
+      return () => m?.removeEventListener('change', avisar)
+    },
+    () => consulta(q)?.matches ?? false,
+    () => false,
+  )
 }
 
 /** Celular (até 767 px), como no briefing: uma coluna e menu inferior. */
 export function useIsMobile() {
-  return useSyncExternalStore(assinar, () => consulta()?.matches ?? false, () => false)
+  return useConsulta('(max-width: 767px)')
+}
+
+/** Celular ou tablet (até 1279 px): pelo briefing, o HUD lateral vira gaveta inferior a partir daqui. */
+export function useIsCompacto() {
+  return useConsulta('(max-width: 1279px)')
 }

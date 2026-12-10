@@ -315,7 +315,7 @@ export default function Comando() {
             </form>
             {c.marcos.registro.length ? <ol aria-label="Registro de PM do capítulo" style={{ display: "flex", flexDirection: "column", gap: 2, maxHeight: 240, overflow: "auto" }}>
               {([...c.marcos.registro].reverse()).map((r) => (
-                <li key={r.id} style={{ display: "grid", gridTemplateColumns: "52px 1fr auto auto", gap: 10, alignItems: "center", padding: "4px 6px", fontSize: 15 }}>
+                <li key={r.id} style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto auto", gap: 10, alignItems: "center", padding: "4px 6px", fontSize: 15 }}>
                   <span className="mono c-ouro">{hora(r.quando)}</span>
                   <span>
                     {rotuloFonte(r.fonte)}
