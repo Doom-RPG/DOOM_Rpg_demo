@@ -1,6 +1,6 @@
 /**
  * Protocolos (Guia do Combatente, cap. 8): catálogo 8.7 e listas por classe 8.8.
- * Gerado a partir do Guia v3 (refs/DOOM RPG - GUIA DEFINITIVO (3).pdf). Texto voltado ao jogador.
+ * Gerado a partir do Guia v3 (repositório Doom-RPG/docs, refs/DOOM RPG - GUIA DEFINITIVO (3).pdf). Texto voltado ao jogador.
  */
 export type TipoProtocolo = 'Ataque' | 'Área' | 'Controle' | 'Defesa' | 'Cura' | 'Suporte' | 'Mobilidade' | 'Invocação' | 'Tecnologia' | 'Utilidade'
 export const TIPOS_PROTOCOLO: TipoProtocolo[] = ['Ataque', 'Área', 'Controle', 'Defesa', 'Cura', 'Suporte', 'Mobilidade', 'Invocação', 'Tecnologia', 'Utilidade']
