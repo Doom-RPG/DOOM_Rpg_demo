@@ -353,7 +353,7 @@ export default function Comando() {
             <h2 className="hc" style={{ fontSize: 22 }}>Fichas do grupo</h2>
             {!store.combatentes.length && <p className="mut" style={{ fontSize: 16 }}>Nenhum combatente registrado.</p>}
             {(store.combatentes).map((p) => (
-              <div key={p.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "12px 14px", background: "#0C0A09", border: "1px solid var(--linha)" }}>
+              <div className="caixa" key={p.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "12px 14px" }}>
                 <a href={'/combatentes/' + p.id} style={{ flex: "1 1 240px", display: "flex", flexDirection: "column" }}>
                   <b style={{ fontSize: 18 }}>{p.nome}</b>
                   <span className="mono mut" style={{ fontSize: 14 }}>
@@ -405,7 +405,7 @@ export default function Comando() {
             </div>
             <ul style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {(lista).map((i) => (
-                <li key={i.id} data-inimigo={i.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "8px 12px", background: "#0C0A09", border: "1px solid var(--linha)" }}>
+                <li className="caixa" key={i.id} data-inimigo={i.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "8px 12px" }}>
                   <span style={{ flex: "1 1 220px", display: "flex", flexDirection: "column" }}>
                     <b style={{ fontSize: 17 }}>{i.nome}</b>
                     <span className="mono mut" style={{ fontSize: 14 }}>

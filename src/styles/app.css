@@ -1,4 +1,32 @@
 /* Ajustes do app sobre o estilo base do design (portal.css) */
+
+/* Tokens do app, somados aos de portal.css (que é cópia do design e não se edita).
+   Cor: tons que as telas repetiam em hex solto. color-scheme: controles nativos no escuro. */
+:root {
+  color-scheme: dark;
+  --osso-2: #D9CDB8; /* texto de lore sobre imagem (unifica #D9CDB8, #E6DAC6, #E2D6C2) */
+  --poco-2: #0C0A09; /* fundo de caixa embutida (.caixa) */
+  --ouro-hi: #EBC25E; /* ouro em destaque (Interlúdio disponível) */
+
+  /* Espaçamento: a escala que as telas já usavam (gap/padding 4…48) com nome. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+
+  /* Texto: 14px é o mínimo do briefing. Display usa .dsp-fluid / .dsp-hero / .dsp-sub. */
+  --t-xs: 14px; /* rótulos, chips, legendas */
+  --t-sm: 15px; /* texto secundário */
+  --t-md: 16px; /* corpo */
+  --t-lg: 18px; /* lore, destaque */
+  --t-xl: 22px; /* título de cartão (h2 .hc) */
+  --t-2xl: 28px; /* título de seção */
+  --t-3xl: 40px; /* número grande de HUD */
+}
 html,
 body,
 #app {
@@ -6,7 +34,7 @@ body,
 }
 body {
   margin: 0;
-  background: #0e0c0b;
+  background: var(--inferno);
 }
 
 .pa.app {
@@ -242,8 +270,16 @@ body {
     opacity: 1;
   }
 }
+/* Escala de títulos de exibição (h1 .dsp): uma das três, em vez de um clamp por tela */
 .dsp-fluid {
-  font-size: clamp(40px, 7vw, 72px);
+  font-size: clamp(40px, 7vw, 72px); /* título de página */
+}
+.dsp-hero {
+  font-size: clamp(42px, 6.5vw, 80px); /* destaque: campanha, classe, capítulo */
+  line-height: .9;
+}
+.dsp-sub {
+  font-size: clamp(34px, 5vw, 50px); /* título junto de painel lateral: ficha, livro */
 }
 
 @media print {
@@ -280,4 +316,83 @@ body {
     background: #fff !important;
     border-color: #999 !important;
   }
+}
+
+/* Estado "carregando" (Abrindo o slipgate…): antes da moldura montar e no <noscript> */
+.pa.carregando{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--cinza);font-size:15px;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:24px}
+
+/* Texto mínimo de 14px (briefing 2.6): o .mk do design ficava em .8em ≈ 13px */
+.pa .mk {
+  font-size: max(.8em, 14px);
+}
+
+/* Seletor segmentado único (antes havia 4 estilos inline diferentes).
+   Marcado por aria-checked (radiogroup) ou aria-pressed (alternância). */
+.pa .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.pa .seg.seg-w > button {
+  flex: 1;
+}
+.pa .seg > button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linha2);
+  background: transparent;
+  color: var(--osso);
+  font-family: var(--f-ui);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pa .seg > button:hover {
+  border-color: var(--cinza);
+}
+.pa .seg > button[aria-checked="true"],
+.pa .seg > button[aria-pressed="true"] {
+  border-color: var(--uac);
+  background: rgba(179, 32, 27, .3);
+}
+.pa .seg > button.ok[aria-checked="true"] {
+  border-color: var(--praetor);
+  background: #1E3415;
+  color: #9BE57A;
+}
+.pa .seg.seg-mono > button {
+  min-width: 52px;
+  font-family: var(--f-mono);
+  font-size: var(--t-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Caixa embutida: linha de lista ou bloco recuado dentro de um painel (antes, estilo inline repetido) */
+.pa .caixa {
+  background: var(--poco-2);
+  border: 1px solid var(--linha);
+}
+.pa .caixa.caixa-forte {
+  border-color: var(--linha2);
+}
+.pa .caixa.caixa-sangue {
+  border-color: var(--sangue);
+}
+
+/* Faixa "Ao vivo" do Livro e da Crônica (BannerAoVivo) */
+.pa .banner-vivo {
+  background: linear-gradient(90deg, #2A0A08, #160E0C 60%);
+  border-bottom: 1px solid var(--uac);
+}
+.pa .banner-vivo-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px var(--s-6);
+  min-height: 64px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }

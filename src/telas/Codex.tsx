@@ -84,7 +84,7 @@ export default function Codex() {
             <span>›</span>
             <b>{(sel?.nome ?? nomeCat).toUpperCase()}</b>
           </nav>
-          <h1 className="dsp" style={{ fontSize: 52 }}>Codex</h1>
+          <h1 className="dsp dsp-fluid">Codex</h1>
           <ul aria-label="Categorias" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {(CATEGORIAS).map((c) => (
               <li key={c.id}>
@@ -105,7 +105,7 @@ export default function Codex() {
           {entradas.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, maxHeight: 440, overflow: "auto" }}>
             {(entradas).map((e) => (
               <Fragment key={e.id}>
-                {!e.bloqueado ? <button type="button" aria-pressed={l.selId === e.id} onClick={() => { l.selId = e.id }} className="pn" style={sx({ height: 104, border: "0", padding: "0", display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "pointer", textAlign: "left" }, { '--edge': l.selId === e.id ? '#B3201B' : 'rgba(232,220,200,.14)' })}>
+                {!e.bloqueado ? <button type="button" aria-pressed={l.selId === e.id} onClick={() => { l.selId = e.id }} className="pn" style={sx({ height: 104, border: "0", padding: "0", display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "pointer", textAlign: "left" }, { '--edge': l.selId === e.id ? 'var(--uac)' : 'rgba(232,220,200,.14)' })}>
                   <span style={{ position: "absolute", inset: "0" }}>
                     {e.imgMidia ? <ImagemMidia id={e.imgMidia} alt="" /> : e.img ? <Arte src={e.img} alt="" /> : null}
                   </span>
@@ -154,7 +154,7 @@ export default function Codex() {
           </span>
           {sel ? <>
             <h2 className="dsp" style={{ fontSize: "clamp(32px, 4vw, 46px)" }}>{sel.nome}</h2>
-            {!!sel.epiteto && <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "#D9CDB8" }}>{sel.epiteto}</p>}
+            {!!sel.epiteto && <p className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>{sel.epiteto}</p>}
             <div role="tablist" className="tabs" style={{ flexWrap: "wrap", overflow: "visible" }}>
               {(ABAS).map(([k, t]) => (
                 <button key={k} role="tab" aria-selected={l.aba === k} onClick={() => { l.aba = k }} className={cx("tab", { on: l.aba === k })} style={{ padding: "0 12px" }}>{t}</button>

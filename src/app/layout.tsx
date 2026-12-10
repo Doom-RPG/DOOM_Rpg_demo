@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Suspense, type ReactNode } from 'react'
+import Carregando from '@/components/Carregando'
 import ClientRoot from '@/components/ClientRoot'
 import '@/styles/portal.css'
 import '@/styles/app.css'
@@ -29,10 +30,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div id="app">
           {/* useSearchParams (Arquivos, MobileNav) pede um limite de Suspense no build */}
-          <Suspense>
+          <Suspense fallback={<Carregando />}>
             <ClientRoot>{children}</ClientRoot>
           </Suspense>
         </div>
+        <noscript>
+          <p className="pa carregando">O Portal Argent precisa de JavaScript para abrir o slipgate.</p>
+        </noscript>
       </body>
     </html>
   )

@@ -41,7 +41,7 @@ export default function RoladorDados({ p, className }: { p: Personagem; classNam
   const ult = historico[0] ?? null
   const face = ult ? String(ult.total) : '—'
   const g = ult?.grupos[0]
-  const cor = !g || g.f !== 20 || g.n !== 1 ? '#E8DCC8' : g.dados[0] === 20 ? '#E8B954' : g.dados[0] === 1 ? '#FF6A5C' : '#E8DCC8'
+  const cor = !g || g.f !== 20 || g.n !== 1 ? 'var(--osso)' : g.dados[0] === 20 ? '#E8B954' : g.dados[0] === 1 ? 'var(--alerta)' : 'var(--osso)'
 
   function registrar(e: string, rotulo: string, m: Modo = modo) {
     const r = rolarExpressao(e, m, rotulo)
@@ -66,7 +66,6 @@ export default function RoladorDados({ p, className }: { p: Personagem; classNam
     { rot: 'Teste contra a morte', e: '1d20' },
     { rot: 'Dado de Vida', e: montarExpressao(1, Number(d.dv.slice(1)), d.mod.CON) },
   ]
-  const escolha = (sel: boolean) => ({ border: `1px solid ${sel ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: sel ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', cursor: 'pointer' })
 
   return (
     <section className={'pn metal e-sangue' + (className ? ' ' + className : '')} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="Rolador de dados">
@@ -76,9 +75,9 @@ export default function RoladorDados({ p, className }: { p: Personagem; classNam
           <span className="mono" style={{ position: 'relative', fontSize: 30, fontWeight: 700, color: cor }}>{face}</span>
         </div>
         <div style={{ flex: '1 1 280px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }} role="radiogroup" aria-label="Tipo de dado">
+          <div className="seg seg-mono" role="radiogroup" aria-label="Tipo de dado">
             {FACES.map((f) => (
-              <button key={f} type="button" role="radio" aria-checked={faces === f} style={{ minWidth: 52, minHeight: 44, ...escolha(faces === f), fontFamily: 'var(--f-mono)', fontSize: 16, fontWeight: 700 }} onClick={() => setFaces(f)}>d{f}</button>
+              <button key={f} type="button" role="radio" aria-checked={faces === f} onClick={() => setFaces(f)}>d{f}</button>
             ))}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
@@ -88,9 +87,9 @@ export default function RoladorDados({ p, className }: { p: Personagem; classNam
             <span className="ctr"><button type="button" aria-label="Diminuir modificador" onClick={() => setMod(mod - 1)}>{menos}</button><span className="n">{sg(mod)}</span><button type="button" aria-label="Aumentar modificador" onClick={() => setMod(mod + 1)}>{mais}</button></span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-            <div role="group" aria-label="Vantagem" style={{ display: 'flex', gap: 4 }}>
+            <div role="group" aria-label="Vantagem" className="seg">
               {MODOS.map(([m, t]) => (
-                <button key={m} type="button" aria-pressed={modo === m} style={{ minHeight: 44, padding: '0 12px', ...escolha(modo === m), fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase' }} onClick={() => setModo(m)}>{t}</button>
+                <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)}>{t}</button>
               ))}
             </div>
             <button type="button" className="btn btn-s" onClick={rolar}>Rolar</button>

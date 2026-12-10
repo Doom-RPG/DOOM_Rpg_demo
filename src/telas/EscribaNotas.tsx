@@ -41,7 +41,7 @@ export default function EscribaNotas() {
 
   return (
     <div className="pa pg">
-      <div className="atmo" style={{ background: "radial-gradient(70% 40% at 100% 0, rgba(139,15,12,.22), transparent 70%), linear-gradient(rgba(232,220,200,.02) 1px, transparent 1px) 0 0/56px 56px, #0E0C0B" }} />
+      <div className="atmo" style={{ background: "radial-gradient(70% 40% at 100% 0, rgba(139,15,12,.22), transparent 70%), linear-gradient(rgba(232,220,200,.02) 1px, transparent 1px) 0 0/56px 56px, var(--inferno)" }} />
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 44, display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <nav aria-label="Caminho" className="crumbs">
@@ -102,9 +102,9 @@ export default function EscribaNotas() {
               </div>
               <div className="fld">
                 <span className="lbl">Visibilidade</span>
-                <div role="radiogroup" aria-label="Visibilidade da nota" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 4, background: "#0C0A09", border: "1px solid var(--linha2)", maxWidth: 340 }}>
-                  <button type="button" role="radio" aria-checked={!nota.secreta} onClick={() => { nota.secreta = false }} style={sx({ minHeight: '46px', border: 0, background: !nota.secreta ? '#1E3415' : 'transparent', color: !nota.secreta ? '#9BE57A' : 'var(--cinza)', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', cursor: 'pointer' })}>Público</button>
-                  <button type="button" role="radio" aria-checked={nota.secreta} onClick={() => { nota.secreta = true }} style={sx({ minHeight: '46px', border: 0, background: nota.secreta ? 'rgba(179,32,27,.3)' : 'transparent', color: nota.secreta ? 'var(--osso)' : 'var(--cinza)', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', cursor: 'pointer' })}>Secreto</button>
+                <div role="radiogroup" aria-label="Visibilidade da nota" className="seg seg-w" style={{ maxWidth: 340 }}>
+                  <button type="button" role="radio" aria-checked={!nota.secreta} onClick={() => { nota.secreta = false }} className="ok">Público</button>
+                  <button type="button" role="radio" aria-checked={nota.secreta} onClick={() => { nota.secreta = true }}>Secreto</button>
                 </div>
               </div>
               <div className="hr" />
@@ -148,7 +148,7 @@ export default function EscribaNotas() {
               <div className="hr" />
               <button disabled={!l.capId} onClick={gerar} className="btn btn-s on-carvao btn-w">Gerar pacote da sessão</button>
               {!!l.pacote && <>
-                <pre className="mono" style={{ margin: "0", padding: "12px 14px", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap", color: "#D9CDB8", background: "#0C0A09", border: "1px solid var(--linha2)" }}>{l.pacote}</pre>
+                <pre className="mono caixa caixa-forte" style={{ margin: "0", padding: "12px 14px", fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap", color: "var(--osso-2)" }}>{l.pacote}</pre>
                 <button onClick={copiar} className="btn btn-s btn-sm on-carvao">Copiar pacote</button>
               </>}
               <span className="mut" style={{ fontSize: 14 }}>

@@ -49,7 +49,7 @@ export default function Raca() {
   return (
     <>
     {!r ? <NaoEncontrado /> : <div className="pa pg">
-      <div className="atmo" style={sx(`background: radial-gradient(70% 45% at 70% 10%, rgba(${r.acento.rgb},.10), transparent 70%), radial-gradient(90% 50% at 50% 106%, rgba(226,88,34,.14), transparent 62%), #0E0C0B`)} />
+      <div className="atmo" style={sx(`background: radial-gradient(70% 45% at 70% 10%, rgba(${r.acento.rgb},.10), transparent 70%), radial-gradient(90% 50% at 50% 106%, rgba(226,88,34,.14), transparent 62%), var(--inferno)`)} />
       <main className="wrap z" style={{ paddingTop: 20, paddingBottom: 48, display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <nav aria-label="Caminho" className="crumbs">
@@ -94,7 +94,7 @@ export default function Raca() {
                 </span>
               </div>
               {vf(RACAS, (x, k) => (
-                <button key={x.id} aria-label={x.nome + (x.id === r.id ? ', selecionado' : '')} aria-pressed={x.id === r.id} onClick={() => { ir(x.id) }} className="ib" style={sx({ position: "absolute", background: "#0E0C0B" }, `left: ${RODA[k][0]}px; top: ${RODA[k][1]}px;` + (x.id === r.id ? `border-color: rgb(${x.acento.rgb}); box-shadow: 0 0 16px rgba(${x.acento.rgb},.45)` : ''))}>
+                <button key={x.id} aria-label={x.nome + (x.id === r.id ? ', selecionado' : '')} aria-pressed={x.id === r.id} onClick={() => { ir(x.id) }} className="ib" style={sx({ position: "absolute", background: "var(--inferno)" }, `left: ${RODA[k][0]}px; top: ${RODA[k][1]}px;` + (x.id === r.id ? `border-color: rgb(${x.acento.rgb}); box-shadow: 0 0 16px rgba(${x.acento.rgb},.45)` : ''))}>
                   <svg viewBox="0 0 24 24" fill="none" stroke={x.id === r.id ? `rgb(${x.acento.rgb})` : 'currentColor'} strokeWidth="2" aria-hidden="true"><path d={x.icone} /></svg>
                 </button>
               ))}
@@ -109,7 +109,7 @@ export default function Raca() {
               <div style={{ position: "relative", padding: "clamp(20px, 4vw, 36px) clamp(18px, 4vw, 40px)", display: "flex", flexDirection: "column", gap: 14, maxWidth: 600 }}>
                 <span className="eb" style={sx({ color: r.acento.cor })}>{r.epiteto}</span>
                 <h1 className="dsp" style={sx({ lineHeight: 0.86 }, { fontSize: r.nome.length > 8 ? 'clamp(44px, 7vw, 84px)' : 'clamp(64px, 11vw, 120px)' })}>{r.nome}</h1>
-                <p className="lore" style={{ fontSize: 18, color: "#E6DAC6" }}>{r.intro}</p>
+                <p className="lore" style={{ fontSize: 18, color: "var(--osso-2)" }}>{r.intro}</p>
               </div>
               <div style={{ position: "absolute", right: 20, bottom: 20, display: "flex", gap: 8 }}>
                 <button aria-label={'Raça anterior: ' + viz(-1).nome} onClick={() => { ir(viz(-1).id) }} className="ib" style={{ background: "rgba(10,9,8,.8)" }}>
@@ -197,9 +197,9 @@ export default function Raca() {
                   </div>
                   <div className="hr" />
                   <span className="eb">Comparar lado a lado</span>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <div className="seg" role="group" aria-label="Comparar com">
                     {(RACAS.filter((y) => y.id !== r.id)).map((x) => (
-                      <button key={x.id} aria-pressed={l.comparar === x.id} onClick={() => { l.comparar = l.comparar === x.id ? null : x.id }} className="btn btn-s btn-sm" style={sx(l.comparar === x.id ? 'color: var(--brasa)' : '')}>
+                      <button key={x.id} type="button" aria-pressed={l.comparar === x.id} onClick={() => { l.comparar = l.comparar === x.id ? null : x.id }}>
                         {"× "}
                         {x.curto}
                       </button>

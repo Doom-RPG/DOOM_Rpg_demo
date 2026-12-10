@@ -4,7 +4,7 @@ import Retrato from '@/components/Retrato'
 import { ATRS, ORIGEM, RACA } from '@/rules/dados'
 import { derivar, sinal, type Personagem } from '@/rules/motor'
 
-const ON = '#E25822'
+const ON = 'var(--brasa)'
 const OFF = 'rgba(232,220,200,.14)'
 
 /** HUD do combatente: recalcula a cada escolha; cada número abre o cartão de regra. */
@@ -69,7 +69,7 @@ export default function HudCombatente({ p, nota, nivel, className, style }: { p:
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span className="eb">Avisos</span>
-        <span style={{ fontSize: 15, color: d.avisos.length && !aviso.startsWith('CAR') ? '#FF6A5C' : '#E8DCC8' }}>{aviso}</span>
+        <span style={{ fontSize: 15, color: d.avisos.length && !aviso.startsWith('CAR') ? 'var(--alerta)' : 'var(--osso)' }}>{aviso}</span>
       </div>
     </aside>
   )

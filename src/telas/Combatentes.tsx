@@ -40,7 +40,7 @@ export default function Combatentes() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><h2 className="hc" style={{ fontSize: 24 }}>{f.p.nome}</h2><span className={'tag ' + (f.p.status === 'aprovado' ? 'ok' : 'gold')}>{f.p.status === 'aprovado' ? 'Aprovado' : 'Aguardando o Mestre'}</span></div>
                 <p className="mut" style={{ fontSize: 16 }}>{f.d.rotulo}</p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><span className="chip">NÍVEL {f.p.nivel}</span><span className="chip">PV {f.p.estado.pv}/{f.d.pvMax}</span><span className="chip ouro">Honra {sinal(f.p.honra)} · {f.d.honra.faixa}</span></div>
-                {!!f.pend && <span className="live" style={{ color: '#EBC25E' }}>Interlúdio: +{f.pend}</span>}
+                {!!f.pend && <span className="live" style={{ color: 'var(--ouro-hi)' }}>Interlúdio: +{f.pend}</span>}
               </div>
             </a>
           ))}
