@@ -49,7 +49,7 @@ describe('imagens · arquivos existem', () => {
   })
 
   it('a pasta do pacote tem as 73 imagens do manifesto', () => {
-    const manifesto = readFileSync(resolve(__dirname, '../refs/pacote-manifesto.csv'), 'utf8').trim().split(/\r?\n/).slice(1)
+    const manifesto = readFileSync(resolve(__dirname, 'fixtures/pacote-manifesto.csv'), 'utf8').trim().split(/\r?\n/).slice(1)
     expect(manifesto).toHaveLength(73)
     for (const linha of manifesto) {
       const arquivo = linha.split(',').find((c) => /\.jpg$/.test(c))!

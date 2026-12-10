@@ -66,7 +66,7 @@ vi.mock('next/link', () => import('./util/navegacao').then((m) => ({ default: m.
 
 Regra de modelo: `Personagem` guarda só dados-base (atributos distribuídos, escolhas, estado em jogo). Valores derivados nunca são gravados; são recalculados por `derivar`. Ao acrescentar uma regra, mude `dados.ts`/`motor.ts` e cubra com teste, não a tela.
 
-Os números vêm de `refs/DOOM_RPG_Manual_do_Sistema.pdf` (caps. 2–9 e Apêndices A–C). O Apêndice C traz casos de teste com valores exatos (C-1, C-2…), já cobertos em `tests/`. O Manual é restrito ao Mestre: use-o para o cálculo, mas não publique o texto dele na interface. Texto voltado ao jogador vem do Guia do Combatente.
+Os números vêm de `refs/DOOM_RPG_Manual_do_Sistema.pdf` (caps. 2–9 e Apêndices A–C). Desde dez/2026 os documentos do sistema ficam no repositório privado [Doom-RPG/docs](https://github.com/Doom-RPG/docs), fora deste; o manifesto do pacote de artes que os testes usam fica em `tests/fixtures/pacote-manifesto.csv`. O Apêndice C traz casos de teste com valores exatos (C-1, C-2…), já cobertos em `tests/`. O Manual é restrito ao Mestre: use-o para o cálculo, mas não publique o texto dele na interface. Texto voltado ao jogador vem do Guia do Combatente.
 
 ### Estado
 

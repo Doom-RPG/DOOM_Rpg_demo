@@ -61,8 +61,7 @@ src/components/  componentes compartilhados
 src/styles/      folha de estilo do design e ajustes do app
 public/img/      imagens
 referencia/      artboards Vue originais, só como referência visual (fora do build)
-tests/           testes automatizados
-refs/            documentos do sistema
+tests/           testes automatizados (tests/fixtures/: manifesto do pacote de artes)
 ```
 
 Toda a mecânica passa por `src/rules/`: a ficha guarda só os dados-base, e os valores derivados são recalculados a cada leitura. As telas não fazem contas por conta própria.
@@ -73,7 +72,7 @@ Não há backend. Fichas e campanha ficam no `localStorage` do navegador, então
 
 O perfil de Mestre é alternado pelo botão de perfil, **sem senha**. Não serve como controle de acesso.
 
-`refs/` contém o Manual do Sistema, de uso restrito do Mestre. Não distribua aos jogadores nem torne o repositório público com ele dentro.
+Os documentos do sistema (Manual, Guia do Combatente, briefing e design do site) ficam no repositório privado [Doom-RPG/docs](https://github.com/Doom-RPG/docs), em `refs/`. O Manual do Sistema é de uso restrito do Mestre: não distribua aos jogadores nem torne aquele repositório público.
 
 ## Testes e CI
 
