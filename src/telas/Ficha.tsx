@@ -17,6 +17,7 @@ import { PROTOCOLO, type Protocolo } from '@/rules/protocolos'
 import { avisar, combatente, niveisPendentes, removerCombatente, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const ABAS = [['combate', 'Combate'], ['pericias', 'Perícias'], ['arsenal', 'Arsenal'], ['protocolos', 'Protocolos'], ['equip', 'Equipamento'], ['honra', 'Honra e Base'], ['historia', 'História']]
 const hora = () => new Date().toTimeString().slice(0, 5)
@@ -97,9 +98,10 @@ export default function Ficha() {
     p!.status = 'aprovado'
     avisar('Ficha aprovada pelo comando.')
   }
-  function excluir() {
-    if (!confirm(`Apagar ${p!.nome} para sempre? Não há como desfazer.`)) return
-    removerCombatente(p!.id)
+  async function excluir() {
+    const { id, nome } = p!
+    if (!(await confirmar({ titulo: `Apagar ${nome} para sempre?`, texto: 'A ficha some deste aparelho. Não há como desfazer.', acao: 'Apagar', perigo: true }))) return
+    removerCombatente(id)
     router.push('/combatentes')
   }
   /** a ficha está completa (selada ou aprovada): o rolador entra no acompanhamento ao vivo */
@@ -139,7 +141,7 @@ export default function Ficha() {
           </nav>
           <div className="no-print" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <span className={cx("tag", p.status === 'aprovado' ? 'ok' : 'gold')}>{p.status === 'aprovado' ? 'Aprovado pelo Mestre' : 'Aguardando o Mestre'}</span>
-            {!!(mestre && p.status !== 'aprovado') && <button onClick={aprovar} className="btn btn-p btn-sm">Aprovar</button>}
+            {!!(mestre && p.status !== 'aprovado') && <button onClick={aprovar} className="btn btn-s btn-sm c-ouro">Aprovar</button>}
             <button aria-pressed={l.sessao} onClick={() => { l.sessao = !l.sessao }} className={cx("sw", { on: l.sessao })}>
               <i />
               Modo sessão

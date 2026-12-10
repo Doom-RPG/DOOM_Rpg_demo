@@ -12,6 +12,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { avisar, store } from '@/store'
 import NaoEncontrado from '@/telas/NaoEncontrado'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const STATUS = { selado: 'Selado', em_curso: 'Em curso', concluido: 'Concluído' }
 
@@ -82,9 +83,11 @@ export default function LivroCapitulo() {
     editarCapitulo(c.id, { publicado: v })
     avisar(v ? 'Capítulo publicado para os jogadores.' : 'Capítulo recolhido: só o Mestre vê.')
   }
-  function apagar() {
-    if (!c || !confirm('Apagar este capítulo? Não há como desfazer.')) return
-    removerCapitulo(c.id)
+  async function apagar() {
+    if (!c) return
+    const id = c.id
+    if (!(await confirmar({ titulo: 'Apagar este capítulo?', texto: 'Não há como desfazer.', acao: 'Apagar capítulo', perigo: true }))) return
+    removerCapitulo(id)
     router.push('/livro')
   }
   function mudarNumero(v: string) {
@@ -227,7 +230,7 @@ export default function LivroCapitulo() {
                       <i />
                       Cumprido
                     </button>
-                    <button aria-label={`Apagar objetivo ${o.texto}`} onClick={() => { c.objetivos = c.objetivos.filter((x) => x.id !== o.id) }} className="btn btn-g btn-sm">Apagar</button>
+                    <button aria-label={`Apagar objetivo ${o.texto}`} onClick={async () => { if (await confirmar({ titulo: 'Apagar este objetivo?', texto: o.texto, acao: 'Apagar', perigo: true })) c.objetivos = c.objetivos.filter((x) => x.id !== o.id) }} className="btn btn-g btn-sm">Apagar</button>
                   </div>
                 ))}
                 <form onSubmit={(ev) => { ev.preventDefault(); addObjetivo() }} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

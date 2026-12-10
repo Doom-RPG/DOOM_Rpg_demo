@@ -7,6 +7,7 @@ import { useLocal, useVivo } from '@/lib/vivo'
 import { novoPersonagem, rotulo } from '@/rules/motor'
 import { avisar, store } from '@/store'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 export default function Recrutamento() {
   useVivo(store)
@@ -49,7 +50,8 @@ export default function Recrutamento() {
     store.vindoDaJornada = false
     router.push('/recrutamento/jornada')
   }
-  function descartar() {
+  async function descartar() {
+    if (!(await confirmar({ titulo: 'Descartar o rascunho?', texto: 'Nome, foto e escolhas da Jornada somem. Não há como desfazer.', acao: 'Descartar', perigo: true }))) return
     store.rascunho = null
     l.nome = ''
     l.foto = null

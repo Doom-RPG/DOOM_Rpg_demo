@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useSnapshot } from 'valtio'
+import Confirmar from '@/components/Confirmar'
 import MobileNav from '@/components/MobileNav'
 import SiteNav, { type SiteNavRef } from '@/components/SiteNav'
 import { useIsMobile } from '@/lib/viewport'
@@ -78,6 +79,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <Fragment key={caminho}>{children}</Fragment>
       </div>
       {isMobile && !bare && <MobileNav />}
+      <Confirmar />
       {/* cada aviso já é região viva (status/alert); aria-live no contêiner faria o leitor anunciar duas vezes */}
       <div className="toasts">
         {lista.map((a) => (

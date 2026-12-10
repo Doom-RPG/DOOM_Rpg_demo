@@ -565,3 +565,54 @@ body {
 .pa .ammo .cur .sh {
   animation-iteration-count: 3;
 }
+
+/* Diálogo de confirmação (Confirmar.tsx), no lugar do window.confirm */
+.pa .confirmar {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  width: min(480px, calc(100vw - 24px));
+  padding: var(--s-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.pa .confirmar-acoes {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+/* ação destrutiva: vermelho UAC (a brasa fica para a ação principal da tela) */
+.pa .btn-perigo {
+  background: var(--uac);
+  color: var(--osso);
+}
+.pa .btn-perigo:hover {
+  background: #C9281F;
+}
+
+/* Botão secundário em ouro (ação do Mestre como "Aprovar"): sem brasa, que é da ação principal */
+.pa .btn-s.c-ouro {
+  color: var(--ouro);
+  border-color: rgba(201, 150, 42, .6);
+}
+
+/* Cor do texto dos botões: ".pa a" e ".pa button" { color: inherit } do portal.css (0,1,1) venciam ".btn-p" (0,1,0)
+   e o texto herdava a cor do pai: cinza ou osso sobre brasa (≈1,6–2,3:1). Aqui (0,2,0) cada variante volta à própria cor. */
+.pa .btn-p {
+  color: #120D0B;
+}
+.pa .btn-s {
+  color: var(--osso);
+}
+.pa .btn-g {
+  color: var(--cinza);
+}
+.pa .btn-g:hover {
+  color: var(--osso);
+}

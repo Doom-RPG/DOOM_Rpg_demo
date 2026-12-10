@@ -226,20 +226,20 @@ export default function Raca() {
                 {(ATRS).map((a) => (
                   <Fragment key={a}>
                     <span className="eb">{a}</span>
-                    <span className={cx("mono", { 'c-brasa': dif(a) })}>
+                    <span className={cx("mono", { 'c-ouro': dif(a) })}>
                       {r.ajustes[a] ? (r.ajustes[a]! > 0 ? '+' : '−') + Math.abs(r.ajustes[a]!) : '—'}
                     </span>
-                    <span className={cx("mono", { 'c-brasa': dif(a) })}>
+                    <span className={cx("mono", { 'c-ouro': dif(a) })}>
                       {outra.ajustes[a] ? (outra.ajustes[a]! > 0 ? '+' : '−') + Math.abs(outra.ajustes[a]!) : '—'}
                     </span>
                   </Fragment>
                 ))}
                 <span className="eb">Desl.</span>
-                <span className={cx("mono", { 'c-brasa': r.desl !== outra.desl })}>
+                <span className={cx("mono", { 'c-ouro': r.desl !== outra.desl })}>
                   {String(r.desl).replace('.', ',')}
                   {" m"}
                 </span>
-                <span className={cx("mono", { 'c-brasa': r.desl !== outra.desl })}>
+                <span className={cx("mono", { 'c-ouro': r.desl !== outra.desl })}>
                   {String(outra.desl).replace('.', ',')}
                   {" m"}
                 </span>
@@ -247,8 +247,8 @@ export default function Raca() {
                 <span>{ORIGEM[r.origem].nome}</span>
                 <span>{ORIGEM[outra.origem].nome}</span>
                 <span className="eb">Honra</span>
-                <span className={cx("mono", { 'c-brasa': r.honra !== outra.honra })}>{r.honra}</span>
-                <span className={cx("mono", { 'c-brasa': r.honra !== outra.honra })}>{outra.honra}</span>
+                <span className={cx("mono", { 'c-ouro': r.honra !== outra.honra })}>{r.honra}</span>
+                <span className={cx("mono", { 'c-ouro': r.honra !== outra.honra })}>{outra.honra}</span>
                 <span className="eb">Perícias</span>
                 <span>{r.pericias.map((s) => PERICIA[s].nome).join(', ')}</span>
                 <span>{outra.pericias.map((s) => PERICIA[s].nome).join(', ')}</span>

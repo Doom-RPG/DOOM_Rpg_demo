@@ -37,7 +37,8 @@ describe('shell · moldura do app', () => {
   it('Comando só aparece para o mestre; trocar o perfil avisa', async () => {
     montar()
     expect(screen.queryByText('Comando')).toBeNull()
-    await act(async () => fireEvent.click(screen.getByLabelText('Perfil: jogador')))
+    await act(async () => fireEvent.click(screen.getByLabelText('Entrar como Mestre')))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Entrar' })))
     expect(store.papel).toBe('mestre')
     expect(screen.getByText('Comando')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toContain('Acesso de comando liberado.')

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useSnapshot } from 'valtio'
-import { alternarPapel } from '@/components/SiteNav'
+import { alternarPapel, rotuloPapel } from '@/components/SiteNav'
 import { useFocoPreso } from '@/lib/foco'
 import { store } from '@/store'
 
@@ -39,7 +39,8 @@ export default function MobileNav() {
           <Link className="btn btn-s btn-w" href="/combatentes">Meus Combatentes</Link>
           <Link className="btn btn-s btn-w" href="/arquivos">Arquivos</Link>
           {s.papel === 'mestre' && <Link className="btn btn-s btn-w" href="/comando">Comando</Link>}
-          <button className="btn btn-g btn-w" onClick={alternarPapel}>Perfil: {s.papel} · trocar</button>
+          {/* fecha o painel antes: o diálogo de confirmação tem o próprio foco preso */}
+          <button className="btn btn-g btn-w" onClick={() => { setMais(false); alternarPapel() }}>{rotuloPapel(s.papel)}</button>
         </div>
       )}
       <nav className="mnav" aria-label="Navegação principal">

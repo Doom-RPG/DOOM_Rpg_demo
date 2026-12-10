@@ -24,6 +24,7 @@ import {
 } from '@/rules/motor'
 import { avisar, salvarCombatente, store } from '@/store'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const TITULOS: Record<string, [string, string]> = {
   raca: ['Escolha sua raça', 'Ela decide sua origem e a honra inicial.'],
@@ -180,6 +181,11 @@ export default function Jornada() {
     s.forEach((a, i) => (p.atributosBase[a] = ord[i] ?? null))
     l.picked = null
   }
+  /** botão "Limpar": pergunta antes, porque desfaz a distribuição do jogador */
+  async function pedirLimpar() {
+    if (await confirmar({ titulo: 'Limpar os atributos?', texto: 'A distribuição feita até aqui volta ao começo.', acao: 'Limpar' })) limpar()
+  }
+  /** volta os atributos ao começo do método (também usado ao abrir a compra de 27 e ao trocar de método) */
   function limpar() {
     const q = store.rascunho!
     for (const a of ATRS) q.atributosBase[a] = q.metodo === 'compra27' ? 8 : null
@@ -429,9 +435,9 @@ export default function Jornada() {
                 {!!(p.raca === 'sentinela') && <>
                   <div className="hr" />
                   <span className="eb c-ouro">Relíquia Ancestral · Despertar I</span>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  <div role="radiogroup" aria-label="Relíquia" className="seg">
                     {(RELIQUIAS).map((id) => (
-                      <button key={id} aria-pressed={p.racaOpcoes.reliquia === id} onClick={() => { p.racaOpcoes.reliquia = id }} className="btn btn-s" style={sx(p.racaOpcoes.reliquia === id ? 'color: var(--brasa)' : '')}>
+                      <button key={id} type="button" role="radio" aria-checked={p.racaOpcoes.reliquia === id} onClick={() => { p.racaOpcoes.reliquia = id }}>
                         {ARMAS[id].nome}
                         {" · "}
                         {ARMAS[id].dano}
@@ -498,7 +504,7 @@ export default function Jornada() {
                   <a href={'/recrutamento/classes/' + classe.id} className="btn btn-s btn-sm">Ver dossiê completo</a>
                 </div>
                 <p style={{ fontSize: 16 }}>
-                  <b className="c-brasa">
+                  <b className="c-ouro">
                     {"Gancho DOOM · "}
                     {classe.gancho.nome}
                     .
@@ -561,7 +567,7 @@ export default function Jornada() {
                 </div>}
                 <span style={{ flex: 1 }} />
                 {!!(p.metodo !== 'compra27' && valores.length && classe) && <button onClick={sugerir} className="btn btn-g btn-sm">Sugestão da classe</button>}
-                <button onClick={limpar} className="btn btn-g btn-sm">Limpar</button>
+                <button onClick={pedirLimpar} className="btn btn-g btn-sm">Limpar</button>
               </div>
               {(p.metodo === 'compra27') ? <>
                 <div className="pn poco" style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
@@ -603,7 +609,7 @@ export default function Jornada() {
               </> : <>
                 {!!(p.metodo === 'rolagem') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-                    {!p.valoresRolados ? <button onClick={rolarLivre} className="btn btn-p">Rolar 4d6 × 6</button> : <button disabled={!podeRolar(p, 'atributos', limite)} onClick={rolarLivre} className="btn btn-s">Rolar novamente</button>}
+                    {!p.valoresRolados ? <button onClick={rolarLivre} className="btn btn-s">Rolar 4d6 × 6</button> : <button disabled={!podeRolar(p, 'atributos', limite)} onClick={rolarLivre} className="btn btn-s">Rolar novamente</button>}
                     <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>4d6 por atributo; o menor dado sai.</span>
                     <span className="mono mut" style={{ fontSize: 14 }}>
                       {restantes == null ? 'rerolagens sem limite' : `${restantes} rerolagens restantes`}
@@ -634,7 +640,7 @@ export default function Jornada() {
                   </span>}
                 </div>}
                 {!!(p.metodo === 'rolagem_balanceada') && <div className="pn metal e-sangue" style={{ padding: "18px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
-                  <button disabled={!!p.valoresRolados} onClick={rolarBalanceada} className="btn btn-p">Rolar 4d6 × 6</button>
+                  <button disabled={!!p.valoresRolados} onClick={rolarBalanceada} className="btn btn-s">Rolar 4d6 × 6</button>
                   <span className="lore" style={{ fontSize: 16, fontStyle: "italic", color: "var(--osso-2)" }}>Rolagem balanceada: até três conjuntos.</span>
                   <div style={{ flex: "1 1 100%", display: "flex", flexDirection: "column", gap: 4 }}>
                     {(l.logRolagem).map((l) => (
@@ -709,8 +715,8 @@ export default function Jornada() {
                   </button>
                 ))}
               </div>
-              {!!repetidas.length && <div className="pn poco e-brasa" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-                <span className="eb c-brasa">
+              {!!repetidas.length && <div className="pn poco e-uac" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
+                <span className="eb c-alerta">
                   {"Perícia repetida · "}
                   {repetidas.map((s) => PERICIA[s].nome).join(' e ')}
                   {" · escolha outra no lugar ("}

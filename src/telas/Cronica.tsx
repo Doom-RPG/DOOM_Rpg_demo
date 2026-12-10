@@ -11,6 +11,7 @@ import { derivar, sinal } from '@/rules/motor'
 import { pmAtual, store } from '@/store'
 import BannerAoVivo from '@/components/BannerAoVivo'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
 const STATUS = { selado: 'selado', em_curso: 'atual', concluido: 'concluído' }
@@ -71,7 +72,7 @@ export default function Cronica() {
         <section aria-label="Atos" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: 14 }}>
           {(atos).map((x) => (
             <Fragment key={x.n}>
-              {x.lista.length ? <a href={rotaCapitulo(x.lista[0])} aria-current={atoAtual?.id === x.a?.id ? 'true' : undefined} className={cx("pn", { 'e-brasa': atoAtual?.id === x.a?.id })} style={{ height: 150, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+              {x.lista.length ? <a href={rotaCapitulo(x.lista[0])} aria-current={atoAtual?.id === x.a?.id ? 'true' : undefined} className={cx("pn", { 'e-uac': atoAtual?.id === x.a?.id })} style={{ height: 150, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                 {(x.lista[0].capa) ? <span style={{ position: "absolute", inset: "0" }}><ImagemMidia id={x.lista[0].capa} alt="" /></span> : <span style={{ position: "absolute", inset: "0" }}><Arte src="/img/inferno.jpg" alt="" w={1600} h={900} /></span>}
                 <div className="fade-b" />
                 <div style={{ position: "relative", padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
@@ -234,7 +235,7 @@ export default function Cronica() {
                     <span className="mut" style={{ display: "block", fontSize: 14 }}>{x.infracao}</span>
                   </span>
                   <span className="mono c-alerta" style={{ fontSize: 16, fontWeight: 700 }}>{x.pena}</span>
-                  {!!mestre && <button aria-label={`Soltar ${x.nome}`} onClick={() => { c.prisao = c.prisao.filter((y) => y.id !== x.id) }} className="btn btn-g btn-sm">Soltar</button>}
+                  {!!mestre && <button aria-label={`Soltar ${x.nome}`} onClick={async () => { if (await confirmar({ titulo: `Soltar ${x.nome}?`, texto: 'Sai da Prisão da Base Tycho.', acao: 'Soltar' })) c.prisao = c.prisao.filter((y) => y.id !== x.id) }} className="btn btn-g btn-sm">Soltar</button>}
                 </div>
               ))}
               {!c.prisao.length && <p className="mut" style={{ fontSize: 15 }}>Celas vazias.</p>}

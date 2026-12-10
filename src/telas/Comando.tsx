@@ -13,6 +13,7 @@ import { FONTES_PM, PM_DOIS_NIVEIS, TETO_ATO, type FontePM } from '@/rules/dados
 import { derivar, encerrarCapitulo, inimigoVazio, METODOS, sinal } from '@/rules/motor'
 import { ajustarPM, avisar, encerrarCapituloAtual, nivelAlvo, pmAtual, registrarPM, removerPM, resetar, store } from '@/store'
 import { useTitulo } from '@/lib/titulo'
+import { confirmar } from '@/lib/confirmar'
 
 const rotuloFonte = (f: FontePM | 'ajuste') => (f === 'ajuste' ? 'Ajuste manual' : FONTES_PM[f].nome)
 const hora = (iso: string) => new Date(iso).toTimeString().slice(0, 5)
@@ -33,8 +34,8 @@ export default function Comando() {
     store.campanha.interludio = 0
     avisar(`Nível do grupo: ${store.campanha.nivelGrupo}.`)
   }
-  function zerar() {
-    if (confirm('Apagar campanha, fichas, Livro e Bestiário deste aparelho e começar do zero? Não há como desfazer.')) resetar()
+  async function zerar() {
+    if (await confirmar({ titulo: 'Começar do zero?', texto: 'Apaga campanha, fichas, Livro e Bestiário deste aparelho. Não há como desfazer.', acao: 'Apagar tudo', perigo: true })) resetar()
   }
 
   // ── método de atributos e rerolagens (o computed com get/set do Vue)
@@ -104,8 +105,8 @@ export default function Comando() {
     const copia: Inimigo = { ...JSON.parse(JSON.stringify(i)), id: inimigoVazio().id, nome: `${i.nome} (cópia)`, revelado: { ficha: false, lore: false, taticas: false, pontoFraco: false } }
     store.bestiario.splice(store.bestiario.indexOf(i) + 1, 0, copia)
   }
-  function apagar(i: Inimigo) {
-    if (!confirm(`Apagar ${i.nome} do Bestiário?`)) return
+  async function apagar(i: Inimigo) {
+    if (!(await confirmar({ titulo: `Apagar ${i.nome} do Bestiário?`, acao: 'Apagar', perigo: true }))) return
     store.bestiario = store.bestiario.filter((x) => x.id !== i.id)
   }
 

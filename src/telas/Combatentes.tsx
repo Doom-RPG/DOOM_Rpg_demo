@@ -22,7 +22,8 @@ export default function Combatentes() {
         <nav className="crumbs" aria-label="Caminho"><a href="/">TERMINAL</a><span>›</span><b>MEUS COMBATENTES</b></nav>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
           <h1 className="dsp dsp-fluid">Meus Combatentes</h1>
-          <a className="btn btn-p" href="/recrutamento">Novo combatente</a>
+          {/* uma brasa por tela: com a lista vazia, a ação principal é o "Comece a sua Jornada" do estado vazio */}
+          {!!(fichas.length || rascunho) && <a className="btn btn-p" href="/recrutamento">Novo combatente</a>}
         </div>
 
         {!fichas.length && !rascunho && (
