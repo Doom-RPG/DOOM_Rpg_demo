@@ -274,7 +274,6 @@ export default function Terminal() {
         </section>
         <footer className="mono mut" style={{ fontSize: 14, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", paddingTop: 6 }}>
           <span>PROTOCOLO ARGENT · PORTAL 1.0</span>
-          <span>PROJETO DE FÃ · SEM FINS COMERCIAIS</span>
         </footer>
       </main>
     </div>
