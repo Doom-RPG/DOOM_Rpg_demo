@@ -57,7 +57,7 @@ describe('telas · toda rota abre sem erro, sem dados de exemplo', () => {
     ['/combatentes', 'Nenhum combatente registrado.'],
     ['/cronica', 'Nenhum capítulo em curso'],
     ['/livro', 'O Livro ainda está em branco'],
-    ['/livro/ato-i/capitulo-1', 'Selado'],
+    ['/livro/ato-i/capitulo-1', 'Você se perdeu no Inferno'],
     ['/arquivos', 'Conhecimento é munição.'],
     ['/codex', 'Codex'],
     ['/comando', 'Comando'],
