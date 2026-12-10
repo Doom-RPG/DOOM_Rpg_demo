@@ -220,9 +220,9 @@ export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Pro
         <button className={'sw' + (auto ? ' on' : '')} aria-pressed={auto} style={{ marginLeft: 6 }} onClick={() => setAuto(!auto)}><i></i>Girar sozinho</button>
         <span style={{ flex: 1 }}></span>
         <span className="eb">Luz</span>
-        <div style={{ display: 'flex', gap: 4 }} role="radiogroup" aria-label="Predefinição de luz">
+        <div className="seg" role="radiogroup" aria-label="Predefinição de luz">
           {(Object.keys(LUZES) as Luz[]).map((k) => (
-            <button key={k} role="radio" aria-checked={luz === k} style={{ minHeight: 44, padding: '0 14px', border: `1px solid ${luz === k ? '#B3201B' : 'rgba(232,220,200,.26)'}`, background: luz === k ? 'rgba(179,32,27,.3)' : 'transparent', color: 'var(--osso)', fontWeight: 700, fontSize: 15, letterSpacing: '.12em', textTransform: 'uppercase', cursor: 'pointer' }} onClick={() => setLuz(k)}>{LUZES[k].nome}</button>
+            <button key={k} role="radio" aria-checked={luz === k} type="button" onClick={() => setLuz(k)}>{LUZES[k].nome}</button>
           ))}
         </div>
       </div>

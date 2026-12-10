@@ -82,7 +82,7 @@ export default function Recrutamento() {
             <h1 className="dsp dsp-fluid">Recrutamento</h1>
             <p className="lore" style={{ fontSize: 20, fontStyle: "italic" }}>O Inferno não espera. Escolha quem você vai ser.</p>
           </div>
-          <p style={{ fontSize: 17, maxWidth: 420, color: "#D9CDB8" }}>
+          <p style={{ fontSize: 17, maxWidth: 420, color: "var(--osso-2)" }}>
             Explore raças, origens e classes à vontade. Nada fica gravado até você selar cada escolha na Jornada.
           </p>
         </div>
@@ -205,7 +205,7 @@ export default function Recrutamento() {
             </div>
             <div className="fld">
               <span className="lbl">Nível de entrada</span>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 52, padding: "0 14px", background: "#0C0A09", border: "1px solid var(--linha)" }}>
+              <div className="caixa" style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 52, padding: "0 14px" }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A89D92" strokeWidth="2" aria-hidden="true">
                   <path d="M6 11h12v10H6Z" />
                   <path d="M8 11V7a4 4 0 0 1 8 0v4" />
@@ -228,7 +228,7 @@ export default function Recrutamento() {
             <div className="hr" />
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <span className="eb">Rascunhos salvos</span>
-              {!!store.rascunho && <a href="/recrutamento/jornada" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px", background: "#0C0A09", border: "1px solid var(--linha)" }}>
+              {!!store.rascunho && <a href="/recrutamento/jornada" className="caixa" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px" }}>
                 <span style={{ display: "flex", flexDirection: "column" }}>
                   <b style={{ fontSize: 17 }}>
                     {store.rascunho.nome || 'Sem nome'}

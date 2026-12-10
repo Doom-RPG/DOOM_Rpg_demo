@@ -53,7 +53,7 @@ export default function EscribaRevisao() {
 
   return (
     <div className="pa pg">
-      <div className="atmo" style={{ background: "radial-gradient(70% 40% at 100% 0, rgba(139,15,12,.22), transparent 70%), linear-gradient(rgba(232,220,200,.02) 1px, transparent 1px) 0 0/56px 56px, #0E0C0B" }} />
+      <div className="atmo" style={{ background: "radial-gradient(70% 40% at 100% 0, rgba(139,15,12,.22), transparent 70%), linear-gradient(rgba(232,220,200,.02) 1px, transparent 1px) 0 0/56px 56px, var(--inferno)" }} />
       {!!(l.aprovado && cap) && <div className="wrap z" style={{ paddingTop: 16 }}>
         <div role="status" className="toast">
           <span className="ic">

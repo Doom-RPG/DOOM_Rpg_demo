@@ -73,8 +73,8 @@ export default function Classe() {
                   {" / "}
                   {CLASSES.length}
                 </span>
-                <h1 className="dsp" style={{ fontSize: "clamp(40px, 6.5vw, 84px)", lineHeight: 0.9 }}>{c.nome}</h1>
-                <p className="lore" style={{ fontSize: 20, color: "#E6DAC6" }}>{c.frase}</p>
+                <h1 className="dsp dsp-hero">{c.nome}</h1>
+                <p className="lore" style={{ fontSize: 20, color: "var(--osso-2)" }}>{c.frase}</p>
               </div>
               <div style={{ position: "absolute", right: 20, bottom: 20, display: "flex", gap: 8 }}>
                 <button aria-label={'Classe anterior: ' + viz(-1).nome} onClick={() => { ir(viz(-1).id) }} className="ib" style={{ background: "rgba(10,9,8,.8)" }}>
