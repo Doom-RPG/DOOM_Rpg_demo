@@ -11,6 +11,9 @@ import { avisos, fecharAviso, pausarAviso, retomarAviso } from '@/store'
 /** Rotas que trazem o próprio cabeçalho, sem a nav do site (antigo `meta.bare` do Vue). */
 export const ROTAS_BARE = ['/recrutamento/jornada']
 
+/** Rota bare: as de ROTAS_BARE e a mesa VTT (/jogar/[id]), que ocupa a tela inteira. */
+export const ehBare = (caminho: string) => ROTAS_BARE.includes(caminho) || /^\/jogar\/[^/]+$/.test(caminho)
+
 /**
  * Moldura do app (antigo App.vue): nav do desktop ou do celular, avisos e a tela da rota.
  * Fica dentro de um componente carregado só no navegador (ClientRoot): estado e largura moram lá.
@@ -21,7 +24,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const isMobile = useIsMobile()
   const lista = useSnapshot(avisos)
   const nav = useRef<SiteNavRef>(null)
-  const bare = ROTAS_BARE.includes(caminho)
+  const bare = ehBare(caminho)
   const conteudo = useRef<HTMLDivElement>(null)
   const primeira = useRef(true)
 
