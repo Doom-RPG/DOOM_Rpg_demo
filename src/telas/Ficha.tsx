@@ -316,7 +316,7 @@ export default function Ficha() {
                   {!p.estado.condicoes.length && <span className="v" style={{ fontSize: 18 }}>nenhuma</span>}
                   <span style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                     {(p.estado.condicoes).map((c) => (
-                      <button key={c} aria-label={'Remover ' + c} onClick={() => { p.estado.condicoes = p.estado.condicoes.filter((x) => x !== c) }} className="chip neg" style={{ cursor: "pointer" }}>
+                      <button key={c} aria-label={'Remover ' + c} onClick={() => { p.estado.condicoes = p.estado.condicoes.filter((x) => x !== c) }} className="chip neg">
                         {c}
                         {" ×"}
                       </button>

@@ -107,7 +107,7 @@ export default function RoladorDados({ p, className }: { p: Personagem; classNam
         <summary className="eb" style={{ cursor: 'pointer', minHeight: 32 }}>Rolagens rápidas</summary>
         <div aria-label="Rolagens rápidas" role="group" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
           {rapidos.map((r) => (
-            <button key={r.rot} type="button" className="chip" style={{ minHeight: 44, cursor: 'pointer' }} onClick={() => registrar(r.e, r.rot, r.rot === 'Teste contra a morte' || r.rot === 'Dado de Vida' ? 'normal' : modo)}>{r.rot} <span className="mut">{r.e}</span></button>
+            <button key={r.rot} type="button" className="chip" onClick={() => registrar(r.e, r.rot, r.rot === 'Teste contra a morte' || r.rot === 'Dado de Vida' ? 'normal' : modo)}>{r.rot} <span className="mut">{r.e}</span></button>
           ))}
         </div>
       </details>

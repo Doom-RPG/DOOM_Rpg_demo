@@ -4,6 +4,7 @@ import Arte from '@/components/Arte'
 import ImagemMidia from '@/components/ImagemMidia'
 import { arte } from '@/lib/arte'
 import { lerMidia } from '@/lib/midia'
+import { movimentoReduzido } from '@/lib/movimento'
 
 /**
  * Visor do Codex. Com modelo (.stl ou .3mf, enviado pelo Mestre ou em public/models/<id>.stl|.3mf), abre a cena 3D
@@ -53,7 +54,8 @@ async function bytesDoModelo(id: string, modelo: string | null): Promise<{ dados
 
 export default function Visor3D({ id, nome, img, imgMidia, modelo, pontos }: Props) {
   const [luz, setLuz] = useState<Luz>('inferno')
-  const [auto, setAuto] = useState(true)
+  // giro automático só quando o sistema não pede menos movimento (o jogador ainda pode ligar no botão)
+  const [auto, setAuto] = useState(() => !movimentoReduzido())
   const [estado, setEstado] = useState<'2d' | 'carregando' | '3d' | 'erro'>('2d')
   const [erro, setErro] = useState('')
   const [ponto, setPonto] = useState(0)

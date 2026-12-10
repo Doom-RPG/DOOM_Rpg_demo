@@ -226,7 +226,7 @@ body {
   font-weight: 700;
 }
 .dado.descartado {
-  color: var(--fumaca);
+  color: var(--cinza); /* era --fumaca (3,3:1); o risco vermelho e a borda tracejada já marcam o descarte */
   border-style: dashed;
   text-decoration: line-through;
   text-decoration-thickness: 2px;
@@ -512,4 +512,56 @@ body {
 .pa .toast .toast-x svg {
   width: 18px;
   height: 18px;
+}
+
+/* Alvos de toque de 44px (WCAG 2.5.5 / briefing). portal.css fica intacto; aqui sobrescreve. */
+/* botão pequeno: 40 → 44px */
+.pa .btn-sm {
+  min-height: 44px;
+}
+/* chip que é botão (remover condição, rolagens rápidas): 30 → 44px; o chip só de leitura fica como está */
+.pa button.chip {
+  min-height: 44px;
+  cursor: pointer;
+}
+/* ponto fraco do 3D: área de 44px; o anel visível continua com 30px (desenhado no fundo) e o halo com 48px */
+.pa .hs {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: radial-gradient(circle, rgba(10, 9, 8, .55) 0 13px, var(--hc, var(--ouro)) 13px 15px, transparent 15.5px);
+}
+.pa .hs::after {
+  inset: -2px;
+}
+
+/* Contraste ≥ 4,5:1 nos estados "apagados" (antes ~3,3:1). A diferença continua na forma, não só na cor. */
+/* botão desativado: texto --cinza sobre --aco (4,6:1) */
+.pa .btn:disabled,
+.pa .btn.is-off {
+  background: var(--aco);
+  color: var(--cinza);
+}
+/* valor de atributo já usado: texto --cinza (7:1), borda tracejada e risco */
+.pa .val.used {
+  color: var(--cinza);
+  text-decoration: line-through;
+  text-decoration-color: rgba(232, 220, 200, .35);
+}
+
+/* Movimento reduzido também no que vai para o <body> (portal), fora do escopo .pa do portal.css */
+@media (prefers-reduced-motion: reduce) {
+  .carimbo,
+  .toast,
+  .rc.flutuante,
+  .gv,
+  .gv-veu {
+    animation: none !important;
+    transition: opacity .2s !important;
+  }
+}
+
+/* Passo atual da Jornada: pisca 3 vezes ao chegar e fica aceso (antes piscava para sempre) */
+.pa .ammo .cur .sh {
+  animation-iteration-count: 3;
 }
