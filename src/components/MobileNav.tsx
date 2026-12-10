@@ -35,6 +35,7 @@ export default function MobileNav() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 21 21" /></svg>
             <input value={busca} onChange={(e) => setBusca(e.target.value)} type="search" placeholder="Vasculhar os arquivos…" aria-label="Busca global" onKeyDown={(e) => e.key === 'Enter' && buscar()} />
           </label>
+          <Link className="btn btn-p btn-w" href="/jogar">Jogar</Link>
           <Link className="btn btn-s btn-w" href="/">Terminal</Link>
           <Link className="btn btn-s btn-w" href="/combatentes">Meus Combatentes</Link>
           <Link className="btn btn-s btn-w" href="/arquivos">Arquivos</Link>

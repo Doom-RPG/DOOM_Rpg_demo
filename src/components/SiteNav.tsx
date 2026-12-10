@@ -2,6 +2,7 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSnapshot } from 'valtio'
+import MenuJogar from '@/components/MenuJogar'
 import NavLink from '@/components/NavLink'
 import { confirmar } from '@/lib/confirmar'
 import { avisar, store } from '@/store'
@@ -41,6 +42,7 @@ const SiteNav = forwardRef<SiteNavRef>(function SiteNav(_, ref) {
         <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 31 10v14L17 32 3 24V10Z" fill="none" stroke="#8B0F0C" strokeWidth="2" /><path d="M17 8 25 13v8l-8 5-8-5v-8Z" fill="none" stroke="#E8DCC8" strokeWidth="1.6" /><path d="M17 11v12M13 15l4 4 4-4" fill="none" stroke="#C9962A" strokeWidth="2" /></svg>
         <b>Portal Argent</b>
       </NavLink>
+      <MenuJogar />
       <nav className="navl" aria-label="Portas do site">
         <NavLink href="/recrutamento">Recrutamento</NavLink>
         <NavLink href="/livro">{s.campanha.aoVivo && <span className="dot" aria-hidden="true"></span>}Livro</NavLink>
