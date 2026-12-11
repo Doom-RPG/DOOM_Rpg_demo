@@ -15,6 +15,7 @@ let erros: ReturnType<typeof vi.spyOn>
 
 beforeEach(() => {
   resetar()
+  localStorage.clear()
   avisos.splice(0)
   erros = vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -139,11 +140,45 @@ describe('jogar · mesa VTT', () => {
     expect(screen.queryByRole('toolbar', { name: 'Ferramentas' })).toBeNull()
   })
 
+  it('scroll do mouse no palco dá e tira zoom, com o trilho acompanhando', async () => {
+    tela = await abrir('/jogar/fobos-em-chamas')
+    const valor = () => screen.getByTestId('zoom').textContent
+    const palco = screen.getByLabelText('Mesa da cena')
+    const botao = () => (document.querySelector('.jg-trilho-b') as HTMLElement).style.top
+    const antes = botao()
+    await act(async () => fireEvent.wheel(palco, { deltaY: -100 }))
+    expect(valor()).toBe('60')
+    expect(botao()).not.toBe(antes)
+    await act(async () => fireEvent.wheel(palco, { deltaY: 100 }))
+    await act(async () => fireEvent.wheel(palco, { deltaY: 100 }))
+    expect(valor()).toBe('40')
+    // passos pequenos (trackpad) se acumulam até um degrau
+    await act(async () => fireEvent.wheel(palco, { deltaY: -40 }))
+    expect(valor()).toBe('40')
+    await act(async () => fireEvent.wheel(palco, { deltaY: -60 }))
+    expect(valor()).toBe('50')
+    // limites
+    for (let i = 0; i < 30; i++) await act(async () => fireEvent.wheel(palco, { deltaY: 100 }))
+    expect(valor()).toBe('10')
+  })
+
+  it('palco vazio é um plano quadriculado, sem escolher imagem nem voz e vídeo', async () => {
+    tela = await abrir('/jogar/fobos-em-chamas')
+    expect(screen.queryByText('Escolher imagem')).toBeNull()
+    expect(screen.queryByText('Arte ou mapa da cena')).toBeNull()
+    expect(screen.queryByRole('button', { name: /voz e vídeo/i })).toBeNull()
+    expect(document.querySelector('.jg-voz')).toBeNull()
+    const grade = screen.getByTestId('grade')
+    expect(grade.style.backgroundSize).toContain('48px')
+    await clicar(screen.getByRole('button', { name: 'Aproximar' }))
+    expect(screen.getByTestId('grade').style.backgroundSize).not.toContain('48px 48px')
+  })
+
   it('abas do painel trocam o conteúdo', async () => {
     tela = await abrir('/jogar/fobos-em-chamas')
     await clicar(screen.getByRole('tab', { name: 'Diário' }))
     expect(screen.queryByRole('log')).toBeNull()
-    expect(screen.getByText('Rhea Voss · Fuzileira Nv 7')).toBeTruthy()
+    expect(screen.getByText('Planta do Hangar 3')).toBeTruthy()
     await clicar(screen.getByRole('tab', { name: 'Chat' }))
     expect(screen.getByRole('log')).toBeTruthy()
   })
