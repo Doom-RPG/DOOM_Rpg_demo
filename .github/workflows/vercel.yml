@@ -1,0 +1,84 @@
+name: Deploy Vercel
+
+# main  -> Production
+# demais branches (DEV, Grolla, design/*) -> Preview
+# Secrets do repositório: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  testes:
+    name: Suíte de testes completa
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Testes (suíte completa)
+        run: npm test
+
+  deploy:
+    name: ${{ github.ref_name == 'main' && 'Deploy Production' || 'Deploy Preview' }}
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Puxar configuração (Production)
+        if: github.ref_name == 'main'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Puxar configuração (Preview)
+        if: github.ref_name != 'main'
+        run: vercel pull --yes --environment=preview --git-branch="${{ github.ref_name }}" --token="$VERCEL_TOKEN"
+
+      - name: Build (Production)
+        if: github.ref_name == 'main'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Build (Preview)
+        if: github.ref_name != 'main'
+        run: vercel build --token="$VERCEL_TOKEN"
+
+      - name: Deploy (Production)
+        if: github.ref_name == 'main'
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tee deploy-url.txt
+
+      - name: Deploy (Preview)
+        if: github.ref_name != 'main'
+        run: vercel deploy --prebuilt --token="$VERCEL_TOKEN" | tee deploy-url.txt
+
+      - name: URL do deploy
+        run: |
+          {
+            echo "### Deploy ${{ github.ref_name == 'main' && '(Production)' || '(Preview)' }}"
+            echo
+            cat deploy-url.txt
+          } >> "$GITHUB_STEP_SUMMARY"
